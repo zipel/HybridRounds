@@ -192,6 +192,9 @@ class HybridRoundsView extends WatchUi.DataField {
     }
 
     function compute(info as Activity.Info) as Void {
+        if (demo()) {
+            return;
+        }
         applyPendingLap();
         if (!_measuring || _runs.size() == 0) {
             return;
@@ -208,6 +211,50 @@ class HybridRoundsView extends WatchUi.DataField {
             _runTimeMs = (info.timerTime as Number) - _runStartTimer;
         }
         saveToFit();
+    }
+
+    // ---- Demo build (./build.sh demo) ----
+    // Steps through the phases with made-up distances, for the simulator, where no rounds
+    // happen. It goes through the real round handlers; only the distance is faked.
+
+    (:demo) private var _demoTick as Number = 0;
+
+    (:nodemo)
+    private function demo() as Boolean {
+        return false;
+    }
+
+    (:demo)
+    private function demo() as Boolean {
+        var step = _demoTick / 5; // 5 s per phase
+        var inStep = _demoTick % 5;
+        _demoTick = (_demoTick + 1) % 40;
+        if (inStep == 0) {
+            _laps += step > 0 ? 1 : 0;
+            if (step == 0) {
+                onTimerReset();
+            } else if (step == 1) {
+                onTimerStart();
+            } else if (step % 2 == 0) {
+                fakeSplit(SplitInfo.SPLIT_TYPE_ROUND_REST);
+            } else {
+                fakeSplit(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE);
+            }
+        }
+        if (_measuring && _runs.size() > 0) {
+            var run = _runs.size();
+            // Run n reaches a little over 1 km by its last second.
+            _runs[run - 1] = 600.0 + run * 100 + inStep * 120;
+            _runTimeMs = (180 + inStep * 30) * 1000;
+        }
+        return true;
+    }
+
+    (:demo)
+    private function fakeSplit(type as Number) as Void {
+        var s = new Activity.SplitInfo();
+        s.splitType = type as SplitInfo.SplitType;
+        onTimerSplitStart(s);
     }
 
     private function totalRun() as Float {
@@ -250,12 +297,18 @@ class HybridRoundsView extends WatchUi.DataField {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var labelFont = Graphics.FONT_XTINY;
-        var labelH = dc.getFontHeight(labelFont);
+        // Fonts carry empty space above and below the letters: count about 70% of the height.
+        var labelH = (dc.getFontHeight(labelFont) * 0.7).toNumber();
+        // At the top of the screen (full screen, or the top field) the round edge cuts the
+        // first line: start lower and keep it narrower.
+        var top = (getObscurityFlags() & OBSCURE_TOP) != 0 ? (h * 0.1).toNumber() : 0;
+        var labelW = top > 0 ? (w * 0.6).toNumber() : w;
         dc.setColor(dim, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, 0, labelFont, fitText(dc, label, labelFont, w), Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w / 2, top + labelH / 2, labelFont, fitText(dc, label, labelFont, labelW),
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // The value fills the rest: the largest font that fits.
-        var room = h - labelH;
+        // The value fills the rest: the largest font whose letters fit.
+        var room = h - top - labelH;
         var unitFont = Graphics.FONT_SMALL;
         var unitW = unit != null ? dc.getTextWidthInPixels(" " + unit, unitFont) : 0;
         var fonts = unit != null
@@ -264,20 +317,22 @@ class HybridRoundsView extends WatchUi.DataField {
         var font = fonts[fonts.size() - 1];
         for (var i = 0; i < fonts.size(); i++) {
             var f = fonts[i];
-            if (dc.getFontHeight(f) <= room && dc.getTextWidthInPixels(value, f) + unitW <= w * 0.85) {
+            // Number fonts have more empty space around the digits than text fonts.
+            var share = unit != null && i < 4 ? 0.7 : 0.8;
+            if (dc.getFontHeight(f) * share <= room && dc.getTextWidthInPixels(value, f) + unitW <= w * 0.85) {
                 font = f;
                 break;
             }
         }
         var valueW = dc.getTextWidthInPixels(value, font);
         var x = (w - valueW - unitW) / 2;
-        var y = labelH + room / 2;
+        var y = top + labelH + room / 2;
         dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, font, value, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         if (unit != null) {
             // Unit on the number's baseline, roughly: below its middle.
             dc.setColor(dim, Graphics.COLOR_TRANSPARENT);
-            var dy = (dc.getFontHeight(font) - dc.getFontHeight(unitFont)) / 4;
+            var dy = (dc.getFontHeight(font) - dc.getFontHeight(unitFont)) / 8;
             dc.drawText(x + valueW, y + dy, unitFont, " " + unit, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }

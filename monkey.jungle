@@ -3,3 +3,6 @@ project.manifest = manifest.xml
 # Only compile the app sources (the default would pick up every .mc file in the tree).
 base.sourcePath = source
 base.resourcePath = resources
+
+# The demo code (:demo) stays out of real builds; demo.jungle swaps it in.
+base.excludeAnnotations = demo

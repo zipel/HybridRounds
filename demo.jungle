@@ -1,0 +1,5 @@
+# Demo build for the simulator: ./build.sh demo
+project.manifest = manifest.xml
+base.sourcePath = source
+base.resourcePath = resources
+base.excludeAnnotations = nodemo

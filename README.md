@@ -23,7 +23,14 @@ tests in the simulator; nothing has been tried on a watch yet.
 ./build.sh            # debug build for fenix847mm
 ./build.sh release    # build to copy to the watch: bin/HybridRounds-fenix847mm-release.prg
 ./build.sh test       # unit tests; read the PASSED line, the exit status is 1 anyway
+./build.sh demo       # simulator demo: steps through the phases with made-up distances
 ```
+
+In the simulator, pick Data Fields > Layout > 5 Fields and Background Color > Black. The
+simulator puts the field in every slot; Field 2 is the second row. Its settings are shared with
+the unit tests, which leave "Start with" on Strength.
+
+![Run](docs/images/sim-1-run.jpg) ![Rest](docs/images/sim-2-rest.jpg) ![Strength](docs/images/sim-3-strength.jpg)
 
 ## Testing on the watch
 

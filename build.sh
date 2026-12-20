@@ -7,6 +7,7 @@
 #   ./build.sh run [device]   build, open the Connect IQ simulator and start the app
 #   ./build.sh test [device]  build with the unit tests and run them in the simulator
 #   ./build.sh all            build every product listed in manifest.xml
+#   ./build.sh demo [device]  run a demo in the simulator that steps through the phases
 #   ./build.sh release [device]  build without debug info, to copy to the watch
 #   ./build.sh export         create the store package (bin/HybridRounds.iq)
 #
@@ -132,6 +133,14 @@ case "${1:-}" in
     start_simulator
     "$SDK/bin/monkeydo" "$OUT_DIR/$APP-$device-test.prg" "$device" -t
     ;;
+  demo)
+    # Steps through the phases with made-up distances, to see the field in the simulator.
+    device="${2:-$DEFAULT_DEVICE}"
+    check_product "$device"
+    "$SDK/bin/monkeyc" -f demo.jungle -y "$KEY" -w -l 3 -d "$device" -o "$OUT_DIR/$APP-$device-demo.prg"
+    start_simulator
+    "$SDK/bin/monkeydo" "$OUT_DIR/$APP-$device-demo.prg" "$device"
+    ;;
   release)
     # A sideload build without debug info: a debug .prg can be too big for a data field's
     # memory on the watch, and then never shows up there.
@@ -145,7 +154,7 @@ case "${1:-}" in
     echo "Store package: $OUT_DIR/$APP.iq"
     ;;
   -h | --help | help)
-    sed -n '2,17p' "$0"
+    sed -n '2,18p' "$0"
     ;;
   *)
     build "$1"
