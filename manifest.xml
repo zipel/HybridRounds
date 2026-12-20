@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!--
+    Hybrid Rounds: a data field for Garmin's own HIIT activity, for classes that mix runs and
+    strength (CrossFit, Hyrox, Barry's). Test build, 2026-12-20: fenix 8 47mm only, as the
+    round events it follows (onTimerSplitStart, API 5.2.2) exist only on newer watches.
+
+    The application id identifies the app in the Connect IQ Store. It must never change
+    once the app has been published.
+-->
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+    <iq:application id="a1d50b67affc404b817530667832b5c3" type="datafield" name="@Strings.AppName" entry="HybridRoundsApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.2.2">
+        <iq:products>
+            <iq:product id="fenix847mm"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="FitContributor"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>

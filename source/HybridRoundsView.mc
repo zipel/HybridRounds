@@ -1,0 +1,354 @@
+import Toybox.Activity;
+import Toybox.ActivityMonitor;
+import Toybox.Application;
+import Toybox.FitContributor;
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.System;
+import Toybox.WatchUi;
+
+// A data field for Garmin's HIIT activity. It follows the rounds (Run, Rest, Strength, Rest,
+// Run...), measures each run's distance, shows the number Garmin lacks for the current
+// phase, and saves the run distances to the activity.
+//
+// Test build, 2026-12-20. Unknowns it is meant to answer on the watch:
+// - whether HIIT's Lap press sends round events (onTimerSplitStart) and of which type; the
+//   "Show test info" setting puts the counts and the last type in the label line
+// - how close the step-based distance is to a treadmill's
+class HybridRoundsView extends WatchUi.DataField {
+    private const MAX_RUNS = 8;
+    // A lap with no round event within this long moves the phase on by itself (milliseconds).
+    private const LAP_WAIT_MS = 2000;
+
+    // Settings
+    private var _startWithStrength as Boolean = false;
+    private var _showEvents as Boolean = true;
+
+    // Rounds: _round counts active rounds started, 0 before the first.
+    private var _round as Number = 0;
+    private var _inRest as Boolean = false;
+    private var _activeSplitThisRound as Boolean = false;
+
+    // Run distance, metres, one entry per run started.
+    private var _runs as Array<Float> = [] as Array<Float>;
+    private var _runStartGps as Float = 0.0;
+    private var _runStartSteps as Number = 0;
+    private var _runStartTimer as Number = 0;
+    private var _runTimeMs as Number = 0;
+    private var _measuring as Boolean = false;
+
+    // Events, for the test info
+    private var _laps as Number = 0;
+    private var _splits as Number = 0;
+    private var _lastSplitType as Number = -1;
+    private var _lastSplitAt as Number = -100000;
+    private var _pendingLapAt as Number? = null;
+
+    // Saved to the activity
+    private var _fitTotal as FitContributor.Field?;
+    private var _fitRuns as Array<FitContributor.Field> = [] as Array<FitContributor.Field>;
+
+    // saveToActivity is false in unit tests, where createField isn't available.
+    function initialize(saveToActivity as Boolean) {
+        DataField.initialize();
+        loadSettings();
+        if (!saveToActivity) {
+            return;
+        }
+
+        _fitTotal = createField("run_total", 0, FitContributor.DATA_TYPE_FLOAT,
+            {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "km"});
+        for (var i = 0; i < MAX_RUNS; i++) {
+            _fitRuns.add(createField("run_" + (i + 1), i + 1, FitContributor.DATA_TYPE_UINT16,
+                {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "m"}));
+        }
+    }
+
+    function loadSettings() as Void {
+        var start = Application.Properties.getValue("StartWith");
+        _startWithStrength = (start instanceof Number) && start == 1;
+        var show = Application.Properties.getValue("ShowEvents");
+        _showEvents = !(show instanceof Boolean) || show;
+    }
+
+    // ---- Rounds ----
+
+    private function isRunRound(round as Number) as Boolean {
+        // Round 1 is the chosen first kind, then they alternate.
+        return round >= 1 && ((round % 2 == 1) != _startWithStrength);
+    }
+
+    private function runNumber(round as Number) as Number {
+        // Run rounds are 1, 3, 5... (or 2, 4, 6... when starting with strength).
+        return _startWithStrength ? round / 2 : (round + 1) / 2;
+    }
+
+    private function strengthNumber(round as Number) as Number {
+        return _startWithStrength ? (round + 1) / 2 : round / 2;
+    }
+
+    private function nextActiveRound() as Void {
+        _round += 1;
+        _inRest = false;
+        _activeSplitThisRound = false;
+        _measuring = false;
+        if (isRunRound(_round)) {
+            _runs.add(0.0);
+            _measuring = true;
+            var info = Activity.getActivityInfo();
+            _runStartGps = gpsDistance(info);
+            _runStartSteps = stepDistance();
+            _runStartTimer = (info != null && info.timerTime != null) ? info.timerTime as Number : 0;
+            _runTimeMs = 0;
+        }
+    }
+
+    private function startRest() as Void {
+        if (_round == 0) {
+            return; // a rest before any round: nothing to end
+        }
+        _inRest = true;
+        _measuring = false;
+    }
+
+    function onTimerStart() as Void {
+        if (_round == 0) {
+            nextActiveRound();
+        }
+    }
+
+    function onTimerReset() as Void {
+        _round = 0;
+        _inRest = false;
+        _activeSplitThisRound = false;
+        _runs = [] as Array<Float>;
+        _measuring = false;
+        _laps = 0;
+        _splits = 0;
+        _lastSplitType = -1;
+        _pendingLapAt = null;
+    }
+
+    function onTimerSplitStart(info as Activity.SplitInfo) as Void {
+        _splits += 1;
+        _pendingLapAt = null;
+        _lastSplitAt = System.getTimer();
+        var type = info.splitType;
+        _lastSplitType = (type != null) ? type as Number : -1;
+
+        if (type == SplitInfo.SPLIT_TYPE_INTERVAL_REST
+            || type == SplitInfo.SPLIT_TYPE_INTERVAL_RECOVERY
+            || type == SplitInfo.SPLIT_TYPE_RUN_REST
+            || type == SplitInfo.SPLIT_TYPE_ROUND_REST) {
+            startRest();
+        } else if (type == SplitInfo.SPLIT_TYPE_INTERVAL_ACTIVE
+            || type == SplitInfo.SPLIT_TYPE_INTERVAL_OTHER
+            || type == SplitInfo.SPLIT_TYPE_RUN_ACTIVE
+            || type == SplitInfo.SPLIT_TYPE_WORKOUT_ROUND
+            || type == SplitInfo.SPLIT_TYPE_ROUND_ACTIVE) {
+            // The first active round event may come right after the timer started round 1.
+            if (_round == 0 || _inRest || _activeSplitThisRound) {
+                nextActiveRound();
+            }
+            _activeSplitThisRound = true;
+        }
+    }
+
+    function onTimerLap() as Void {
+        _laps += 1;
+        // If the watch sends a round event for this press, that one decides. Wait for it.
+        if (System.getTimer() - _lastSplitAt > LAP_WAIT_MS) {
+            _pendingLapAt = System.getTimer();
+        }
+    }
+
+    // A lap that no round event explained: alternate round and rest.
+    private function applyPendingLap() as Void {
+        var at = _pendingLapAt;
+        if (at == null || System.getTimer() - at < LAP_WAIT_MS) {
+            return;
+        }
+        _pendingLapAt = null;
+        if (_inRest || _round == 0) {
+            nextActiveRound();
+        } else {
+            startRest();
+        }
+    }
+
+    // ---- Distance ----
+
+    private function gpsDistance(info as Activity.Info?) as Float {
+        if (info != null && info.elapsedDistance != null) {
+            return info.elapsedDistance as Float;
+        }
+        return 0.0;
+    }
+
+    // The watch's own step-based distance for the day, in centimetres.
+    private function stepDistance() as Number {
+        var am = ActivityMonitor.getInfo();
+        return (am.distance != null) ? am.distance as Number : 0;
+    }
+
+    function compute(info as Activity.Info) as Void {
+        applyPendingLap();
+        if (!_measuring || _runs.size() == 0) {
+            return;
+        }
+        var gps = gpsDistance(info) - _runStartGps;
+        var steps = (stepDistance() - _runStartSteps) / 100.0;
+        // GPS outdoors when HIIT has it on, steps otherwise: take whichever moved more.
+        var dist = gps > steps ? gps : steps;
+        if (dist < 0.0) {
+            dist = 0.0;
+        }
+        _runs[_runs.size() - 1] = dist;
+        if (info.timerTime != null) {
+            _runTimeMs = (info.timerTime as Number) - _runStartTimer;
+        }
+        saveToFit();
+    }
+
+    private function totalRun() as Float {
+        var total = 0.0;
+        for (var i = 0; i < _runs.size(); i++) {
+            total += _runs[i];
+        }
+        return total;
+    }
+
+    private function saveToFit() as Void {
+        var total = _fitTotal;
+        if (total != null) {
+            total.setData(totalRun() / 1000.0);
+        }
+        var i = _runs.size() - 1;
+        if (i < MAX_RUNS) {
+            var metres = _runs[i].toNumber();
+            if (i < _fitRuns.size()) {
+                _fitRuns[i].setData(metres > 65534 ? 65534 : metres);
+            }
+        }
+    }
+
+    // ---- Drawing ----
+
+    function onUpdate(dc as Graphics.Dc) as Void {
+        var bg = getBackgroundColor();
+        var dark = bg == Graphics.COLOR_BLACK;
+        var fg = dark ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK;
+        var dim = dark ? Graphics.COLOR_LT_GRAY : Graphics.COLOR_DK_GRAY;
+        dc.setColor(fg, bg);
+        dc.clear();
+
+        var texts = phaseTexts();
+        var label = texts[0] as String;
+        var value = texts[1] as String;
+        var unit = texts[2] as String?;
+
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var labelFont = Graphics.FONT_XTINY;
+        var labelH = dc.getFontHeight(labelFont);
+        dc.setColor(dim, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w / 2, 0, labelFont, fitText(dc, label, labelFont, w), Graphics.TEXT_JUSTIFY_CENTER);
+
+        // The value fills the rest: the largest font that fits.
+        var room = h - labelH;
+        var unitFont = Graphics.FONT_SMALL;
+        var unitW = unit != null ? dc.getTextWidthInPixels(" " + unit, unitFont) : 0;
+        var fonts = unit != null
+            ? [Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD, Graphics.FONT_MEDIUM]
+            : [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY];
+        var font = fonts[fonts.size() - 1];
+        for (var i = 0; i < fonts.size(); i++) {
+            var f = fonts[i];
+            if (dc.getFontHeight(f) <= room && dc.getTextWidthInPixels(value, f) + unitW <= w * 0.85) {
+                font = f;
+                break;
+            }
+        }
+        var valueW = dc.getTextWidthInPixels(value, font);
+        var x = (w - valueW - unitW) / 2;
+        var y = labelH + room / 2;
+        dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y, font, value, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (unit != null) {
+            // Unit on the number's baseline, roughly: below its middle.
+            dc.setColor(dim, Graphics.COLOR_TRANSPARENT);
+            var dy = (dc.getFontHeight(font) - dc.getFontHeight(unitFont)) / 4;
+            dc.drawText(x + valueW, y + dy, unitFont, " " + unit, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+    }
+
+    // What the box shows now: [label, value, unit or null].
+    function phaseTexts() as [String, String, String?] {
+        var label;
+        var value;
+        var unit = null as String?;
+        if (_round == 0) {
+            label = "START WITH";
+            value = _startWithStrength ? "Strength" : "Run";
+        } else if (_inRest) {
+            label = "REST · NEXT";
+            var next = _round + 1;
+            value = isRunRound(next) ? "Run " + runNumber(next) : "Strength " + strengthNumber(next);
+        } else if (isRunRound(_round)) {
+            var run = _runs.size() > 0 ? _runs[_runs.size() - 1] : 0.0;
+            label = "RUN " + runNumber(_round);
+            var pace = paceText(run, _runTimeMs);
+            if (pace != null) {
+                label += " · " + pace;
+            }
+            value = distanceText(run);
+            unit = distanceUnit();
+        } else {
+            label = "STRENGTH " + strengthNumber(_round) + " · RUN TOTAL";
+            value = distanceText(totalRun());
+            unit = distanceUnit();
+        }
+        if (_showEvents) {
+            label += " · L" + _laps + " S" + _splits + (_lastSplitType >= 0 ? " #" + _lastSplitType : "");
+        }
+        return [label, value, unit];
+    }
+
+    // Cuts text to the width, ending with "…".
+    private function fitText(dc as Graphics.Dc, text as String, font as Graphics.FontType, width as Number) as String {
+        if (dc.getTextWidthInPixels(text, font) <= width) {
+            return text;
+        }
+        var s = text;
+        while (s.length() > 1 && dc.getTextWidthInPixels(s + "…", font) > width) {
+            s = s.substring(0, s.length() - 1) as String;
+        }
+        return s + "…";
+    }
+
+    private function metric() as Boolean {
+        return System.getDeviceSettings().distanceUnits != System.UNIT_STATUTE;
+    }
+
+    private function distanceUnit() as String {
+        return metric() ? "km" : "mi";
+    }
+
+    private function distanceText(metres as Float) as String {
+        var d = metres / (metric() ? 1000.0 : 1609.344);
+        return d.format("%.2f");
+    }
+
+    // Pace per km or mile, once the run has some distance.
+    private function paceText(metres as Float, ms as Number) as String? {
+        if (metres < 50.0 || ms <= 0) {
+            return null;
+        }
+        var unitM = metric() ? 1000.0 : 1609.344;
+        var secs = ((ms / 1000.0) * unitM / metres).toNumber();
+        if (secs >= 60 * 60) {
+            return null;
+        }
+        return (secs / 60).format("%d") + ":" + (secs % 60).format("%02d") + (metric() ? " /km" : " /mi");
+    }
+}

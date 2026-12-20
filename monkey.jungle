@@ -1,0 +1,5 @@
+project.manifest = manifest.xml
+
+# Only compile the app sources (the default would pick up every .mc file in the tree).
+base.sourcePath = source
+base.resourcePath = resources

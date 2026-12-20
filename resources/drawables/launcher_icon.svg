@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="65" height="65" viewBox="0 0 100 100">
+  <!-- Placeholder icon (2026-12-20): a run half and a strength half of one ring. -->
+  <circle cx="50" cy="50" r="50" fill="#000000"/>
+  <path d="M50 8 A42 42 0 0 1 50 92" fill="none" stroke="#00AAFF" stroke-width="10"/>
+  <path d="M50 92 A42 42 0 0 1 50 8" fill="none" stroke="#FF5500" stroke-width="10"/>
+</svg>

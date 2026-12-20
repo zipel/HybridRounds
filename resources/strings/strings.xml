@@ -1,0 +1,21 @@
+<strings>
+    <string id="AppName">Hybrid Rounds</string>
+
+    <string id="StartWithTitle">Start with</string>
+    <string id="Run">Run</string>
+    <string id="Strength">Strength</string>
+    <string id="ShowEventsTitle">Show test info</string>
+
+    <!-- Values saved to the activity, shown in Garmin Connect. -->
+    <string id="FitTotal">Total run distance</string>
+    <string id="FitRun1">Run 1 distance</string>
+    <string id="FitRun2">Run 2 distance</string>
+    <string id="FitRun3">Run 3 distance</string>
+    <string id="FitRun4">Run 4 distance</string>
+    <string id="FitRun5">Run 5 distance</string>
+    <string id="FitRun6">Run 6 distance</string>
+    <string id="FitRun7">Run 7 distance</string>
+    <string id="FitRun8">Run 8 distance</string>
+    <string id="FitKm">km</string>
+    <string id="FitM">m</string>
+</strings>

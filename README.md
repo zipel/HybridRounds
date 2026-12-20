@@ -1,0 +1,48 @@
+# Hybrid Rounds
+
+A Connect IQ data field for Garmin's own HIIT activity, for classes that mix runs and strength
+(CrossFit, Hyrox, Barry's). It follows the rounds, measures each run's distance and shows the
+number Garmin's fields don't have:
+
+| Phase | Label line | Large value |
+|---|---|---|
+| Before start | START WITH | Run or Strength |
+| Run | RUN 2 · pace | This run's distance |
+| Rest | REST · NEXT | Strength 2 (or Run 3) |
+| Strength | STRENGTH 2 · RUN TOTAL | All runs so far |
+
+Rounds alternate strictly from the "Start with" setting (Run or Strength). It saves the total
+run distance and Runs 1 to 8 to the activity (Garmin Connect's Connect IQ section).
+
+Status, 2026-12-20: a test build for the fēnix 8 47mm only. The round logic passes its unit
+tests in the simulator; nothing has been tried on a watch yet.
+
+## Building
+
+```bash
+./build.sh            # debug build for fenix847mm
+./build.sh release    # build to copy to the watch: bin/HybridRounds-fenix847mm-release.prg
+./build.sh test       # unit tests; read the PASSED line, the exit status is 1 anyway
+```
+
+## Testing on the watch
+
+1. Copy `bin/HybridRounds-fenix847mm-release.prg` to the watch's `GARMIN/APPS` folder.
+2. HIIT > settings > Data Screens: pick the 5-field layout and put Hybrid Rounds in Field 2
+   (the large one).
+3. Its settings (HIIT settings > Connect IQ Settings, or the phone's Connect IQ app): Start with,
+   and Show test info.
+4. "Show test info" adds `L<laps> S<round events> #<last round type>` to the label line. Note
+   what it shows after each Lap press: that tells whether HIIT sends round events.
+
+What to check:
+- Does it change phase on each Lap press, and does Rest show?
+- Run distance against the treadmill's.
+- In Garmin Connect: the Connect IQ values, and whether unused Run 4 to 8 show as 0 or not at all.
+
+## How it works
+
+- Round changes come from `onTimerSplitStart` (API 5.2.2) and its split type, active or rest.
+  If a Lap press brings no round event within 2 s, the lap itself alternates round and rest.
+- Run distance: GPS distance when HIIT records it, otherwise the watch's own step-based
+  distance (`ActivityMonitor`), whichever grew more during the run.

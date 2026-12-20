@@ -1,0 +1,11 @@
+<settings>
+    <setting propertyKey="@Properties.StartWith" title="@Strings.StartWithTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Run</listEntry>
+            <listEntry value="1">@Strings.Strength</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.ShowEvents" title="@Strings.ShowEventsTitle">
+        <settingConfig type="boolean" />
+    </setting>
+</settings>

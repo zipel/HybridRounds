@@ -1,0 +1,23 @@
+<fitContributions>
+    <!-- Session values (Garmin Connect's Connect IQ section). A data field gets 32 bytes per
+         message type: a float total (4) and eight 2-byte runs (16). Runs past 8 count only
+         in the total. -->
+    <fitField id="0" displayInChart="false" sortOrder="0" precision="2"
+        dataLabel="@Strings.FitTotal" unitLabel="@Strings.FitKm" />
+    <fitField id="1" displayInChart="false" sortOrder="1" precision="0"
+        dataLabel="@Strings.FitRun1" unitLabel="@Strings.FitM" />
+    <fitField id="2" displayInChart="false" sortOrder="2" precision="0"
+        dataLabel="@Strings.FitRun2" unitLabel="@Strings.FitM" />
+    <fitField id="3" displayInChart="false" sortOrder="3" precision="0"
+        dataLabel="@Strings.FitRun3" unitLabel="@Strings.FitM" />
+    <fitField id="4" displayInChart="false" sortOrder="4" precision="0"
+        dataLabel="@Strings.FitRun4" unitLabel="@Strings.FitM" />
+    <fitField id="5" displayInChart="false" sortOrder="5" precision="0"
+        dataLabel="@Strings.FitRun5" unitLabel="@Strings.FitM" />
+    <fitField id="6" displayInChart="false" sortOrder="6" precision="0"
+        dataLabel="@Strings.FitRun6" unitLabel="@Strings.FitM" />
+    <fitField id="7" displayInChart="false" sortOrder="7" precision="0"
+        dataLabel="@Strings.FitRun7" unitLabel="@Strings.FitM" />
+    <fitField id="8" displayInChart="false" sortOrder="8" precision="0"
+        dataLabel="@Strings.FitRun8" unitLabel="@Strings.FitM" />
+</fitContributions>

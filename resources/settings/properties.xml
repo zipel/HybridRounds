@@ -1,0 +1,6 @@
+<properties>
+    <!-- 0 = Run, 1 = Strength -->
+    <property id="StartWith" type="number">0</property>
+    <!-- Test build: show which lap and round events the watch sends. -->
+    <property id="ShowEvents" type="boolean">true</property>
+</properties>
