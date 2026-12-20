@@ -38,8 +38,9 @@ the unit tests, which leave "Start with" on Strength.
 2. HIIT > settings > Data Screens: pick the 5-field layout and put Hybrid Rounds in Field 2
    (the large one).
 3. Its settings (HIIT settings > Connect IQ Settings, or the phone's Connect IQ app): Start with,
-   and Show test info.
-4. "Show test info" adds `L<laps> S<round events> #<last round type>` to the label line. Note
+   Show test info, and after class Runs 1-4 from the treadmill (see Distance correction).
+4. "Show test info" adds `L<laps> S<round events> #<last round type> x<correction>` to the
+   label line. Note
    what it shows after each Lap press: that tells whether HIIT sends round events.
 
 What to check:
@@ -52,4 +53,17 @@ What to check:
 - Round changes come from `onTimerSplitStart` (API 5.2.2) and its split type, active or rest.
   If a Lap press brings no round event within 2 s, the lap itself alternates round and rest.
 - Run distance: GPS distance when HIIT records it, otherwise the watch's own step-based
-  distance (`ActivityMonitor`), whichever grew more during the run.
+  distance (`ActivityMonitor`), whichever grew more during the run. The step distance assumes a
+  walking stride, so it is corrected by a factor per cadence band (under 150, 150s, 160s, 170s,
+  180+ steps per minute), learned from treadmill distances entered after class.
+
+## Distance correction
+
+After class, enter what the treadmill showed for Runs 1 to 4 in the field's settings (phone or
+watch). Leave a run at 0 if you don't know it. The field compares each with its own estimate for
+that run and updates the factor for that run's cadence; bands with no data borrow the nearest.
+Each band averages its last 5 entries, an entry is used once and then cleared, and an entry more
+than 2.5 times off is taken as a typo and ignored. Runs measured by GPS are skipped. Enter them
+before the next class: starting a new one replaces the saved estimates. Values already saved in
+Garmin Connect stay as they were; the correction applies to later classes. "Reset distance
+correction" clears what was learned.

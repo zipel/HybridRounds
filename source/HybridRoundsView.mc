@@ -32,10 +32,21 @@ class HybridRoundsView extends WatchUi.DataField {
     // Run distance, metres, one entry per run started.
     private var _runs as Array<Float> = [] as Array<Float>;
     private var _runStartGps as Float = 0.0;
-    private var _runStartSteps as Number = 0;
     private var _runStartTimer as Number = 0;
     private var _runTimeMs as Number = 0;
+    private var _runMinutes as Array<Float> = [] as Array<Float>;
     private var _measuring as Boolean = false;
+    // Per run, for calibration: uncorrected step metres, steps taken, GPS used.
+    private var _rawRuns as Array<Float> = [] as Array<Float>;
+    private var _stepCounts as Array<Number> = [] as Array<Number>;
+    private var _gpsRuns as Array<Boolean> = [] as Array<Boolean>;
+    private var _corrected as Float = 0.0; // this run's corrected step metres
+    private var _lastStepDist as Number = 0;
+    private var _runStartStepCount as Number = 0;
+
+    // Step distance correction per cadence band (see Calibration).
+    private var _factors as Array<Float> = [] as Array<Float>;
+    private var _factor as Float = 1.0; // the one in use now, for the test info
 
     // Events, for the test info
     private var _laps as Number = 0;
@@ -69,6 +80,38 @@ class HybridRoundsView extends WatchUi.DataField {
         _startWithStrength = (start instanceof Number) && start == 1;
         var show = Application.Properties.getValue("ShowEvents");
         _showEvents = !(show instanceof Boolean) || show;
+        calibrate();
+    }
+
+    // ---- Calibration ----
+
+    // Uses the Run 1-4 distances entered after the last class, and loads the factors.
+    function calibrate() as Void {
+        Calibration.apply(metric() ? 1000.0 : 1609.344);
+        _factors = Calibration.factors();
+    }
+
+    function factorFor(cadence as Number) as Float {
+        return Calibration.factorFor(_factors, cadence);
+    }
+
+    // Keeps this class's Runs 1-4 for calibration: uncorrected metres and average cadence.
+    private function saveLastClass() as Void {
+        var runs = [] as Array<Array<Numeric>?>;
+        var any = false;
+        for (var i = 0; i < Calibration.RUNS && i < _rawRuns.size(); i++) {
+            var raw = _rawRuns[i];
+            var minutes = (i < _runMinutes.size()) ? _runMinutes[i] : 0.0;
+            if (_gpsRuns[i] || raw < 50.0 || minutes <= 0.0) {
+                runs.add(null);
+            } else {
+                runs.add([raw, (_stepCounts[i] / minutes).toNumber()] as Array<Numeric>);
+                any = true;
+            }
+        }
+        if (any) {
+            Calibration.saveLastClass(runs);
+        }
     }
 
     // ---- Rounds ----
@@ -94,10 +137,16 @@ class HybridRoundsView extends WatchUi.DataField {
         _measuring = false;
         if (isRunRound(_round)) {
             _runs.add(0.0);
+            _rawRuns.add(0.0);
+            _stepCounts.add(0);
+            _gpsRuns.add(false);
+            _runMinutes.add(0.0);
+            _corrected = 0.0;
+            _lastStepDist = stepDistance();
+            _runStartStepCount = stepCount();
             _measuring = true;
             var info = Activity.getActivityInfo();
             _runStartGps = gpsDistance(info);
-            _runStartSteps = stepDistance();
             _runStartTimer = (info != null && info.timerTime != null) ? info.timerTime as Number : 0;
             _runTimeMs = 0;
         }
@@ -117,11 +166,20 @@ class HybridRoundsView extends WatchUi.DataField {
         }
     }
 
+    function onTimerStop() as Void {
+        saveLastClass();
+    }
+
     function onTimerReset() as Void {
+        saveLastClass();
         _round = 0;
         _inRest = false;
         _activeSplitThisRound = false;
         _runs = [] as Array<Float>;
+        _rawRuns = [] as Array<Float>;
+        _stepCounts = [] as Array<Number>;
+        _gpsRuns = [] as Array<Boolean>;
+        _runMinutes = [] as Array<Float>;
         _measuring = false;
         _laps = 0;
         _splits = 0;
@@ -191,6 +249,11 @@ class HybridRoundsView extends WatchUi.DataField {
         return (am.distance != null) ? am.distance as Number : 0;
     }
 
+    private function stepCount() as Number {
+        var am = ActivityMonitor.getInfo();
+        return (am.steps != null) ? am.steps as Number : 0;
+    }
+
     function compute(info as Activity.Info) as Void {
         if (demo()) {
             return;
@@ -200,16 +263,33 @@ class HybridRoundsView extends WatchUi.DataField {
             return;
         }
         var gps = gpsDistance(info) - _runStartGps;
-        var steps = (stepDistance() - _runStartSteps) / 100.0;
-        // GPS outdoors when HIIT has it on, steps otherwise: take whichever moved more.
-        var dist = gps > steps ? gps : steps;
-        if (dist < 0.0) {
-            dist = 0.0;
-        }
-        _runs[_runs.size() - 1] = dist;
+        var r = _runs.size() - 1;
         if (info.timerTime != null) {
             _runTimeMs = (info.timerTime as Number) - _runStartTimer;
         }
+        var minutes = _runTimeMs / 60000.0;
+        var steps = stepCount() - _runStartStepCount;
+        _stepCounts[r] = steps;
+        _runMinutes[r] = minutes;
+
+        // Step distance since the last second, corrected for the current cadence.
+        var now = stepDistance();
+        var delta = (now - _lastStepDist) / 100.0;
+        _lastStepDist = now;
+        if (delta > 0.0) {
+            var cadence = (info.currentCadence != null) ? info.currentCadence as Number
+                : (minutes > 0.0 ? (steps / minutes).toNumber() : 0);
+            _factor = factorFor(cadence);
+            _rawRuns[r] += delta;
+            _corrected += delta * _factor;
+        }
+        // GPS outdoors when HIIT has it on, steps otherwise: take whichever moved more.
+        var dist = _corrected;
+        if (gps > _corrected) {
+            dist = gps;
+            _gpsRuns[r] = true;
+        }
+        _runs[r] = dist;
         saveToFit();
     }
 
@@ -372,7 +452,8 @@ class HybridRoundsView extends WatchUi.DataField {
             unit = distanceUnit();
         }
         if (_showEvents) {
-            label += " · L" + _laps + " S" + _splits + (_lastSplitType >= 0 ? " #" + _lastSplitType : "");
+            label += " · L" + _laps + " S" + _splits + (_lastSplitType >= 0 ? " #" + _lastSplitType : "")
+                + " x" + _factor.format("%.2f");
         }
         return [label, value, unit];
     }

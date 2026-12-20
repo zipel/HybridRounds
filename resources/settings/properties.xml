@@ -3,4 +3,11 @@
     <property id="StartWith" type="number">0</property>
     <!-- Test build: show which lap and round events the watch sends. -->
     <property id="ShowEvents" type="boolean">true</property>
+    <!-- After class: what the treadmill showed for Runs 1-4 (km or mi, as the watch), 0 = not
+         entered. Each is used once to correct the step estimate, then set back to 0. -->
+    <property id="Run1" type="float">0.0</property>
+    <property id="Run2" type="float">0.0</property>
+    <property id="Run3" type="float">0.0</property>
+    <property id="Run4" type="float">0.0</property>
+    <property id="ResetCalibration" type="boolean">false</property>
 </properties>

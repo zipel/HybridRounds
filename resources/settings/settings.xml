@@ -8,4 +8,19 @@
     <setting propertyKey="@Properties.ShowEvents" title="@Strings.ShowEventsTitle">
         <settingConfig type="boolean" />
     </setting>
+    <setting propertyKey="@Properties.Run1" title="@Strings.Run1Title" prompt="@Strings.RunPrompt">
+        <settingConfig type="numeric" min="0" max="20" />
+    </setting>
+    <setting propertyKey="@Properties.Run2" title="@Strings.Run2Title" prompt="@Strings.RunPrompt">
+        <settingConfig type="numeric" min="0" max="20" />
+    </setting>
+    <setting propertyKey="@Properties.Run3" title="@Strings.Run3Title" prompt="@Strings.RunPrompt">
+        <settingConfig type="numeric" min="0" max="20" />
+    </setting>
+    <setting propertyKey="@Properties.Run4" title="@Strings.Run4Title" prompt="@Strings.RunPrompt">
+        <settingConfig type="numeric" min="0" max="20" />
+    </setting>
+    <setting propertyKey="@Properties.ResetCalibration" title="@Strings.ResetCalibrationTitle">
+        <settingConfig type="boolean" />
+    </setting>
 </settings>

@@ -57,4 +57,65 @@ module Tests {
         ok = ok && expect(logger, v, "START WITH", "Strength");
         return ok;
     }
+
+    function near(a as Float, b as Float) as Boolean {
+        return (a - b).abs() < 0.001;
+    }
+
+    function resetCalibration() as Void {
+        Application.Properties.setValue("ResetCalibration", true);
+        for (var i = 1; i <= 4; i++) {
+            Application.Properties.setValue("Run" + i, 0.0);
+        }
+        Application.Storage.deleteValue("lastRuns");
+    }
+
+    // Cadence bands: under 150, 150s, 160s, 170s, 180 and over (steps per minute).
+    // Assumes the simulator shows km (Settings > Units Display: metric).
+    (:test)
+    function calibrationPerRun(logger as Test.Logger) as Boolean {
+        resetCalibration();
+        var v = view(false);
+        var ok = near(v.factorFor(165), 1.0);
+
+        // Last class: Run 1 easy (155 spm, 800 m by steps), Run 2 fast (175 spm, 900 m),
+        // Run 3 measured by GPS (null), no Run 4.
+        Calibration.saveLastClass([[800.0, 155], [900.0, 175], null] as Array<Array<Numeric>?>);
+        Application.Properties.setValue("Run1", 0.88); // x1.10
+        Application.Properties.setValue("Run2", 1.17); // x1.30
+        Application.Properties.setValue("Run3", 1.0);  // GPS run: ignored
+        v.calibrate();
+        logger.debug("155: " + v.factorFor(155) + " 175: " + v.factorFor(175) + " 165: " + v.factorFor(165));
+        ok = ok && near(v.factorFor(155), 1.1) && near(v.factorFor(175), 1.3);
+        // Bands with nothing learned borrow the nearest: 140 from 150s, 190 from 170s.
+        ok = ok && near(v.factorFor(140), 1.1) && near(v.factorFor(190), 1.3);
+        // Entered values are cleared, each once.
+        ok = ok && near(Application.Properties.getValue("Run1") as Float, 0.0);
+        ok = ok && near(Application.Properties.getValue("Run3") as Float, 0.0);
+
+        // Entering again without a new class changes nothing.
+        Application.Properties.setValue("Run1", 0.4);
+        v.calibrate();
+        ok = ok && near(v.factorFor(155), 1.1);
+
+        // Next class, Run 1 again at 155 spm: 1000 m by steps, 1.2 on the treadmill. The band
+        // averages 1.1 and 1.2.
+        Calibration.saveLastClass([[1000.0, 158]] as Array<Array<Numeric>?>);
+        Application.Properties.setValue("Run1", 1.2);
+        v.calibrate();
+        ok = ok && near(v.factorFor(155), 1.15);
+
+        // A typo (0.12 for 1.2) is ignored.
+        Calibration.saveLastClass([[1000.0, 158]] as Array<Array<Numeric>?>);
+        Application.Properties.setValue("Run1", 0.12);
+        v.calibrate();
+        ok = ok && near(v.factorFor(155), 1.15);
+
+        // A new view (next class) starts with the saved factors; reset clears them.
+        ok = ok && near(view(false).factorFor(175), 1.3);
+        resetCalibration();
+        v.calibrate();
+        ok = ok && near(v.factorFor(175), 1.0);
+        return ok;
+    }
 }
