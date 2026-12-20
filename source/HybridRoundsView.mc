@@ -297,43 +297,51 @@ class HybridRoundsView extends WatchUi.DataField {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var labelFont = Graphics.FONT_XTINY;
-        // Fonts carry empty space above and below the letters: count about 70% of the height.
-        var labelH = (dc.getFontHeight(labelFont) * 0.7).toNumber();
         // At the top of the screen (full screen, or the top field) the round edge cuts the
         // first line: start lower and keep it narrower.
         var top = (getObscurityFlags() & OBSCURE_TOP) != 0 ? (h * 0.1).toNumber() : 0;
         var labelW = top > 0 ? (w * 0.6).toNumber() : w;
-        dc.setColor(dim, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, top + labelH / 2, labelFont, fitText(dc, label, labelFont, labelW),
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // The value fills the rest: the largest font whose letters fit.
-        var room = h - top - labelH;
+        // Fonts carry empty space above the letters. Lay out by the letters themselves: capitals
+        // and digits reach about 75-80% of a font's ascent above the baseline (fenix 8 fonts).
+        var labelCap = (Graphics.getFontAscent(labelFont) * 0.75).toNumber();
+        var gap = labelCap / 2;
+
+        // The value: the largest font whose digits fit under the label.
         var unitFont = Graphics.FONT_SMALL;
         var unitW = unit != null ? dc.getTextWidthInPixels(" " + unit, unitFont) : 0;
         var fonts = unit != null
             ? [Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD, Graphics.FONT_MEDIUM]
             : [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY];
+        var room = h - top - labelCap - gap;
         var font = fonts[fonts.size() - 1];
         for (var i = 0; i < fonts.size(); i++) {
             var f = fonts[i];
-            // Number fonts have more empty space around the digits than text fonts.
-            var share = unit != null && i < 4 ? 0.7 : 0.8;
-            if (dc.getFontHeight(f) * share <= room && dc.getTextWidthInPixels(value, f) + unitW <= w * 0.85) {
+            if (Graphics.getFontAscent(f) * 0.8 <= room && dc.getTextWidthInPixels(value, f) + unitW <= w * 0.85) {
                 font = f;
                 break;
             }
         }
+        var valueH = (Graphics.getFontAscent(font) * 0.8).toNumber();
+
+        // Label and value as one block, centred in the field.
+        var blockTop = top + (h - top - labelCap - gap - valueH) / 2;
+        var labelBase = blockTop + labelCap;
+        var valueBase = labelBase + gap + valueH;
+
+        dc.setColor(dim, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w / 2, labelBase - Graphics.getFontAscent(labelFont), labelFont,
+            fitText(dc, label, labelFont, labelW), Graphics.TEXT_JUSTIFY_CENTER);
+
         var valueW = dc.getTextWidthInPixels(value, font);
         var x = (w - valueW - unitW) / 2;
-        var y = top + labelH + room / 2;
         dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y, font, value, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(x, valueBase - Graphics.getFontAscent(font), font, value, Graphics.TEXT_JUSTIFY_LEFT);
         if (unit != null) {
-            // Unit on the number's baseline, roughly: below its middle.
+            // The unit sits on the number's baseline.
             dc.setColor(dim, Graphics.COLOR_TRANSPARENT);
-            var dy = (dc.getFontHeight(font) - dc.getFontHeight(unitFont)) / 8;
-            dc.drawText(x + valueW, y + dy, unitFont, " " + unit, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(x + valueW, valueBase - Graphics.getFontAscent(unitFont), unitFont, " " + unit,
+                Graphics.TEXT_JUSTIFY_LEFT);
         }
     }
 
