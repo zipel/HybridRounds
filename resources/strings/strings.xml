@@ -5,6 +5,8 @@
     <string id="Run">Run</string>
     <string id="Strength">Strength</string>
     <string id="ShowEventsTitle">Show test info</string>
+    <string id="UsualSpeedTitle">Usual average treadmill speed</string>
+    <string id="UsualSpeedPrompt">Your average running speed on the treadmill in class, in km/h (mph if the watch uses miles). With your height from your Garmin profile, it sets the starting step length.</string>
     <string id="Run1Title">Last class, Run 1 on the treadmill</string>
     <string id="Run2Title">Last class, Run 2 on the treadmill</string>
     <string id="Run3Title">Last class, Run 3 on the treadmill</string>

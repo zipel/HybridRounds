@@ -8,6 +8,9 @@
     <setting propertyKey="@Properties.ShowEvents" title="@Strings.ShowEventsTitle">
         <settingConfig type="boolean" />
     </setting>
+    <setting propertyKey="@Properties.UsualSpeed" title="@Strings.UsualSpeedTitle" prompt="@Strings.UsualSpeedPrompt">
+        <settingConfig type="numeric" min="3" max="30" />
+    </setting>
     <setting propertyKey="@Properties.Run1" title="@Strings.Run1Title" prompt="@Strings.RunPrompt">
         <settingConfig type="numeric" min="0" max="20" />
     </setting>

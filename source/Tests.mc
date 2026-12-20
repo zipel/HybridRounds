@@ -118,4 +118,24 @@ module Tests {
         ok = ok && near(v.factorFor(175), 1.0);
         return ok;
     }
+
+    // The starting step length for 1.70 m at a usual 12 km/h.
+    (:test)
+    function strideModel(logger as Test.Logger) as Boolean {
+        var c0 = Stride.usualCadence(170.0, 12.0);
+        var atUsual = Stride.length(168, 170.0, 12.0);
+        var faster = Stride.length(176, 170.0, 12.0);  // about 5% more cadence
+        var walking = Stride.length(110, 170.0, 12.0);
+        var silly = Stride.length(260, 170.0, 12.0);    // a cadence glitch
+        logger.debug("c0 " + c0 + " usual " + atUsual + " faster " + faster + " walk " + walking + " max " + silly);
+        // 200 m a minute at 168 steps: 1.19 m.
+        var ok = near(c0, 168.0) && (atUsual - 1.19).abs() < 0.01;
+        // 5% more cadence: about 10% longer steps, 12% faster.
+        ok = ok && (faster / atUsual - 1.095).abs() < 0.01;
+        ok = ok && (walking - 0.697).abs() < 0.01;
+        ok = ok && (silly / atUsual - 1.4).abs() < 0.01;
+        // A taller runner at the same speed: fewer, longer steps.
+        ok = ok && Stride.usualCadence(190.0, 12.0) < c0;
+        return ok;
+    }
 }

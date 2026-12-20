@@ -5,6 +5,7 @@ import Toybox.FitContributor;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
+import Toybox.UserProfile;
 import Toybox.WatchUi;
 
 // A data field for Garmin's HIIT activity. It follows the rounds (Run, Rest, Strength, Rest,
@@ -41,7 +42,11 @@ class HybridRoundsView extends WatchUi.DataField {
     private var _stepCounts as Array<Number> = [] as Array<Number>;
     private var _gpsRuns as Array<Boolean> = [] as Array<Boolean>;
     private var _corrected as Float = 0.0; // this run's corrected step metres
-    private var _lastStepDist as Number = 0;
+    private var _lastStepCount as Number = 0;
+
+    // For the step length (see Stride): the user's height and usual treadmill speed.
+    private var _heightCm as Float = 170.0;
+    private var _usualKmh as Float = 10.0;
     private var _runStartStepCount as Number = 0;
 
     // Step distance correction per cadence band (see Calibration).
@@ -80,6 +85,17 @@ class HybridRoundsView extends WatchUi.DataField {
         _startWithStrength = (start instanceof Number) && start == 1;
         var show = Application.Properties.getValue("ShowEvents");
         _showEvents = !(show instanceof Boolean) || show;
+
+        // Usual treadmill speed, in km/h or mph as the watch shows distance.
+        var speed = Application.Properties.getValue("UsualSpeed");
+        if ((speed instanceof Float || speed instanceof Number) && speed.toFloat() > 0.0) {
+            _usualKmh = speed.toFloat() * (metric() ? 1.0 : 1.609344);
+        }
+        // Height from the Garmin profile, in centimetres.
+        var height = UserProfile.getProfile().height;
+        if (height != null && height >= 120 && height <= 230) {
+            _heightCm = height.toFloat();
+        }
         calibrate();
     }
 
@@ -142,7 +158,7 @@ class HybridRoundsView extends WatchUi.DataField {
             _gpsRuns.add(false);
             _runMinutes.add(0.0);
             _corrected = 0.0;
-            _lastStepDist = stepDistance();
+            _lastStepCount = stepCount();
             _runStartStepCount = stepCount();
             _measuring = true;
             var info = Activity.getActivityInfo();
@@ -243,12 +259,6 @@ class HybridRoundsView extends WatchUi.DataField {
         return 0.0;
     }
 
-    // The watch's own step-based distance for the day, in centimetres.
-    private function stepDistance() as Number {
-        var am = ActivityMonitor.getInfo();
-        return (am.distance != null) ? am.distance as Number : 0;
-    }
-
     private function stepCount() as Number {
         var am = ActivityMonitor.getInfo();
         return (am.steps != null) ? am.steps as Number : 0;
@@ -272,13 +282,15 @@ class HybridRoundsView extends WatchUi.DataField {
         _stepCounts[r] = steps;
         _runMinutes[r] = minutes;
 
-        // Step distance since the last second, corrected for the current cadence.
-        var now = stepDistance();
-        var delta = (now - _lastStepDist) / 100.0;
-        _lastStepDist = now;
-        if (delta > 0.0) {
+        // Steps since the last second, times the step length and correction for the current
+        // cadence.
+        var now = stepCount();
+        var newSteps = now - _lastStepCount;
+        _lastStepCount = now;
+        if (newSteps > 0) {
             var cadence = (info.currentCadence != null) ? info.currentCadence as Number
                 : (minutes > 0.0 ? (steps / minutes).toNumber() : 0);
+            var delta = newSteps * Stride.length(cadence, _heightCm, _usualKmh);
             _factor = factorFor(cadence);
             _rawRuns[r] += delta;
             _corrected += delta * _factor;

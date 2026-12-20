@@ -38,7 +38,7 @@ the unit tests, which leave "Start with" on Strength.
 2. HIIT > settings > Data Screens: pick the 5-field layout and put Hybrid Rounds in Field 2
    (the large one).
 3. Its settings (HIIT settings > Connect IQ Settings, or the phone's Connect IQ app): Start with,
-   Show test info, and after class Runs 1-4 from the treadmill (see Distance correction).
+   Usual average treadmill speed, Show test info, and after class Runs 1-4 from the treadmill (see Distance correction).
 4. "Show test info" adds `L<laps> S<round events> #<last round type> x<correction>` to the
    label line. Note
    what it shows after each Lap press: that tells whether HIIT sends round events.
@@ -52,10 +52,13 @@ What to check:
 
 - Round changes come from `onTimerSplitStart` (API 5.2.2) and its split type, active or rest.
   If a Lap press brings no round event within 2 s, the lap itself alternates round and rest.
-- Run distance: GPS distance when HIIT records it, otherwise the watch's own step-based
-  distance (`ActivityMonitor`), whichever grew more during the run. The step distance assumes a
-  walking stride, so it is corrected by a factor per cadence band (under 150, 150s, 160s, 170s,
-  180+ steps per minute), learned from treadmill distances entered after class.
+- Run distance: GPS distance when HIIT records it, otherwise steps × a running step length,
+  whichever grew more during the run. The step length (`source/Stride.mc`) starts from the
+  "Usual average treadmill speed" setting and the height in the Garmin profile: at the usual
+  speed a 1.70 m runner takes about 168 steps a minute, so 12 km/h gives 1.19 m a step. Each 1%
+  more cadence counts as about 2% longer steps (within 0.6-1.4 times), and under 130 steps a
+  minute is walking (0.41 × height). General figures, not the user's; the correction below
+  adjusts them per cadence band (under 150, 150s, 160s, 170s, 180+ steps per minute).
 
 ## Distance correction
 
