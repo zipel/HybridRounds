@@ -37,11 +37,10 @@ class HybridRoundsView extends WatchUi.DataField {
     private var _runTimeMs as Number = 0;
     private var _runMinutes as Array<Float> = [] as Array<Float>;
     private var _measuring as Boolean = false;
-    // Per run, for calibration: uncorrected step metres, steps taken, GPS used.
-    private var _rawRuns as Array<Float> = [] as Array<Float>;
+    // Per run, for calibration: steps taken, GPS used.
     private var _stepCounts as Array<Number> = [] as Array<Number>;
     private var _gpsRuns as Array<Boolean> = [] as Array<Boolean>;
-    private var _corrected as Float = 0.0; // this run's corrected step metres
+    private var _stepMetres as Float = 0.0; // this run's distance from steps
     private var _lastStepCount as Number = 0;
 
     // For the step length (see Stride): the user's height and usual treadmill speed.
@@ -49,9 +48,10 @@ class HybridRoundsView extends WatchUi.DataField {
     private var _usualKmh as Float = 10.0;
     private var _runStartStepCount as Number = 0;
 
-    // Step distance correction per cadence band (see Calibration).
-    private var _factors as Array<Float> = [] as Array<Float>;
-    private var _factor as Float = 1.0; // the one in use now, for the test info
+    // Learned step length and cadence per band (see Calibration).
+    private var _lengths as Array<Float> = [] as Array<Float>;
+    private var _cadences as Array<Float> = [] as Array<Float>;
+    private var _step as Float = 0.0; // the step length in use now, for the test info
 
     // Events, for the test info
     private var _laps as Number = 0;
@@ -101,27 +101,29 @@ class HybridRoundsView extends WatchUi.DataField {
 
     // ---- Calibration ----
 
-    // Uses the Run 1-4 distances entered after the last class, and loads the factors.
+    // Uses the Run 1-4 distances entered after the last class, and loads what was learned.
     function calibrate() as Void {
         Calibration.apply(metric() ? 1000.0 : 1609.344);
-        _factors = Calibration.factors();
+        _lengths = Calibration.lengths();
+        _cadences = Calibration.cadences();
     }
 
-    function factorFor(cadence as Number) as Float {
-        return Calibration.factorFor(_factors, cadence);
+    // Metres per step at this cadence: learned, or estimated from height and usual speed.
+    function stepLength(cadence as Number) as Float {
+        return Calibration.stepLength(_lengths, _cadences, cadence, _heightCm, _usualKmh);
     }
 
-    // Keeps this class's Runs 1-4 for calibration: uncorrected metres and average cadence.
+    // Keeps this class's Runs 1-4 for calibration: steps and average cadence.
     private function saveLastClass() as Void {
-        var runs = [] as Array<Array<Numeric>?>;
+        var runs = [] as Array<Array<Number>?>;
         var any = false;
-        for (var i = 0; i < Calibration.RUNS && i < _rawRuns.size(); i++) {
-            var raw = _rawRuns[i];
+        for (var i = 0; i < Calibration.RUNS && i < _stepCounts.size(); i++) {
+            var steps = _stepCounts[i];
             var minutes = (i < _runMinutes.size()) ? _runMinutes[i] : 0.0;
-            if (_gpsRuns[i] || raw < 50.0 || minutes <= 0.0) {
+            if (_gpsRuns[i] || steps < 50 || minutes <= 0.0) {
                 runs.add(null);
             } else {
-                runs.add([raw, (_stepCounts[i] / minutes).toNumber()] as Array<Numeric>);
+                runs.add([steps, (steps / minutes).toNumber()] as Array<Number>);
                 any = true;
             }
         }
@@ -153,11 +155,10 @@ class HybridRoundsView extends WatchUi.DataField {
         _measuring = false;
         if (isRunRound(_round)) {
             _runs.add(0.0);
-            _rawRuns.add(0.0);
             _stepCounts.add(0);
             _gpsRuns.add(false);
             _runMinutes.add(0.0);
-            _corrected = 0.0;
+            _stepMetres = 0.0;
             _lastStepCount = stepCount();
             _runStartStepCount = stepCount();
             _measuring = true;
@@ -192,7 +193,6 @@ class HybridRoundsView extends WatchUi.DataField {
         _inRest = false;
         _activeSplitThisRound = false;
         _runs = [] as Array<Float>;
-        _rawRuns = [] as Array<Float>;
         _stepCounts = [] as Array<Number>;
         _gpsRuns = [] as Array<Boolean>;
         _runMinutes = [] as Array<Float>;
@@ -282,22 +282,19 @@ class HybridRoundsView extends WatchUi.DataField {
         _stepCounts[r] = steps;
         _runMinutes[r] = minutes;
 
-        // Steps since the last second, times the step length and correction for the current
-        // cadence.
+        // Steps since the last second, times the step length for the current cadence.
         var now = stepCount();
         var newSteps = now - _lastStepCount;
         _lastStepCount = now;
         if (newSteps > 0) {
             var cadence = (info.currentCadence != null) ? info.currentCadence as Number
                 : (minutes > 0.0 ? (steps / minutes).toNumber() : 0);
-            var delta = newSteps * Stride.length(cadence, _heightCm, _usualKmh);
-            _factor = factorFor(cadence);
-            _rawRuns[r] += delta;
-            _corrected += delta * _factor;
+            _step = stepLength(cadence);
+            _stepMetres += newSteps * _step;
         }
         // GPS outdoors when HIIT has it on, steps otherwise: take whichever moved more.
-        var dist = _corrected;
-        if (gps > _corrected) {
+        var dist = _stepMetres;
+        if (gps > _stepMetres) {
             dist = gps;
             _gpsRuns[r] = true;
         }
@@ -465,7 +462,7 @@ class HybridRoundsView extends WatchUi.DataField {
         }
         if (_showEvents) {
             label += " · L" + _laps + " S" + _splits + (_lastSplitType >= 0 ? " #" + _lastSplitType : "")
-                + " x" + _factor.format("%.2f");
+                + (_step > 0.0 ? " " + _step.format("%.2f") + "m" : "");
         }
         return [label, value, unit];
     }

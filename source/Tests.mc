@@ -70,52 +70,64 @@ module Tests {
         Application.Storage.deleteValue("lastRuns");
     }
 
+    // Step length at a cadence for 1.70 m, with the usual speed given.
+    function step(cadence as Number, speedKmh as Float) as Float {
+        return Calibration.stepLength(Calibration.lengths(), Calibration.cadences(), cadence,
+            170.0, speedKmh);
+    }
+
     // Cadence bands: under 150, 150s, 160s, 170s, 180 and over (steps per minute).
     // Assumes the simulator shows km (Settings > Units Display: metric).
     (:test)
     function calibrationPerRun(logger as Test.Logger) as Boolean {
         resetCalibration();
-        var v = view(false);
-        var ok = near(v.factorFor(165), 1.0);
+        Calibration.apply(1000.0);
+        // Nothing learned: the starting estimate.
+        var ok = near(step(165, 12.0), Stride.length(165, 170.0, 12.0));
 
-        // Last class: Run 1 easy (155 spm, 800 m by steps), Run 2 fast (175 spm, 900 m),
-        // Run 3 measured by GPS (null), no Run 4.
-        Calibration.saveLastClass([[800.0, 155], [900.0, 175], null] as Array<Array<Numeric>?>);
-        Application.Properties.setValue("Run1", 0.88); // x1.10
-        Application.Properties.setValue("Run2", 1.17); // x1.30
-        Application.Properties.setValue("Run3", 1.0);  // GPS run: ignored
-        v.calibrate();
-        logger.debug("155: " + v.factorFor(155) + " 175: " + v.factorFor(175) + " 165: " + v.factorFor(165));
-        ok = ok && near(v.factorFor(155), 1.1) && near(v.factorFor(175), 1.3);
-        // Bands with nothing learned borrow the nearest: 140 from 150s, 190 from 170s.
-        ok = ok && near(v.factorFor(140), 1.1) && near(v.factorFor(190), 1.3);
-        // Entered values are cleared, each once.
+        // Last class: Run 1 at 165 spm, 800 steps; Run 2 at 175 spm, 900 steps; Run 3 measured
+        // by GPS (null); no Run 4.
+        Calibration.saveLastClass([[800, 165], [900, 175], null] as Array<Array<Number>?>);
+        Application.Properties.setValue("Run1", 0.88); // 1.10 m a step
+        Application.Properties.setValue("Run2", 1.17); // 1.30 m a step
+        Application.Properties.setValue("Run3", 1.0);  // GPS run: cleared, nothing learned
+        Calibration.apply(1000.0);
+        logger.debug("165: " + step(165, 12.0) + " 175: " + step(175, 12.0) + " 155: " + step(155, 12.0));
+        ok = ok && near(step(165, 12.0), 1.1) && near(step(175, 12.0), 1.3);
         ok = ok && near(Application.Properties.getValue("Run1") as Float, 0.0);
         ok = ok && near(Application.Properties.getValue("Run3") as Float, 0.0);
 
+        // Learned lengths don't change with the usual speed setting.
+        ok = ok && near(step(165, 9.0), 1.1) && near(step(175, 15.0), 1.3);
+
+        // A band with nothing learned (150s): the estimate there, scaled the way the nearest
+        // learned band (160s, learned at 165 spm) differs from its estimate.
+        var expected = Stride.length(155, 170.0, 12.0) * 1.1 / Stride.length(165, 170.0, 12.0);
+        ok = ok && near(step(155, 12.0), expected);
+        // Walking steps are never calibrated.
+        ok = ok && near(step(110, 12.0), Stride.length(110, 170.0, 12.0));
+
         // Entering again without a new class changes nothing.
         Application.Properties.setValue("Run1", 0.4);
-        v.calibrate();
-        ok = ok && near(v.factorFor(155), 1.1);
+        Calibration.apply(1000.0);
+        ok = ok && near(step(165, 12.0), 1.1);
 
-        // Next class, Run 1 again at 155 spm: 1000 m by steps, 1.2 on the treadmill. The band
-        // averages 1.1 and 1.2.
-        Calibration.saveLastClass([[1000.0, 158]] as Array<Array<Numeric>?>);
+        // Next class, Run 1 at 162 spm: 1000 steps, 1.2 km. The band averages 1.1 and 1.2.
+        Calibration.saveLastClass([[1000, 162]] as Array<Array<Number>?>);
         Application.Properties.setValue("Run1", 1.2);
-        v.calibrate();
-        ok = ok && near(v.factorFor(155), 1.15);
+        Calibration.apply(1000.0);
+        ok = ok && near(step(165, 12.0), 1.15);
 
-        // A typo (0.12 for 1.2) is ignored.
-        Calibration.saveLastClass([[1000.0, 158]] as Array<Array<Numeric>?>);
+        // A typo (0.12 for 1.2: 0.12 m a step) is ignored.
+        Calibration.saveLastClass([[1000, 162]] as Array<Array<Number>?>);
         Application.Properties.setValue("Run1", 0.12);
-        v.calibrate();
-        ok = ok && near(v.factorFor(155), 1.15);
+        Calibration.apply(1000.0);
+        ok = ok && near(step(165, 12.0), 1.15);
 
-        // A new view (next class) starts with the saved factors; reset clears them.
-        ok = ok && near(view(false).factorFor(175), 1.3);
+        // Reset clears what was learned.
         resetCalibration();
-        v.calibrate();
-        ok = ok && near(v.factorFor(175), 1.0);
+        Calibration.apply(1000.0);
+        ok = ok && near(step(175, 12.0), Stride.length(175, 170.0, 12.0));
         return ok;
     }
 

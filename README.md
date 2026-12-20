@@ -39,7 +39,7 @@ the unit tests, which leave "Start with" on Strength.
    (the large one).
 3. Its settings (HIIT settings > Connect IQ Settings, or the phone's Connect IQ app): Start with,
    Usual average treadmill speed, Show test info, and after class Runs 1-4 from the treadmill (see Distance correction).
-4. "Show test info" adds `L<laps> S<round events> #<last round type> x<correction>` to the
+4. "Show test info" adds `L<laps> S<round events> #<last round type> <step length in use>` to the
    label line. Note
    what it shows after each Lap press: that tells whether HIIT sends round events.
 
@@ -57,16 +57,24 @@ What to check:
   "Usual average treadmill speed" setting and the height in the Garmin profile: at the usual
   speed a 1.70 m runner takes about 168 steps a minute, so 12 km/h gives 1.19 m a step. Each 1%
   more cadence counts as about 2% longer steps (within 0.6-1.4 times), and under 130 steps a
-  minute is walking (0.41 × height). General figures, not the user's; the correction below
-  adjusts them per cadence band (under 150, 150s, 160s, 170s, 180+ steps per minute).
+  minute is walking (0.41 × height). General figures, not the user's: once the user's real step
+  length is learned for a pace (below), that replaces them.
 
 ## Distance correction
 
 After class, enter what the treadmill showed for Runs 1 to 4 in the field's settings (phone or
-watch). Leave a run at 0 if you don't know it. The field compares each with its own estimate for
-that run and updates the factor for that run's cadence; bands with no data borrow the nearest.
-Each band averages its last 5 entries, an entry is used once and then cleared, and an entry more
-than 2.5 times off is taken as a typo and ignored. Runs measured by GPS are skipped. Enter them
-before the next class: starting a new one replaces the saved estimates. Values already saved in
-Garmin Connect stay as they were; the correction applies to later classes. "Reset distance
-correction" clears what was learned.
+watch). Leave a run at 0 if you don't know it. The field kept each run's step count and average
+cadence, so each entry gives your real step length for that run: distance / steps. It is learned
+per cadence band (under 150, 150s, 160s, 170s, 180+ steps per minute), as a step is longer the
+faster you run.
+
+- A band with a learned length uses it, whatever the usual speed setting says: changing that
+  setting later doesn't undo what was learned.
+- A band with nothing learned yet uses the starting estimate, scaled the way the nearest learned
+  band differs from its estimate. With nothing learned at all, the starting estimate.
+- Each band averages its last 5 entries. An entry is used once and then cleared. A step under
+  0.4 m or over 2 m is taken as a typo and ignored. Runs measured by GPS are skipped.
+- Enter them before the next class: starting a new one replaces the saved step counts.
+- Values already saved in Garmin Connect stay as they were; what is learned applies to later
+  classes. "Reset distance correction" clears it.
+
