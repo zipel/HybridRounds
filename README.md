@@ -38,7 +38,8 @@ the unit tests, which leave "Start with" on Strength.
 2. HIIT > settings > Data Screens: pick the 5-field layout and put Hybrid Rounds in Field 2
    (the large one).
 3. Its settings (HIIT settings > Connect IQ Settings, or the phone's Connect IQ app): Start with,
-   Average treadmill speed, Show test info, and after class Runs 1-4 from the treadmill (see Distance correction).
+   Average treadmill speed, Show test info, and after class Runs 1-4 from the treadmill (see
+   Distance correction).
 4. "Show test info" adds `L<laps> S<round events> #<last round type> <step length in use>` to the
    label line. Note
    what it shows after each Lap press: that tells whether HIIT sends round events.

@@ -37,7 +37,8 @@ for that cadence.
 - A step-count window (cadence from the last ~15 s of steps) would jump or stall if steps
   arrive once a minute: not worth building before this is measured.
 - Per-run distances from the step count could be off at round changes: steps taken at the end
-  of a run may only be counted during the following Rest. Totals should still be right.
+  of a run may only be counted during the following Rest. As the code is now, those late steps
+  are dropped, so the run and the total would both be short.
 - If HIIT gives live cadence, distance could come from cadence × time × step length each second,
   without the step counter.
 
