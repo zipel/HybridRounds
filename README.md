@@ -78,3 +78,17 @@ faster you run.
 - Values already saved in Garmin Connect stay as they were; what is learned applies to later
   classes. "Reset distance correction" clears it.
 
+
+## Removing a sideloaded build (forum reports, 2026-12-21)
+
+On newer watches the `.prg` vanishes from `GARMIN/APPS` once installed, so it can't be deleted by hand,
+and the Connect IQ phone app can't delete sideloads (a regression Garmin acknowledged). Ways that work:
+
+- Garmin Express on the Mac: the watch > Manage Apps > delete it.
+- The Connect IQ store on the watch, if it lists it.
+- Take the field off every data screen first, or the removal may not go through.
+- Its saved data (calibration) sits in `GARMIN/APPS/DATA` and `GARMIN/APPS/SETTINGS` under the same base name,
+  possibly cut to 8 characters.
+
+Sources: [forum](https://forums.garmin.com/apps-software/mobile-apps-web/f/connect-iq-store-android/367795/bug-regression-can-t-delete-side-loaded-apps-from-connect-iq/1772589),
+[forum](https://forums.garmin.com/developer/connect-iq/f/discussion/414590/how-to-delete-watch-face-with-all-data).
