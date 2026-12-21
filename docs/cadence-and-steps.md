@@ -47,3 +47,16 @@ Before changing how distance is worked out, let the field measure both on the wa
 the results to the activity (Garmin Connect's Connect IQ section), with nothing on screen:
 how many running seconds had a live cadence, its average, and how often the step count changed.
 One class then answers both questions.
+
+## The check in the field (added 2026-12-21)
+
+During run rounds the field saves four session values, listed in Garmin Connect's Connect IQ
+section after class (nothing on screen):
+
+- **Test: run secs**: seconds of running measured.
+- **Test: live cadence secs**: of those, seconds where `currentCadence` had a value above 0.
+  0 means HIIT gives no live cadence; close to run secs means it does.
+- **Test: avg live cadence**: its average in steps per minute. About 80-90 instead of 160-180
+  would mean halved values.
+- **Test: step update secs**: seconds in which the step count went up. Close to run secs means
+  it updates every second or two; about run secs / 60 means once a minute.

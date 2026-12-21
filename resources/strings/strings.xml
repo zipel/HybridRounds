@@ -26,4 +26,12 @@
     <string id="FitRun8">Run 8 distance</string>
     <string id="FitKm">km</string>
     <string id="FitM">m</string>
+    <string id="FitCheck0">Test: run secs</string>
+    <string id="FitUnit0">s</string>
+    <string id="FitCheck1">Test: live cadence secs</string>
+    <string id="FitUnit1">s</string>
+    <string id="FitCheck2">Test: avg live cadence</string>
+    <string id="FitUnit2">spm</string>
+    <string id="FitCheck3">Test: step update secs</string>
+    <string id="FitUnit3">s</string>
 </strings>

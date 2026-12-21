@@ -20,4 +20,12 @@
         dataLabel="@Strings.FitRun7" unitLabel="@Strings.FitM" />
     <fitField id="8" displayInChart="false" sortOrder="8" precision="0"
         dataLabel="@Strings.FitRun8" unitLabel="@Strings.FitM" />
+    <fitField id="9" displayInChart="false" sortOrder="9" precision="0"
+        dataLabel="@Strings.FitCheck0" unitLabel="@Strings.FitUnit0" />
+    <fitField id="10" displayInChart="false" sortOrder="10" precision="0"
+        dataLabel="@Strings.FitCheck1" unitLabel="@Strings.FitUnit1" />
+    <fitField id="11" displayInChart="false" sortOrder="11" precision="0"
+        dataLabel="@Strings.FitCheck2" unitLabel="@Strings.FitUnit2" />
+    <fitField id="12" displayInChart="false" sortOrder="12" precision="0"
+        dataLabel="@Strings.FitCheck3" unitLabel="@Strings.FitUnit3" />
 </fitContributions>

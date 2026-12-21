@@ -64,6 +64,14 @@ class HybridRoundsView extends WatchUi.DataField {
     private var _fitTotal as FitContributor.Field?;
     private var _fitRuns as Array<FitContributor.Field> = [] as Array<FitContributor.Field>;
 
+    // Test check (docs/cadence-and-steps.md): over all run seconds, how many had Garmin's live
+    // cadence, its average, and how many seconds the step count changed. Saved, not shown.
+    private var _fitCheck as Array<FitContributor.Field> = [] as Array<FitContributor.Field>;
+    var checkRunSecs as Number = 0;
+    var checkLiveSecs as Number = 0;
+    var checkLiveSum as Number = 0;
+    var checkStepSecs as Number = 0;
+
     // saveToActivity is false in unit tests, where createField isn't available.
     function initialize(saveToActivity as Boolean) {
         DataField.initialize();
@@ -77,6 +85,12 @@ class HybridRoundsView extends WatchUi.DataField {
         for (var i = 0; i < MAX_RUNS; i++) {
             _fitRuns.add(createField("run_" + (i + 1), i + 1, FitContributor.DATA_TYPE_UINT16,
                 {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "m"}));
+        }
+        // 20 bytes above plus four 2-byte values: 28 of the 32 allowed.
+        var units = ["s", "s", "spm", "s"];
+        for (var i = 0; i < 4; i++) {
+            _fitCheck.add(createField("check_" + i, 9 + i, FitContributor.DATA_TYPE_UINT16,
+                {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => units[i]}));
         }
     }
 
@@ -286,6 +300,15 @@ class HybridRoundsView extends WatchUi.DataField {
         var now = stepCount();
         var newSteps = now - _lastStepCount;
         _lastStepCount = now;
+        checkRunSecs++;
+        if (newSteps > 0) {
+            checkStepSecs++;
+        }
+        var live = info.currentCadence;
+        if (live != null && live > 0) {
+            checkLiveSecs++;
+            checkLiveSum += live;
+        }
         if (newSteps > 0) {
             var cadence = (info.currentCadence != null) ? info.currentCadence as Number
                 : (minutes > 0.0 ? (steps / minutes).toNumber() : 0);
@@ -358,6 +381,14 @@ class HybridRoundsView extends WatchUi.DataField {
         var total = _fitTotal;
         if (total != null) {
             total.setData(totalRun() / 1000.0);
+        }
+        if (_fitCheck.size() == 4) {
+            var vals = [checkRunSecs, checkLiveSecs,
+                checkLiveSecs > 0 ? checkLiveSum / checkLiveSecs : 0, checkStepSecs];
+            for (var k = 0; k < 4; k++) {
+                var v = vals[k] as Number;
+                _fitCheck[k].setData(v > 65534 ? 65534 : v);
+            }
         }
         var i = _runs.size() - 1;
         if (i < MAX_RUNS) {
