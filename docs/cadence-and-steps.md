@@ -29,6 +29,12 @@ for that cadence.
   During an activity, one developer saw it update only while looking at the watch, another saw
   it stop while the screen wasn't viewed
   ([forum](https://forums.garmin.com/developer/connect-iq/f/discussion/260857/get-current-step-count-during-activity-in-watch-app)).
+  In a thread about recording apps, an experienced developer called it normal for steps to update
+  only a few times a minute, on watch faces too, and said some devices ignore bursts under about 10
+  steps. The other developer's recording showed long gaps with no new steps, and the count moved
+  when they looked at the watch
+  ([forum](https://forums.garmin.com/developer/connect-iq/f/discussion/261480/activitymonitor-getinfo-idles),
+  over 6 years old, at least partly a fēnix 6S Pro). Nothing found for HIIT or the fēnix 8.
   Garmin doesn't document how fresh `ActivityMonitor.Info` is. The simulator updates it quickly,
   so it can't show this.
 

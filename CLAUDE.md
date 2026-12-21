@@ -24,7 +24,9 @@ The first class should answer (README § Testing on the watch):
 ## Known problems, found by reading the code
 
 - **Late steps are lost.** Steps count only while a run is being measured. If the watch updates its step count late,
-  steps that arrive during the Rest are dropped, so the run and the total both come out short.
+  steps that arrive during the Rest are dropped, so the run and the total both come out short. Forum reports
+  make late updates likely (a few times a minute), but none is about HIIT or the fēnix 8
+  (`docs/cadence-and-steps.md`).
 - **Halved cadence isn't handled.** Some watches report cadence as half the steps per minute. Under 130 counts as
   walking (`Stride.WALK_CADENCE`), so a run would be measured with short walking steps.
 - **A pause isn't excluded**: `compute` also runs while the timer is stopped, and steps taken then count.
