@@ -38,7 +38,7 @@ the unit tests, which leave "Start with" on Strength.
 2. HIIT > settings > Data Screens: pick the 5-field layout and put Hybrid Rounds in Field 2
    (the large one).
 3. Its settings (HIIT settings > Connect IQ Settings, or the phone's Connect IQ app): Start with,
-   Usual average treadmill speed, Show test info, and after class Runs 1-4 from the treadmill (see Distance correction).
+   Average treadmill speed, Show test info, and after class Runs 1-4 from the treadmill (see Distance correction).
 4. "Show test info" adds `L<laps> S<round events> #<last round type> <step length in use>` to the
    label line. Note
    what it shows after each Lap press: that tells whether HIIT sends round events.
@@ -54,7 +54,7 @@ What to check:
   If a Lap press brings no round event within 2 s, the lap itself alternates round and rest.
 - Run distance: GPS distance when HIIT records it, otherwise steps × a running step length,
   whichever grew more during the run. The step length (`source/Stride.mc`) starts from the
-  "Usual average treadmill speed" setting and the height in the Garmin profile: at the usual
+  "Average treadmill speed" setting and the height in the Garmin profile: at the usual
   speed a 1.70 m runner takes about 168 steps a minute, so 12 km/h gives 1.19 m a step. Each 1%
   more cadence counts as about 2% longer steps (within 0.6-1.4 times), and under 130 steps a
   minute is walking (0.41 × height). General figures, not the user's: once the user's real step
@@ -76,7 +76,7 @@ faster you run.
   0.4 m or over 2 m is taken as a typo and ignored. Runs measured by GPS are skipped.
 - Enter them before the next class: starting a new one replaces the saved step counts.
 - Values already saved in Garmin Connect stay as they were; what is learned applies to later
-  classes. "Reset distance correction" clears it.
+  classes.
 
 
 ## Removing a sideloaded build (forum reports, 2026-12-21)

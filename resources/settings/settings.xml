@@ -23,7 +23,4 @@
     <setting propertyKey="@Properties.Run4" title="@Strings.Run4Title" prompt="@Strings.RunPrompt">
         <settingConfig type="numeric" min="0" max="20" />
     </setting>
-    <setting propertyKey="@Properties.ResetCalibration" title="@Strings.ResetCalibrationTitle">
-        <settingConfig type="boolean" />
-    </setting>
 </settings>

@@ -5,14 +5,13 @@
     <string id="Run">Run</string>
     <string id="Strength">Strength</string>
     <string id="ShowEventsTitle">Show test info</string>
-    <string id="UsualSpeedTitle">Usual average treadmill speed</string>
+    <string id="UsualSpeedTitle">Average treadmill speed</string>
     <string id="UsualSpeedPrompt">Your average running speed on the treadmill in class, in km/h (mph if the watch uses miles). With your height from your Garmin profile, it sets the starting step length.</string>
     <string id="Run1Title">Last class, Run 1 on the treadmill</string>
     <string id="Run2Title">Last class, Run 2 on the treadmill</string>
     <string id="Run3Title">Last class, Run 3 on the treadmill</string>
     <string id="Run4Title">Last class, Run 4 on the treadmill</string>
     <string id="RunPrompt">Distance the treadmill showed for this run, in km (mi if the watch uses miles). Leave 0 if you don't know it. Corrects the next classes.</string>
-    <string id="ResetCalibrationTitle">Reset distance correction</string>
 
     <!-- Values saved to the activity, shown in Garmin Connect. -->
     <string id="FitTotal">Total run distance</string>

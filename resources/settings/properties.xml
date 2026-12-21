@@ -1,6 +1,6 @@
 <properties>
     <!-- 0 = Run, 1 = Strength -->
-    <property id="StartWith" type="number">0</property>
+    <property id="StartWith" type="number">1</property>
     <!-- Test build: show which lap and round events the watch sends. -->
     <property id="ShowEvents" type="boolean">true</property>
     <!-- Usual average treadmill speed, km/h (mph if the watch uses miles): the starting point
@@ -12,5 +12,4 @@
     <property id="Run2" type="float">0.0</property>
     <property id="Run3" type="float">0.0</property>
     <property id="Run4" type="float">0.0</property>
-    <property id="ResetCalibration" type="boolean">false</property>
 </properties>

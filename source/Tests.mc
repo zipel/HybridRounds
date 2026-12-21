@@ -63,7 +63,9 @@ module Tests {
     }
 
     function resetCalibration() as Void {
-        Application.Properties.setValue("ResetCalibration", true);
+        Application.Storage.deleteValue("bandLengths");
+        Application.Storage.deleteValue("bandCadences");
+        Application.Storage.deleteValue("bandCounts");
         for (var i = 1; i <= 4; i++) {
             Application.Properties.setValue("Run" + i, 0.0);
         }

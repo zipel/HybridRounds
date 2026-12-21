@@ -55,13 +55,6 @@ module Calibration {
 
     // Uses whatever Run 1-4 distances were entered, then clears them. unitM: metres per km or mi.
     function apply(unitM as Float) as Void {
-        var reset = Application.Properties.getValue("ResetCalibration");
-        if (reset instanceof Boolean && reset) {
-            Application.Storage.deleteValue("bandLengths");
-            Application.Storage.deleteValue("bandCadences");
-            Application.Storage.deleteValue("bandCounts");
-            Application.Properties.setValue("ResetCalibration", false);
-        }
         var last = Application.Storage.getValue("lastRuns");
         if (!(last instanceof Array)) {
             return;
