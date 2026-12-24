@@ -25,6 +25,9 @@ The first class should answer (README § Testing on the watch):
 
 ## Known problems, found by reading the code
 
+- **No way to change settings in a sideloaded build** (2026-12-25). Phone settings need a store or beta install, and
+  the field has no `getSettingsView()`. So "Start with", the speed, "Show test info" and Runs 1-4 stay on their
+  defaults. Proposed: a settings menu on the watch.
 - **Late steps are lost.** Steps count only while a run is being measured. If the watch updates its step count late,
   steps that arrive during the Rest are dropped, so the run and the total both come out short. Forum reports
   make late updates likely (a few times a minute), but none is about HIIT or the fēnix 8

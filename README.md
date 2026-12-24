@@ -37,9 +37,10 @@ the unit tests, which leave "Start with" on Strength.
 1. Copy `bin/HybridRounds-fenix847mm-release.prg` to the watch's `GARMIN/APPS` folder.
 2. HIIT > settings > Data Screens: pick the 5-field layout and put Hybrid Rounds in Field 2
    (the large one).
-3. Its settings (HIIT settings > Connect IQ Settings, or the phone's Connect IQ app): Start with,
-   Average treadmill speed, Show test info, and after class Runs 1-4 from the treadmill (see
-   Distance correction).
+3. A build copied to the watch over USB has no settings anywhere: the phone's Connect IQ app shows
+   them only for store (or store beta) installs, and the field has no settings menu on the watch
+   yet. It runs on the defaults in `resources/settings/properties.xml`: starts with Strength,
+   10 km/h, test info on, and Runs 1-4 can't be entered.
 4. "Show test info" adds `L<laps> S<round events> #<last round type> <step length in use>` to the
    label line. Note
    what it shows after each Lap press: that tells whether HIIT sends round events.
@@ -63,8 +64,8 @@ What to check:
 
 ## Distance correction
 
-After class, enter what the treadmill showed for Runs 1 to 4 in the field's settings (phone or
-watch). Leave a run at 0 if you don't know it. The field kept each run's step count and average
+After class, enter what the treadmill showed for Runs 1 to 4 in the field's settings (not possible
+yet in a build copied over USB, see above). Leave a run at 0 if you don't know it. The field kept each run's step count and average
 cadence, so each entry gives your real step length for that run: distance / steps. It is learned
 per cadence band (under 150, 150s, 160s, 170s, 180+ steps per minute), as a step is longer the
 faster you run.
