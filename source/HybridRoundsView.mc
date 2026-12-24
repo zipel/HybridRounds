@@ -29,10 +29,11 @@ class HybridRoundsView extends WatchUi.DataField {
     private var _round as Number = 0;
     private var _inRest as Boolean = false;
     private var _activeSplitThisRound as Boolean = false;
-    // Activity timer when the current run or strength round started, and the round's time so far
+    // Activity timer when the current run, rest or strength started, and its time so far
     // (milliseconds, without pauses).
-    private var _roundStartTimer as Number = 0;
-    private var _roundMs as Number = 0;
+    private var _phaseStartTimer as Number = 0;
+    private var _phaseMs as Number = 0;
+    private var _lapTimer as Number = 0; // activity timer at the last lap
 
     // Run distance, metres, one entry per run started.
     private var _runs as Array<Float> = [] as Array<Float>;
@@ -112,17 +113,11 @@ class HybridRoundsView extends WatchUi.DataField {
         if (height != null && height >= 120 && height <= 230) {
             _heightCm = height.toFloat();
         }
-        calibrate();
-    }
-
-    // ---- Calibration ----
-
-    // Uses the Run 1-4 distances entered after the last class, and loads what was learned.
-    function calibrate() as Void {
-        Calibration.apply(metric() ? 1000.0 : 1609.344);
         _lengths = Calibration.lengths();
         _cadences = Calibration.cadences();
     }
+
+    // ---- Calibration ----
 
     // Metres per step at this cadence: learned, or estimated from height and usual speed.
     function stepLength(cadence as Number) as Float {
@@ -169,9 +164,7 @@ class HybridRoundsView extends WatchUi.DataField {
         _inRest = false;
         _activeSplitThisRound = false;
         _measuring = false;
-        var info = Activity.getActivityInfo();
-        _roundStartTimer = (info != null && info.timerTime != null) ? info.timerTime as Number : 0;
-        _roundMs = 0;
+        startPhaseClock(timerNow());
         if (isRunRound(_round)) {
             _runs.add(0.0);
             _stepCounts.add(0);
@@ -181,20 +174,38 @@ class HybridRoundsView extends WatchUi.DataField {
             _lastStepCount = stepCount();
             _runStartStepCount = stepCount();
             _measuring = true;
-            _runStartGps = gpsDistance(info);
+            _runStartGps = gpsDistance(Activity.getActivityInfo());
         }
     }
 
-    private function startRest() as Void {
+    // The activity timer, milliseconds.
+    private function timerNow() as Number {
+        var info = Activity.getActivityInfo();
+        return (info != null && info.timerTime != null) ? info.timerTime as Number : 0;
+    }
+
+    private function startPhaseClock(at as Number) as Void {
+        _phaseStartTimer = at;
+        _phaseMs = 0;
+    }
+
+    // at: the activity timer when the rest began.
+    private function startRest(at as Number) as Void {
         if (_round == 0) {
             return; // a rest before any round: nothing to end
         }
         _inRest = true;
         _measuring = false;
+        startPhaseClock(at);
     }
 
     function onTimerStart() as Void {
         if (_round == 0) {
+            // A new workout: learn from the Run 1-4 distances entered since the last one. Only
+            // now, so an entry can still be seen and corrected in the settings until then. The
+            // settings are read again in case the menu ran apart from this view.
+            Calibration.apply(metric() ? 1000.0 : 1609.344);
+            loadSettings();
             nextActiveRound();
         }
     }
@@ -230,7 +241,7 @@ class HybridRoundsView extends WatchUi.DataField {
             || type == SplitInfo.SPLIT_TYPE_INTERVAL_RECOVERY
             || type == SplitInfo.SPLIT_TYPE_RUN_REST
             || type == SplitInfo.SPLIT_TYPE_ROUND_REST) {
-            startRest();
+            startRest(timerNow());
         } else if (type == SplitInfo.SPLIT_TYPE_INTERVAL_ACTIVE
             || type == SplitInfo.SPLIT_TYPE_INTERVAL_OTHER
             || type == SplitInfo.SPLIT_TYPE_RUN_ACTIVE
@@ -249,6 +260,7 @@ class HybridRoundsView extends WatchUi.DataField {
         // If the watch sends a round event for this press, that one decides. Wait for it.
         if (System.getTimer() - _lastSplitAt > LAP_WAIT_MS) {
             _pendingLapAt = System.getTimer();
+            _lapTimer = timerNow();
         }
     }
 
@@ -262,7 +274,7 @@ class HybridRoundsView extends WatchUi.DataField {
         if (_inRest || _round == 0) {
             nextActiveRound();
         } else {
-            startRest();
+            startRest(_lapTimer); // the wait above counts as rest
         }
     }
 
@@ -285,15 +297,15 @@ class HybridRoundsView extends WatchUi.DataField {
             return;
         }
         applyPendingLap();
-        if (_round > 0 && !_inRest && info.timerTime != null) {
-            _roundMs = (info.timerTime as Number) - _roundStartTimer;
+        if (_round > 0 && info.timerTime != null) {
+            _phaseMs = (info.timerTime as Number) - _phaseStartTimer;
         }
         if (!_measuring || _runs.size() == 0) {
             return;
         }
         var gps = gpsDistance(info) - _runStartGps;
         var r = _runs.size() - 1;
-        var minutes = _roundMs / 60000.0;
+        var minutes = _phaseMs / 60000.0;
         var steps = stepCount() - _runStartStepCount;
         _stepCounts[r] = steps;
         _runMinutes[r] = minutes;
@@ -359,9 +371,9 @@ class HybridRoundsView extends WatchUi.DataField {
             var run = _runs.size();
             // Run n reaches a little over 1 km by its last second.
             _runs[run - 1] = 600.0 + run * 100 + inStep * 120;
-            _roundMs = (180 + inStep * 30) * 1000;
-        } else if (_round > 0 && !_inRest) {
-            _roundMs = (185 + inStep) * 1000;
+            _phaseMs = (180 + inStep * 30) * 1000;
+        } else if (_round > 0) {
+            _phaseMs = ((_inRest ? 40 : 185) + inStep) * 1000;
         }
         return true;
     }
@@ -425,6 +437,13 @@ class HybridRoundsView extends WatchUi.DataField {
         // first line: start lower and keep it narrower.
         var top = (getObscurityFlags() & OBSCURE_TOP) != 0 ? (h * 0.1).toNumber() : 0;
         var labelW = top > 0 ? (w * 0.6).toNumber() : w;
+        // In a narrow place, what comes next matters more than the word "REST".
+        if (label.find("REST · ") == 0 && dc.getTextWidthInPixels(label, labelFont) > labelW) {
+            label = label.substring(7, label.length()) as String;
+        }
+        if (_showEvents) {
+            label += testInfo();
+        }
 
         // Fonts carry empty space above the letters. Lay out by the letters themselves: capitals
         // and digits reach about 75-80% of a font's ascent above the baseline (fenix 8 fonts).
@@ -478,13 +497,14 @@ class HybridRoundsView extends WatchUi.DataField {
             label = "START WITH";
             value = _startWithStrength ? "Strength" : "Run";
         } else if (_inRest) {
-            label = "REST · NEXT";
             var next = _round + 1;
-            value = isRunRound(next) ? "Run " + runNumber(next) : "Strength " + strengthNumber(next);
+            label = "REST · NEXT: " + (isRunRound(next) ? "RUN " + runNumber(next)
+                : "STRENGTH " + strengthNumber(next));
+            value = timeText(_phaseMs);
         } else if (isRunRound(_round)) {
             var run = _runs.size() > 0 ? _runs[_runs.size() - 1] : 0.0;
             label = "RUN " + runNumber(_round);
-            var pace = paceText(run, _roundMs);
+            var pace = paceText(run, _phaseMs);
             if (pace != null) {
                 label += " · " + pace;
             }
@@ -492,13 +512,15 @@ class HybridRoundsView extends WatchUi.DataField {
             unit = distanceUnit();
         } else {
             label = "STRENGTH " + strengthNumber(_round);
-            value = timeText(_roundMs);
-        }
-        if (_showEvents) {
-            label += " · L" + _laps + " S" + _splits + (_lastSplitType >= 0 ? " #" + _lastSplitType : "")
-                + (_step > 0.0 ? " " + _step.format("%.2f") + "m" : "");
+            value = timeText(_phaseMs);
         }
         return [label, value, unit];
+    }
+
+    // Added to the label by the "Show test info" setting.
+    private function testInfo() as String {
+        return " · L" + _laps + " S" + _splits + (_lastSplitType >= 0 ? " #" + _lastSplitType : "")
+            + (_step > 0.0 ? " " + _step.format("%.2f") + "m" : "");
     }
 
     // Cuts text to the width, ending with "…".

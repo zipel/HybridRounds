@@ -8,14 +8,15 @@ number Garmin's fields don't have:
 |---|---|---|
 | Before start | START WITH | Run or Strength |
 | Run | RUN 2 · pace | This run's distance |
-| Rest | REST · NEXT | Strength 2 (or Run 3) |
-| Strength | STRENGTH 2 · RUN TOTAL | All runs so far |
+| Rest | REST · NEXT: STRENGTH 2 | This rest's time, 0:00 |
+| Strength | STRENGTH 2 | This round's time, 0:00 |
 
 Rounds alternate strictly from the "Start with" setting (Run or Strength). It saves the total
 run distance and Runs 1 to 8 to the activity (Garmin Connect's Connect IQ section).
 
-Status, 2026-12-20: a test build for the fēnix 8 47mm only. The round logic passes its unit
-tests in the simulator; nothing has been tried on a watch yet.
+Status, 2026-12-25: a test build for the fēnix 8 47mm only. The round logic passes its unit
+tests in the simulator. On a watch the phases follow the Lap presses; distance, the times and the
+settings menu haven't been tried there yet.
 
 ## Building
 
@@ -27,7 +28,8 @@ tests in the simulator; nothing has been tried on a watch yet.
 ```
 
 In the simulator, pick Data Fields > Layout > 5 Fields and Background Color > Black. The
-simulator puts the field in every slot; Field 2 is the second row. Its settings are shared with
+simulator puts the field in every slot; Field 2 is the second row. Settings > Trigger App Settings
+opens the settings menu; use the 1 Field layout, as the menu is cut off in the last slot otherwise. Its settings are shared with
 the unit tests, which leave "Start with" on Strength.
 
 ![Run](docs/images/sim-1-run.jpg) ![Rest](docs/images/sim-2-rest.jpg) ![Strength](docs/images/sim-3-strength.jpg)
@@ -37,10 +39,11 @@ the unit tests, which leave "Start with" on Strength.
 1. Copy `bin/HybridRounds-fenix847mm-release.prg` to the watch's `GARMIN/APPS` folder.
 2. HIIT > settings > Data Screens: pick the 5-field layout and put Hybrid Rounds in Field 2
    (the large one).
-3. A build copied to the watch over USB has no settings anywhere: the phone's Connect IQ app shows
-   them only for store (or store beta) installs, and the field has no settings menu on the watch
-   yet. It runs on the defaults in `resources/settings/properties.xml`: starts with Strength,
-   10 km/h, test info on, and Runs 1-4 can't be entered.
+3. Settings: in HIIT's settings, look for Connect IQ Fields > Hybrid Rounds (the menu's place comes
+   from forum posts, not checked on a fēnix 8). Start with, Treadmill speed, Last class: Run 1-4 (see
+   Distance correction) and Show test info. Numbers: Up and Down change the blue part, Start goes on
+   and saves at the end, Back goes back. The phone's Connect IQ app shows settings only for store
+   (or store beta) installs, not for a build copied over USB.
 4. "Show test info" adds `L<laps> S<round events> #<last round type> <step length in use>` to the
    label line. Note
    what it shows after each Lap press: that tells whether HIIT sends round events.
@@ -64,8 +67,9 @@ What to check:
 
 ## Distance correction
 
-After class, enter what the treadmill showed for Runs 1 to 4 in the field's settings (not possible
-yet in a build copied over USB, see above). Leave a run at 0 if you don't know it. The field kept each run's step count and average
+After class, enter what the treadmill showed for Runs 1 to 4 in the field's settings. Leave a run at 0
+if you don't know it. An entry can be corrected until the next workout starts, which uses it and
+sets it back to 0. The field kept each run's step count and average
 cadence, so each entry gives your real step length for that run: distance / steps. It is learned
 per cadence band (under 150, 150s, 160s, 170s, 180+ steps per minute), as a step is longer the
 faster you run.

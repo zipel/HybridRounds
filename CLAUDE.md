@@ -9,25 +9,23 @@ email) and business plans out of every file and commit message.
 Hybrid Rounds is a Connect IQ data field (Monkey C) for Garmin's own HIIT activity, for classes that alternate runs and
 strength. It works out run distance, which HIIT doesn't measure, and names the rounds.
 
-## Status (2026-12-24)
+## Status (2026-12-25)
 
 A test build for the fēnix 8 47mm only. Unit tests pass in the simulator. On a real fēnix 8 (short
 try, 2026-12-24) the phases follow the Lap presses: Strength 1, Rest, Run 1. HIIT sends a round event of type 14
 (`SPLIT_TYPE_WORKOUT_ROUND`) when a round starts and none when Rest starts, so Rest comes from the lap fallback, 2 s
-late. Distance hasn't been checked on a watch.
+late; its time counts from the Lap press. Distance, the phase times and the settings menu haven't been checked on a watch.
 The first class should answer (README § Testing on the watch):
 
 - Does HIIT give live cadence, and how often does the step count update? The four "Test: ..." values saved to the
   activity answer both (`docs/cadence-and-steps.md`).
+- Does the settings menu show on the watch (HIIT settings > Connect IQ Fields), and does it work there?
 - How far off is each run's distance from the treadmill's?
 - Do unused Runs 4 to 8 show as 0 in Garmin Connect, or not at all?
 - Do entered Run 1-4 values clear on the watch and in the phone's settings?
 
 ## Known problems, found by reading the code
 
-- **No way to change settings in a sideloaded build** (2026-12-25). Phone settings need a store or beta install, and
-  the field has no `getSettingsView()`. So "Start with", the speed, "Show test info" and Runs 1-4 stay on their
-  defaults. Proposed: a settings menu on the watch.
 - **Late steps are lost.** Steps count only while a run is being measured. If the watch updates its step count late,
   steps that arrive during the Rest are dropped, so the run and the total both come out short. Forum reports
   make late updates likely (a few times a minute), but none is about HIIT or the fēnix 8
@@ -48,6 +46,7 @@ restart it (shared rules).
 ## Code map
 
 - `source/HybridRoundsView.mc`: round tracking, distance per second (`compute`), FIT values, drawing, demo
+- `source/SettingsMenu.mc`: the settings menu on the watch (`getSettingsView`), same properties as the phone's settings
 - `source/Stride.mc`: starting step length from profile height, the average treadmill speed setting and cadence
 - `source/Calibration.mc`: real step length per cadence band, learned from the Run 1-4 distances entered after class
 - `source/Tests.mc`: unit tests, only in test builds
@@ -66,6 +65,8 @@ restart it (shared rules).
 - Calibration learns step lengths, not factors, so changing the speed setting doesn't undo what was learned.
 - Height comes from the Garmin profile (`UserProfile` permission, approved).
 - The name stays "Hybrid Rounds". Don't put "Hyrox" in it (trademark).
+- Strength and Rest show their own time, 0:00, as the large number (owner, 2026-12-25); Rest names what's next above it.
+  Run shows distance and pace, no time, as the treadmill shows it. The run total is only saved to the activity.
 - Declined for now: showing cadence in the test info line.
 - Open: HIIT workouts without running. HIIT can't be copied on the fēnix 8 (not in its Copy Activity list, owner,
   2026-12-24), so the field sits in every HIIT workout. There it would count rounds as runs and replace the step counts

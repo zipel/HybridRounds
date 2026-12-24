@@ -13,6 +13,14 @@
     <string id="Run4Title">Last class, Run 4 on the treadmill</string>
     <string id="RunPrompt">Distance the treadmill showed for this run, in km (mi if the watch uses miles). Leave 0 if you don't know it. Corrects the next classes.</string>
 
+    <!-- The settings menu on the watch, where long titles don't fit. -->
+    <string id="MenuSpeed">Treadmill speed</string>
+    <string id="MenuRun1">Last class: Run 1</string>
+    <string id="MenuRun2">Last class: Run 2</string>
+    <string id="MenuRun3">Last class: Run 3</string>
+    <string id="MenuRun4">Last class: Run 4</string>
+    <string id="NotEntered">Not entered</string>
+
     <!-- Values saved to the activity, shown in Garmin Connect. -->
     <string id="FitTotal">Total run distance</string>
     <string id="FitRun1">Run 1 distance</string>

@@ -32,11 +32,11 @@ module Tests {
         v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE)); // first round's own event
         ok = ok && expect(logger, v, "RUN 1", "0.00");
         v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
-        ok = ok && expect(logger, v, "REST", "Strength 1");
+        ok = ok && expect(logger, v, "REST · NEXT: STRENGTH 1", "0:00");
         v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
         ok = ok && expect(logger, v, "STRENGTH 1", "0:00");
         v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
-        ok = ok && expect(logger, v, "REST", "Run 2");
+        ok = ok && expect(logger, v, "REST · NEXT: RUN 2", "0:00");
         v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
         ok = ok && expect(logger, v, "RUN 2", "0.00");
         return ok;
@@ -130,6 +130,54 @@ module Tests {
         resetCalibration();
         Calibration.apply(1000.0);
         ok = ok && near(step(175, 12.0), Stride.length(175, 170.0, 12.0));
+        return ok;
+    }
+
+    // The settings menu's numbers, and that an entry stays until the next workout starts.
+    (:test)
+    function settingsMenu(logger as Test.Logger) as Boolean {
+        var ok = true;
+        var kms = [0.0, 0.05, 1.0, 1.07, 1.29, 9.99, 12.34, 20.99] as Array<Float>;
+        for (var i = 0; i < kms.size(); i++) {
+            var d = Settings.toDigits("Run1", kms[i]);
+            logger.debug(kms[i] + " " + d);
+            ok = ok && d.size() == 3 && near(Settings.fromDigits(d), kms[i]);
+        }
+        for (var t = 30; t <= 309; t++) {
+            var d = Settings.toDigits("UsualSpeed", t / 10.0);
+            ok = ok && d[0] == t / 10 && d[1] == t % 10 && near(Settings.fromDigits(d), t / 10.0);
+        }
+
+        resetCalibration();
+        Calibration.saveLastClass([[800, 165]] as Array<Array<Number>?>);
+        var v = view(true);
+        Application.Properties.setValue("Run1", 0.88);
+        v.loadSettings();
+        ok = ok && near(Settings.number("Run1"), 0.88);
+        Application.Properties.setValue("StartWith", 0); // changed without telling the view
+        v.onTimerStart();
+        ok = ok && near(Settings.number("Run1"), 0.0) && near(v.stepLength(165), 1.1);
+        ok = ok && expect(logger, v, "RUN 1", "0.00");
+
+        new SettingsMenu(); // builds without errors
+        // Entering 1.05 km from 0.00: up 1, next, next, down 5 (round past 0).
+        var n = new NumberView("Run1", "Run 1");
+        n.change(1);
+        ok = ok && n.move(1) && n.move(1);
+        for (var i = 0; i < 5; i++) {
+            n.change(-1);
+        }
+        ok = ok && !n.move(1) && near(n.value(), 1.05);
+        // The speed stays within 3 to 30.
+        Application.Properties.setValue("UsualSpeed", 30.0);
+        n = new NumberView("UsualSpeed", "Speed");
+        n.change(1);
+        ok = ok && near(n.value(), 3.0);
+        n.change(-1);
+        ok = ok && near(n.value(), 30.0);
+        Application.Properties.setValue("UsualSpeed", 10.0);
+        resetCalibration();
+        Application.Properties.setValue("StartWith", 1);
         return ok;
     }
 
