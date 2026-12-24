@@ -68,9 +68,11 @@ restart it (shared rules).
 - Strength and Rest show their own time, 0:00, as the large number (owner, 2026-12-25); Rest names what's next above it.
   Run shows distance and pace, no time, as the treadmill shows it. The run total is only saved to the activity.
 - Declined for now: showing cadence in the test info line.
-- Open: HIIT workouts without running. HIIT can't be copied on the fēnix 8 (not in its Copy Activity list, owner,
-  2026-12-24), so the field sits in every HIIT workout. There it would count rounds as runs and replace the step counts
-  kept for the Run 1-4 entries. Proposed: a third "Start with" choice, "No runs", that measures and saves nothing.
+- HIIT workouts without running: keep a copy of HIIT for classes, with the field only in the copy. The watch can't copy
+  HIIT, but the Garmin Connect phone app can: the watch's activity list > HIIT > three dots > copy (owner, fēnix 8,
+  2026-12-25). In a plain HIIT with the field, rounds would count as runs and replace the step counts kept for the Run
+  1-4 entries. So a "No runs" choice for "Start with" isn't needed for now. Not checked yet: that the field
+  works in the copy.
 
 ## Before a store release
 
