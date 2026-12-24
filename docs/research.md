@@ -40,3 +40,15 @@ From the SDK 9.3.1 docs and Connect IQ forum reports; nothing here was tried on 
   row count as one Strength round.
 - One box in Garmin's 5-field layout (Field 2, the large one), Garmin's own fields in the rest:
   no redrawing what Garmin already shows.
+
+## Can HIIT be copied on the fēnix 8? (2026-12-25)
+
+- On the owner's fēnix 8, HIIT isn't in the watch's Copy Activity list (2026-12-24).
+- [Garmin forum thread](https://forums.garmin.com/outdoor-recreation/outdoor-recreation/f/fenix-8-series/448298/cannot-copy-duplicate-run-activity)
+  (about November 2026): it is about Run, not HIIT. Garmin staff named a "Duplicate Activity" item under
+  Start > highlight Run > hold Menu. The asker found only Pin, Delete and Reorder there, and copied Run with
+  Activities > Edit > Add > Copy Activity instead.
+- The same thread: in the Garmin Connect phone app, most activities have a copy option in their three-dot menu.
+  Not checked for HIIT.
+- Some activities can't be copied, such as [Meditation](https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-web/420107/want-to-copy-meditation-activity).
+  No report found about HIIT, nor that an older version allowed it.
