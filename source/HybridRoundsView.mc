@@ -29,12 +29,14 @@ class HybridRoundsView extends WatchUi.DataField {
     private var _round as Number = 0;
     private var _inRest as Boolean = false;
     private var _activeSplitThisRound as Boolean = false;
+    // Activity timer when the current run or strength round started, and the round's time so far
+    // (milliseconds, without pauses).
+    private var _roundStartTimer as Number = 0;
+    private var _roundMs as Number = 0;
 
     // Run distance, metres, one entry per run started.
     private var _runs as Array<Float> = [] as Array<Float>;
     private var _runStartGps as Float = 0.0;
-    private var _runStartTimer as Number = 0;
-    private var _runTimeMs as Number = 0;
     private var _runMinutes as Array<Float> = [] as Array<Float>;
     private var _measuring as Boolean = false;
     // Per run, for calibration: steps taken, GPS used.
@@ -167,6 +169,9 @@ class HybridRoundsView extends WatchUi.DataField {
         _inRest = false;
         _activeSplitThisRound = false;
         _measuring = false;
+        var info = Activity.getActivityInfo();
+        _roundStartTimer = (info != null && info.timerTime != null) ? info.timerTime as Number : 0;
+        _roundMs = 0;
         if (isRunRound(_round)) {
             _runs.add(0.0);
             _stepCounts.add(0);
@@ -176,10 +181,7 @@ class HybridRoundsView extends WatchUi.DataField {
             _lastStepCount = stepCount();
             _runStartStepCount = stepCount();
             _measuring = true;
-            var info = Activity.getActivityInfo();
             _runStartGps = gpsDistance(info);
-            _runStartTimer = (info != null && info.timerTime != null) ? info.timerTime as Number : 0;
-            _runTimeMs = 0;
         }
     }
 
@@ -283,15 +285,15 @@ class HybridRoundsView extends WatchUi.DataField {
             return;
         }
         applyPendingLap();
+        if (_round > 0 && !_inRest && info.timerTime != null) {
+            _roundMs = (info.timerTime as Number) - _roundStartTimer;
+        }
         if (!_measuring || _runs.size() == 0) {
             return;
         }
         var gps = gpsDistance(info) - _runStartGps;
         var r = _runs.size() - 1;
-        if (info.timerTime != null) {
-            _runTimeMs = (info.timerTime as Number) - _runStartTimer;
-        }
-        var minutes = _runTimeMs / 60000.0;
+        var minutes = _roundMs / 60000.0;
         var steps = stepCount() - _runStartStepCount;
         _stepCounts[r] = steps;
         _runMinutes[r] = minutes;
@@ -357,7 +359,9 @@ class HybridRoundsView extends WatchUi.DataField {
             var run = _runs.size();
             // Run n reaches a little over 1 km by its last second.
             _runs[run - 1] = 600.0 + run * 100 + inStep * 120;
-            _runTimeMs = (180 + inStep * 30) * 1000;
+            _roundMs = (180 + inStep * 30) * 1000;
+        } else if (_round > 0 && !_inRest) {
+            _roundMs = (185 + inStep) * 1000;
         }
         return true;
     }
@@ -430,7 +434,7 @@ class HybridRoundsView extends WatchUi.DataField {
         // The value: the largest font whose digits fit under the label.
         var unitFont = Graphics.FONT_SMALL;
         var unitW = unit != null ? dc.getTextWidthInPixels(" " + unit, unitFont) : 0;
-        var fonts = unit != null
+        var fonts = unit != null || value.find(":") != null
             ? [Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD, Graphics.FONT_MEDIUM]
             : [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY];
         var room = h - top - labelCap - gap;
@@ -480,16 +484,15 @@ class HybridRoundsView extends WatchUi.DataField {
         } else if (isRunRound(_round)) {
             var run = _runs.size() > 0 ? _runs[_runs.size() - 1] : 0.0;
             label = "RUN " + runNumber(_round);
-            var pace = paceText(run, _runTimeMs);
+            var pace = paceText(run, _roundMs);
             if (pace != null) {
                 label += " · " + pace;
             }
             value = distanceText(run);
             unit = distanceUnit();
         } else {
-            label = "STRENGTH " + strengthNumber(_round) + " · RUN TOTAL";
-            value = distanceText(totalRun());
-            unit = distanceUnit();
+            label = "STRENGTH " + strengthNumber(_round);
+            value = timeText(_roundMs);
         }
         if (_showEvents) {
             label += " · L" + _laps + " S" + _splits + (_lastSplitType >= 0 ? " #" + _lastSplitType : "")
@@ -523,6 +526,12 @@ class HybridRoundsView extends WatchUi.DataField {
         return d.format("%.2f");
     }
 
+    // Minutes and seconds, 0:00.
+    private function timeText(ms as Number) as String {
+        var secs = ms / 1000;
+        return (secs / 60).format("%d") + ":" + (secs % 60).format("%02d");
+    }
+
     // Pace per km or mile, once the run has some distance.
     private function paceText(metres as Float, ms as Number) as String? {
         if (metres < 50.0 || ms <= 0) {
@@ -533,6 +542,6 @@ class HybridRoundsView extends WatchUi.DataField {
         if (secs >= 60 * 60) {
             return null;
         }
-        return (secs / 60).format("%d") + ":" + (secs % 60).format("%02d") + (metric() ? " /km" : " /mi");
+        return timeText(secs * 1000) + (metric() ? " /km" : " /mi");
     }
 }

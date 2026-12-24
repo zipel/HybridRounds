@@ -34,7 +34,7 @@ module Tests {
         v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
         ok = ok && expect(logger, v, "REST", "Strength 1");
         v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
-        ok = ok && expect(logger, v, "STRENGTH 1", "0.00");
+        ok = ok && expect(logger, v, "STRENGTH 1", "0:00");
         v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
         ok = ok && expect(logger, v, "REST", "Run 2");
         v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
@@ -47,10 +47,10 @@ module Tests {
         var v = view(true);
         var ok = expect(logger, v, "START WITH", "Strength");
         v.onTimerStart();
-        ok = ok && expect(logger, v, "STRENGTH 1", "0.00");
+        ok = ok && expect(logger, v, "STRENGTH 1", "0:00");
         // Back-to-back active rounds with no rest between them.
         v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_INTERVAL_ACTIVE));
-        ok = ok && expect(logger, v, "STRENGTH 1", "0.00");
+        ok = ok && expect(logger, v, "STRENGTH 1", "0:00");
         v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_INTERVAL_ACTIVE));
         ok = ok && expect(logger, v, "RUN 1", "0.00");
         v.onTimerReset();
