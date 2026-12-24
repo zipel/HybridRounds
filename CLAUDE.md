@@ -62,8 +62,9 @@ restart it (shared rules).
 - Height comes from the Garmin profile (`UserProfile` permission, approved).
 - The name stays "Hybrid Rounds". Don't put "Hyrox" in it (trademark).
 - Declined for now: showing cadence in the test info line.
-- For a HIIT workout without running, use a copy of the HIIT activity for classes, so the field isn't in the plain one.
-  Suggested to the owner; the copy step itself isn't checked on the watch.
+- Open: HIIT workouts without running. HIIT can't be copied on the fēnix 8 (not in its Copy Activity list, owner,
+  2026-12-24), so the field sits in every HIIT workout. There it would count rounds as runs and replace the step counts
+  kept for the Run 1-4 entries. Proposed: a third "Start with" choice, "No runs", that measures and saves nothing.
 
 ## Before a store release
 
