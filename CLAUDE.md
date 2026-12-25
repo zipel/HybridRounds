@@ -66,7 +66,8 @@ restart it (shared rules).
 - Height comes from the Garmin profile (`UserProfile` permission, approved).
 - The name stays "Hybrid Rounds". Don't put "Hyrox" in it (trademark).
 - Strength and Rest show their own time, 0:00, as the large number (owner, 2026-12-25); Rest names what's next above it.
-  Run shows distance and pace, no time, as the treadmill shows it. The run total is only saved to the activity.
+  Run shows only its distance: the treadmill shows time and speed (pace removed, owner,
+  2026-12-25). The run total is only saved to the activity.
 - Declined for now: showing cadence in the test info line.
 - HIIT workouts without running: keep a copy of HIIT for classes, with the field only in the copy. The watch can't copy
   HIIT, but the Garmin Connect phone app can: the watch's activity list > HIIT > three dots > copy (owner, fēnix 8,

@@ -7,7 +7,7 @@ number Garmin's fields don't have:
 | Phase | Label line | Large value |
 |---|---|---|
 | Before start | START WITH | Run or Strength |
-| Run | RUN 2 · pace | This run's distance |
+| Run | RUN 2 | This run's distance |
 | Rest | REST · NEXT: STRENGTH 2 | This rest's time, 0:00 |
 | Strength | STRENGTH 2 | This round's time, 0:00 |
 

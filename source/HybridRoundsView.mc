@@ -504,10 +504,6 @@ class HybridRoundsView extends WatchUi.DataField {
         } else if (isRunRound(_round)) {
             var run = _runs.size() > 0 ? _runs[_runs.size() - 1] : 0.0;
             label = "RUN " + runNumber(_round);
-            var pace = paceText(run, _phaseMs);
-            if (pace != null) {
-                label += " · " + pace;
-            }
             value = distanceText(run);
             unit = distanceUnit();
         } else {
@@ -552,18 +548,5 @@ class HybridRoundsView extends WatchUi.DataField {
     private function timeText(ms as Number) as String {
         var secs = ms / 1000;
         return (secs / 60).format("%d") + ":" + (secs % 60).format("%02d");
-    }
-
-    // Pace per km or mile, once the run has some distance.
-    private function paceText(metres as Float, ms as Number) as String? {
-        if (metres < 50.0 || ms <= 0) {
-            return null;
-        }
-        var unitM = metric() ? 1000.0 : 1609.344;
-        var secs = ((ms / 1000.0) * unitM / metres).toNumber();
-        if (secs >= 60 * 60) {
-            return null;
-        }
-        return timeText(secs * 1000) + (metric() ? " /km" : " /mi");
     }
 }
