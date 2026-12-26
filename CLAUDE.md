@@ -20,7 +20,9 @@ event skipped learning from Run 1-4 and reading the settings again).
 
 Strength's time could run up to a second behind Garmin's Elapsed Time. Three screenshots (owner, 2026-12-26) showed the
 timer isn't late: the field is redrawn about once a second, at any point within the timer's second. So the time is
-rounded to the nearest second, at most half a second off either way; not checked on the watch yet. The SDK gives data
+rounded to the nearest second, at most half a second off either way. On the watch it now runs slightly ahead (owner,
+2026-12-26). An exact match isn't possible: data fields can't use `Toybox.Timer` (SDK 9.3.1 docs), so the field can't
+redraw itself when the second changes. The SDK gives data
 fields no "move time". Distance and the settings menu haven't been checked on a watch either.
 The first class should answer (README § Testing on the watch):
 
