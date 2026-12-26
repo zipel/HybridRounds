@@ -63,15 +63,20 @@ module Tests {
     function phaseTimeFollowsTimer(logger as Test.Logger) as Boolean {
         var v = view(true);
         v.onTimerStart();
-        v.startPhaseClock(400); // the event came 0.4 s late
-        v.updateClock(5000);
-        var ok = expect(logger, v, "STRENGTH 1", "0:05");
+        v.updateClock(0, true);
+        var ok = expect(logger, v, "STRENGTH 1", "0:00");
+        // The first round makes up for the timer reaching the field a second late...
+        v.updateClock(4100, true);
+        ok = ok && expect(logger, v, "STRENGTH 1", "0:05");
+        // ...but not while paused.
+        v.updateClock(5000, false);
+        ok = ok && expect(logger, v, "STRENGTH 1", "0:05");
         v.startPhaseClock(63700); // a phase begun at 1:03.7
-        v.updateClock(63900);
+        v.updateClock(63900, true);
         ok = ok && expect(logger, v, "STRENGTH 1", "0:00");
-        v.updateClock(64000);
+        v.updateClock(64000, true);
         ok = ok && expect(logger, v, "STRENGTH 1", "0:01");
-        v.updateClock(128999);
+        v.updateClock(128999, true);
         ok = ok && expect(logger, v, "STRENGTH 1", "1:05");
         return ok;
     }
