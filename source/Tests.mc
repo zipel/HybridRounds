@@ -58,26 +58,40 @@ module Tests {
         return ok;
     }
 
-    // A phase's seconds change together with the activity timer's.
+    // The phase's time, rounded to the nearest second of the activity timer.
     (:test)
     function phaseTimeFollowsTimer(logger as Test.Logger) as Boolean {
         var v = view(true);
         v.onTimerStart();
-        v.updateClock(0, true);
-        var ok = expect(logger, v, "STRENGTH 1", "0:00");
-        // The first round makes up for the timer reaching the field a second late...
-        v.updateClock(4100, true);
-        ok = ok && expect(logger, v, "STRENGTH 1", "0:05");
-        // ...but not while paused.
-        v.updateClock(5000, false);
-        ok = ok && expect(logger, v, "STRENGTH 1", "0:05");
-        v.startPhaseClock(63700); // a phase begun at 1:03.7
-        v.updateClock(63900, true);
+        // Timer (ms) when the phase began, timer now, time shown.
+        var cases = [[0, 200, "0:00"], [0, 32900, "0:33"], [0, 38200, "0:38"], [0, 58100, "0:58"],
+            [63700, 63900, "0:00"], [63700, 64900, "0:01"], [63700, 129000, "1:05"]];
+        var ok = true;
+        for (var i = 0; i < cases.size(); i++) {
+            var c = cases[i];
+            v.startPhaseClock(c[0] as Number);
+            v.updateClock(c[1] as Number);
+            ok = expect(logger, v, "STRENGTH 1", c[2] as String) && ok;
+        }
+        return ok;
+    }
+
+    // HIIT on a fenix 8 sends the first round event before onTimerStart: the workout must still
+    // begin properly, and only once.
+    (:test)
+    function roundEventBeforeStart(logger as Test.Logger) as Boolean {
+        resetCalibration();
+        Calibration.saveLastClass([[800, 165]] as Array<Array<Number>?>);
+        var v = view(true);
+        Application.Properties.setValue("Run1", 0.88);
+        Application.Properties.setValue("StartWith", 0); // changed without telling the view
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_WORKOUT_ROUND));
+        v.onTimerStart();
+        var ok = expect(logger, v, "RUN 1", "0.00");
+        ok = ok && near(Settings.number("Run1"), 0.0) && near(v.stepLength(165), 1.1);
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_WORKOUT_ROUND));
         ok = ok && expect(logger, v, "STRENGTH 1", "0:00");
-        v.updateClock(64000, true);
-        ok = ok && expect(logger, v, "STRENGTH 1", "0:01");
-        v.updateClock(128999, true);
-        ok = ok && expect(logger, v, "STRENGTH 1", "1:05");
+        resetCalibration();
         return ok;
     }
 

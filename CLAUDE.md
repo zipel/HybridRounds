@@ -14,12 +14,14 @@ strength. It works out run distance, which HIIT doesn't measure, and names the r
 A test build for the fēnix 8 47mm only. Unit tests pass in the simulator. On a real fēnix 8 (short
 try, 2026-12-24) the phases follow the Lap presses: Strength 1, Rest, Run 1. HIIT sends a round event of type 14
 (`SPLIT_TYPE_WORKOUT_ROUND`) when a round starts and none when Rest starts, so Rest comes from the lap fallback, 2 s
-late; its time counts from the Lap press. On the
-watch Strength ran about 1 s behind Garmin's timer (owner, 2026-12-26). Showing the
-difference between the timer's whole seconds didn't cure it: Strength 1 was still behind Garmin's Elapsed Time. The
-first round now adds a second while the timer runs, on the guess that the timer reaches the field late. With "Show
-test info" on, Strength 1 shows T (the timer as the field gets it) and C (the watch's clock since the start): a
-screenshot beside Garmin's Elapsed Time tells whether that's right. The SDK gives data fields no "move time". Distance and the settings menu haven't been checked on a watch.
+late; its time counts from the Lap press. The
+first round event comes before `onTimerStart`, so whichever comes first starts the workout (until 2026-12-26 the
+event skipped learning from Run 1-4 and reading the settings again).
+
+Strength's time could run up to a second behind Garmin's Elapsed Time. Three screenshots (owner, 2026-12-26) showed the
+timer isn't late: the field is redrawn about once a second, at any point within the timer's second. So the time is
+rounded to the nearest second, at most half a second off either way; not checked on the watch yet. The SDK gives data
+fields no "move time". Distance and the settings menu haven't been checked on a watch either.
 The first class should answer (README § Testing on the watch):
 
 - Does HIIT give live cadence, and how often does the step count update? The four "Test: ..." values saved to the

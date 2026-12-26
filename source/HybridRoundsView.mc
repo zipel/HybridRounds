@@ -34,7 +34,6 @@ class HybridRoundsView extends WatchUi.DataField {
     private var _phaseStartTimer as Number = 0;
     private var _phaseMs as Number = 0;
     private var _shownSecs as Number = 0; // the phase's time as shown (see updateClock)
-    private var _startedAt as Number = 0; // system clock when the workout started, for the test info
     private var _lapTimer as Number = 0; // activity timer at the last lap
 
     // Run distance, metres, one entry per run started.
@@ -62,7 +61,7 @@ class HybridRoundsView extends WatchUi.DataField {
     private var _laps as Number = 0;
     private var _splits as Number = 0;
     private var _lastSplitType as Number = -1;
-    private var _lastSplitAt as Number = -100000;
+    private var _lastSplitAt as Number? = null; // null: none yet
     private var _pendingLapAt as Number? = null;
 
     // Saved to the activity
@@ -163,6 +162,12 @@ class HybridRoundsView extends WatchUi.DataField {
 
     // at: the activity timer when the round began.
     private function nextActiveRound(at as Number) as Void {
+        if (_round == 0) {
+            startWorkout();
+            if (at < 2000) {
+                at = 0; // the timer starts at 0, even if the event comes a little late
+            }
+        }
         _round += 1;
         _inRest = false;
         _activeSplitThisRound = false;
@@ -187,38 +192,27 @@ class HybridRoundsView extends WatchUi.DataField {
         return (info != null && info.timerTime != null) ? info.timerTime as Number : 0;
     }
 
-    private function timerRuns(info as Activity.Info?) as Boolean {
-        return info != null && info.timerState == Activity.TIMER_STATE_ON;
-    }
-
     function startPhaseClock(at as Number) as Void {
         _phaseStartTimer = at;
         _phaseMs = 0;
         _shownSecs = 0;
     }
 
-    // The phase's time from the activity timer. The shown seconds are the difference between
-    // the timer's whole seconds, so they change together with Garmin's timer. Counting from the
-    // exact start instead, partway through a second, runs up to a second behind it.
-    //
-    // On a real fenix 8 the first round, which starts at exactly 0, still showed about a second
-    // less than Garmin's Elapsed Time (2026-12-26): the field seems to get the timer late. So
-    // the first round adds that second while the timer runs. In later rounds the start is read
-    // from the same late timer, which should cancel it out.
-    function updateClock(timer as Number, running as Boolean) as Void {
+    // The phase's time from the activity timer. The watch redraws the field about once a second,
+    // at any point within the timer's second (seen on a fenix 8, 2026-12-26: at 32.9, 38.2 and
+    // 58.1 s). Cutting off the fraction would show 0:32 from 32.9 to 33.9, almost a second behind
+    // Garmin's fields, so round to the nearest second: at most half a second off either way.
+    function updateClock(timer as Number) as Void {
         if (_round > 0) {
             _phaseMs = timer - _phaseStartTimer;
-            _shownSecs = timer / 1000 - _phaseStartTimer / 1000;
-            if (_round == 1 && !_inRest && _phaseStartTimer == 0 && timer > 0 && running) {
-                _shownSecs += 1;
-            }
+            _shownSecs = (timer + 500) / 1000 - (_phaseStartTimer + 500) / 1000;
         }
     }
 
     // Read the timer again when drawing: the last compute can be up to a second old.
     (:nodemo)
     private function refreshClock() as Void {
-        updateClock(timerNow(), timerRuns(Activity.getActivityInfo()));
+        updateClock(timerNow());
     }
 
     (:demo)
@@ -237,16 +231,18 @@ class HybridRoundsView extends WatchUi.DataField {
 
     function onTimerStart() as Void {
         if (_round == 0) {
-            var at = timerNow(); // before the slower work below
-            _startedAt = System.getTimer();
-            // A new workout: learn from the Run 1-4 distances entered since the last one. Only
-            // now, so an entry can still be seen and corrected in the settings until then. The
-            // settings are read again in case the menu ran apart from this view.
-            Calibration.apply(metric() ? 1000.0 : 1609.344);
-            loadSettings();
-            // A new workout's timer starts at 0, even if this event comes a little late.
-            nextActiveRound(at < 2000 ? 0 : at);
+            nextActiveRound(timerNow());
         }
+    }
+
+    // A new workout, before its first round. HIIT on a fenix 8 sends the first round event before
+    // onTimerStart (seen 2026-12-26), so this runs from whichever comes first.
+    private function startWorkout() as Void {
+        // Learn from the Run 1-4 distances entered since the last workout. Only now, so an entry
+        // can still be seen and corrected in the settings until then. The settings are read
+        // again in case the menu ran apart from this view.
+        Calibration.apply(metric() ? 1000.0 : 1609.344);
+        loadSettings();
     }
 
     function onTimerStop() as Void {
@@ -266,6 +262,7 @@ class HybridRoundsView extends WatchUi.DataField {
         _laps = 0;
         _splits = 0;
         _lastSplitType = -1;
+        _lastSplitAt = null;
         _pendingLapAt = null;
     }
 
@@ -297,7 +294,9 @@ class HybridRoundsView extends WatchUi.DataField {
     function onTimerLap() as Void {
         _laps += 1;
         // If the watch sends a round event for this press, that one decides. Wait for it.
-        if (System.getTimer() - _lastSplitAt > LAP_WAIT_MS) {
+        // (System.getTimer() can be negative on a watch that has been on for weeks.)
+        var split = _lastSplitAt;
+        if (split == null || System.getTimer() - split > LAP_WAIT_MS) {
             _pendingLapAt = System.getTimer();
             _lapTimer = timerNow();
         }
@@ -337,7 +336,7 @@ class HybridRoundsView extends WatchUi.DataField {
         }
         applyPendingLap();
         if (info.timerTime != null) {
-            updateClock(info.timerTime as Number, timerRuns(info));
+            updateClock(info.timerTime as Number);
         }
         if (!_measuring || _runs.size() == 0) {
             return;
@@ -555,12 +554,6 @@ class HybridRoundsView extends WatchUi.DataField {
 
     // Added to the label by the "Show test info" setting.
     private function testInfo() as String {
-        if (_round == 1 && !_inRest && !isRunRound(_round)) {
-            // Why the time runs behind Garmin's: T is the timer as this field gets it, C the
-            // seconds on the watch's clock since the start (pauses included).
-            return " · T" + (timerNow() / 1000.0).format("%.1f")
-                + " C" + ((System.getTimer() - _startedAt) / 1000.0).format("%.1f");
-        }
         return " · L" + _laps + " S" + _splits + (_lastSplitType >= 0 ? " #" + _lastSplitType : "")
             + (_step > 0.0 ? " " + _step.format("%.2f") + "m" : "");
     }
