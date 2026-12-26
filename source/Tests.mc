@@ -58,6 +58,24 @@ module Tests {
         return ok;
     }
 
+    // A phase's seconds change together with the activity timer's.
+    (:test)
+    function phaseTimeFollowsTimer(logger as Test.Logger) as Boolean {
+        var v = view(true);
+        v.onTimerStart();
+        v.startPhaseClock(400); // the event came 0.4 s late
+        v.updateClock(5000);
+        var ok = expect(logger, v, "STRENGTH 1", "0:05");
+        v.startPhaseClock(63700); // a phase begun at 1:03.7
+        v.updateClock(63900);
+        ok = ok && expect(logger, v, "STRENGTH 1", "0:00");
+        v.updateClock(64000);
+        ok = ok && expect(logger, v, "STRENGTH 1", "0:01");
+        v.updateClock(128999);
+        ok = ok && expect(logger, v, "STRENGTH 1", "1:05");
+        return ok;
+    }
+
     function near(a as Float, b as Float) as Boolean {
         return (a - b).abs() < 0.001;
     }

@@ -9,12 +9,15 @@ email) and business plans out of every file and commit message.
 Hybrid Rounds is a Connect IQ data field (Monkey C) for Garmin's own HIIT activity, for classes that alternate runs and
 strength. It works out run distance, which HIIT doesn't measure, and names the rounds.
 
-## Status (2026-12-25)
+## Status (2026-12-26)
 
 A test build for the fēnix 8 47mm only. Unit tests pass in the simulator. On a real fēnix 8 (short
 try, 2026-12-24) the phases follow the Lap presses: Strength 1, Rest, Run 1. HIIT sends a round event of type 14
 (`SPLIT_TYPE_WORKOUT_ROUND`) when a round starts and none when Rest starts, so Rest comes from the lap fallback, 2 s
-late; its time counts from the Lap press. Distance, the phase times and the settings menu haven't been checked on a watch.
+late; its time counts from the Lap press. On the
+watch Strength ran about 1 s behind Garmin's timer (owner, 2026-12-26). Since then the shown time is the difference
+between the timer's whole seconds, read again at each draw, so both change together; this fix, the distance and the
+settings menu haven't been checked on a watch.
 The first class should answer (README § Testing on the watch):
 
 - Does HIIT give live cadence, and how often does the step count update? The four "Test: ..." values saved to the

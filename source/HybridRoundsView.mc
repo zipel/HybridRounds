@@ -33,6 +33,7 @@ class HybridRoundsView extends WatchUi.DataField {
     // (milliseconds, without pauses).
     private var _phaseStartTimer as Number = 0;
     private var _phaseMs as Number = 0;
+    private var _shownSecs as Number = 0; // the phase's time as shown (see updateClock)
     private var _lapTimer as Number = 0; // activity timer at the last lap
 
     // Run distance, metres, one entry per run started.
@@ -159,12 +160,13 @@ class HybridRoundsView extends WatchUi.DataField {
         return _startWithStrength ? (round + 1) / 2 : round / 2;
     }
 
-    private function nextActiveRound() as Void {
+    // at: the activity timer when the round began.
+    private function nextActiveRound(at as Number) as Void {
         _round += 1;
         _inRest = false;
         _activeSplitThisRound = false;
         _measuring = false;
-        startPhaseClock(timerNow());
+        startPhaseClock(at);
         if (isRunRound(_round)) {
             _runs.add(0.0);
             _stepCounts.add(0);
@@ -184,9 +186,30 @@ class HybridRoundsView extends WatchUi.DataField {
         return (info != null && info.timerTime != null) ? info.timerTime as Number : 0;
     }
 
-    private function startPhaseClock(at as Number) as Void {
+    function startPhaseClock(at as Number) as Void {
         _phaseStartTimer = at;
         _phaseMs = 0;
+        _shownSecs = 0;
+    }
+
+    // The phase's time from the activity timer. The shown seconds are the difference between
+    // the timer's whole seconds, so they change together with Garmin's timer. Counting from the
+    // exact start instead, partway through a second, runs up to a second behind it.
+    function updateClock(timer as Number) as Void {
+        if (_round > 0) {
+            _phaseMs = timer - _phaseStartTimer;
+            _shownSecs = timer / 1000 - _phaseStartTimer / 1000;
+        }
+    }
+
+    // Read the timer again when drawing: the last compute can be up to a second old.
+    (:nodemo)
+    private function refreshClock() as Void {
+        updateClock(timerNow());
+    }
+
+    (:demo)
+    private function refreshClock() as Void {
     }
 
     // at: the activity timer when the rest began.
@@ -201,12 +224,14 @@ class HybridRoundsView extends WatchUi.DataField {
 
     function onTimerStart() as Void {
         if (_round == 0) {
+            var at = timerNow(); // before the slower work below
             // A new workout: learn from the Run 1-4 distances entered since the last one. Only
             // now, so an entry can still be seen and corrected in the settings until then. The
             // settings are read again in case the menu ran apart from this view.
             Calibration.apply(metric() ? 1000.0 : 1609.344);
             loadSettings();
-            nextActiveRound();
+            // A new workout's timer starts at 0, even if this event comes a little late.
+            nextActiveRound(at < 2000 ? 0 : at);
         }
     }
 
@@ -249,7 +274,7 @@ class HybridRoundsView extends WatchUi.DataField {
             || type == SplitInfo.SPLIT_TYPE_ROUND_ACTIVE) {
             // The first active round event may come right after the timer started round 1.
             if (_round == 0 || _inRest || _activeSplitThisRound) {
-                nextActiveRound();
+                nextActiveRound(timerNow());
             }
             _activeSplitThisRound = true;
         }
@@ -272,7 +297,7 @@ class HybridRoundsView extends WatchUi.DataField {
         }
         _pendingLapAt = null;
         if (_inRest || _round == 0) {
-            nextActiveRound();
+            nextActiveRound(timerNow());
         } else {
             startRest(_lapTimer); // the wait above counts as rest
         }
@@ -297,8 +322,8 @@ class HybridRoundsView extends WatchUi.DataField {
             return;
         }
         applyPendingLap();
-        if (_round > 0 && info.timerTime != null) {
-            _phaseMs = (info.timerTime as Number) - _phaseStartTimer;
+        if (info.timerTime != null) {
+            updateClock(info.timerTime as Number);
         }
         if (!_measuring || _runs.size() == 0) {
             return;
@@ -373,7 +398,7 @@ class HybridRoundsView extends WatchUi.DataField {
             _runs[run - 1] = 600.0 + run * 100 + inStep * 120;
             _phaseMs = (180 + inStep * 30) * 1000;
         } else if (_round > 0) {
-            _phaseMs = ((_inRest ? 40 : 185) + inStep) * 1000;
+            _shownSecs = (_inRest ? 40 : 185) + inStep;
         }
         return true;
     }
@@ -425,6 +450,7 @@ class HybridRoundsView extends WatchUi.DataField {
         dc.setColor(fg, bg);
         dc.clear();
 
+        refreshClock();
         var texts = phaseTexts();
         var label = texts[0] as String;
         var value = texts[1] as String;
@@ -500,7 +526,7 @@ class HybridRoundsView extends WatchUi.DataField {
             var next = _round + 1;
             label = "REST · NEXT: " + (isRunRound(next) ? "RUN " + runNumber(next)
                 : "STRENGTH " + strengthNumber(next));
-            value = timeText(_phaseMs);
+            value = timeText(_shownSecs);
         } else if (isRunRound(_round)) {
             var run = _runs.size() > 0 ? _runs[_runs.size() - 1] : 0.0;
             label = "RUN " + runNumber(_round);
@@ -508,7 +534,7 @@ class HybridRoundsView extends WatchUi.DataField {
             unit = distanceUnit();
         } else {
             label = "STRENGTH " + strengthNumber(_round);
-            value = timeText(_phaseMs);
+            value = timeText(_shownSecs);
         }
         return [label, value, unit];
     }
@@ -545,8 +571,7 @@ class HybridRoundsView extends WatchUi.DataField {
     }
 
     // Minutes and seconds, 0:00.
-    private function timeText(ms as Number) as String {
-        var secs = ms / 1000;
+    private function timeText(secs as Number) as String {
         return (secs / 60).format("%d") + ":" + (secs % 60).format("%02d");
     }
 }
