@@ -34,9 +34,9 @@ The new versions have been tested in the simulator only: unit tests, the number 
 and classes played with the beta and the simulator's timer controls, whose files held the right values, also the
 distances entered between Stop and Save.
 
-Next: the owner uploads and installs the beta (`store/beta.md`), tries it at home for a few minutes (README § Testing
-on the watch), and takes it to the next class. A beta starts with nothing learned, as its saved data
-is its own; the USB build also uses the distances entered after the first class. Open questions:
+The beta was uploaded on 2026-12-27. Next: the owner installs it (`docs/data-field-limits.md`), tries it at home for
+a few minutes (README § Testing on the watch), and takes it to the next class. A beta starts with nothing learned,
+as its saved data is its own; the USB build also uses the distances entered after the first class. Open questions:
 
 - At home: do the digits move on the watch? Do its settings open during an activity, and after Stop, and does a
   distance entered there or on the phone reach the activity? Does Garmin Connect show the total and the runs, and hide the runs
@@ -111,5 +111,5 @@ restart it (shared rules).
 Turn "Show test info" off by default, remove the hidden steps value (id 13), replace the placeholder icon,
 add and check other watches (round events need API 5.2.2; some may report steps late or in bursts,
 `docs/cadence-and-steps.md`), and write the store listing (`garmin-store-listing` skill). The release is a new entry with
-the id in `manifest.xml`. The beta stays in the dashboard: without it, the distances recorded with it may vanish from
-Garmin Connect (`docs/data-field-limits.md`).
+the id in `manifest.xml`. The owner then deletes the beta (decided 2026-12-27). Before that, remind them that the
+distances recorded with it will probably vanish from Garmin Connect (`docs/data-field-limits.md`).

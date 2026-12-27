@@ -66,27 +66,43 @@ hides them isn't known yet.
 the settings in the phone's Connect IQ app. It is an app of its own, with its own app id and saved data: it
 doesn't replace a build copied over USB, both stay in the list of fields. The old one can go with Garmin
 Express, once it's off every data screen (README).
-The steps, from the SDK docs and forum posts, not tried yet:
+The steps, from the SDK docs, the store website and forum posts:
 
 1. `./build.sh beta`, then upload `bin/HybridRounds-beta.iq` at apps-developer.garmin.com with "Beta App"
    ticked. What to answer in the form: [store/beta.md](../store/beta.md). A beta stays "pending", which
-   doesn't matter.
-2. The website has no install button for it. Copy the app's identifier from the end of its address in the
-   dashboard and open `https://apps.garmin.com/en-US/apps/<identifier>` on the phone, where the
-   Connect IQ app is signed in to the same account. Install it there
-   ([forum](https://forums.garmin.com/developer/connect-iq/i/bug-reports/installing-beta-apps-is-almost-impossible-now),
-   [forum](https://forums.garmin.com/developer/connect-iq/f/discussion/428418/installing-beta-versions)).
+   doesn't matter. Uploaded by the owner on 2026-12-27.
+2. Install it, one of two ways (neither tried yet):
+   - **On the computer:** open the beta in the dashboard (apps.garmin.com/developer/dashboard). Under "Manage Your
+     App", press Download, accept the terms, choose the watch, then Confirm Device and Allow. It arrives with the
+     next sync. The button is grey while Garmin scans the file. It was gone from December 2025 on; a developer saw
+     it again on 2026-12-10
+     ([forum](https://forums.garmin.com/developer/connect-iq/f/discussion/428418/installing-beta-versions)), and the
+     website's code shows it to an app's own developer (2026-12-27).
+   - **On the phone:** send yourself the address of the beta's page, without "-developer" if it has that:
+     `https://apps.garmin.com/en-US/apps/<identifier>`. Opened on the phone, it leads to the Connect IQ app, which
+     has to be signed in to the same account, and to its Install button
+     ([forum](https://forums.garmin.com/developer/connect-iq/i/bug-reports/installing-beta-apps-is-almost-impossible-now)).
 3. Later versions go up as updates of the same beta. On 2026-12-07 and 08 updates didn't reach watches;
    on 2026-12-09 they did again
    ([forum](https://forums.garmin.com/developer/connect-iq/i/bug-reports/developer-beta-updates-not-reaching-the-watch)).
 
-**From the beta to the release:** the release is uploaded as a new entry, with the id in `manifest.xml` and without
-"Beta App" (SDK docs, Beta Apps).
+**A beta can go public by mistake:** from March 2024 to December 2025, eight developers reported that an app they had
+uploaded as a beta was in the public store, some of them after an update
+([forum](https://forums.garmin.com/developer/connect-iq/f/connect-iq-web-store/407617/my-beta-purpose-only-app-became-public-all-of-a-sudden),
+[forum](https://forums.garmin.com/developer/connect-iq/f/discussion/362900/app-marked-as-beta-was-approved-and-published)).
+Garmin's team said that shouldn't be possible and asked for examples. Most noticed by an email that the submission was
+approved, one only by a user's message. The way out was to remove the app and upload a new beta with a new id.
 
-- Leave the beta in the dashboard. Its values in Garmin Connect belong to it: a developer who deleted old data
-  fields reported that their values no longer showed for any workout recorded with them, though they were still in the
-  files ([forum](https://forums.garmin.com/developer/connect-iq/f/discussion/4792/deleting-app), 2017). Garmin's docs
-  say nothing about it.
+**From the beta to the release:** a beta can't become the release (the upload form, the SDK docs, and a Garmin employee
+in the first thread above). The release is uploaded as a new entry, with the id in `manifest.xml` and without
+"Beta App".
+
+- The owner will delete the beta once the release is out (2026-12-27). What that costs: the distances probably no
+  longer show in the activities recorded with it. A developer who deleted old data fields reported that for every
+  workout recorded with them, though the values were still in the files
+  ([forum](https://forums.garmin.com/developer/connect-iq/f/discussion/4792/deleting-app), 2017). It fits how it
+  works: the names and units come from the app's package in the store. The activities themselves stay. Distances worth
+  keeping can go into the activity's notes first.
 - On the watch the release starts with its default settings and nothing learned, as saved data belongs to an app id. One
   class with the treadmill's distances entered teaches it again.
 
