@@ -84,10 +84,15 @@ The steps, from the SDK docs and forum posts, not tried yet:
 
 What an app saved in an activity can't be edited, not by the app and not in Garmin Connect.
 
-Garmin Connect also has a Distance of its own among a HIIT activity's stats. It stays 0.00 km, as HIIT measures none
-and an app can't write it. It may be possible to type it in there: the pencil at the top right on the web, three
-dots > Edit Activity in the app
-([Garmin](https://support.garmin.com/en-US/?faq=aNGg6LTaoT4X7fyCnIuQW6)). Not checked for HIIT.
+Garmin Connect also has a Distance of its own among a HIIT activity's stats, 0.00 km in the first class:
+
+- It's there because the watch writes a distance into every record of the file, always 0. HIIT has one only with GPS,
+  which is off by default and can be switched on in its settings, for workouts outdoors
+  ([forum](https://forums.garmin.com/developer/connect-iq/f/discussion/378546/logging-running-drills)). Without GPS the
+  watch works out distance for running and walking activities only (fēnix 8 manual).
+- It can't be edited for a HIIT activity (owner, on the website, 2026-12-27).
+- An app can't fill it: Garmin Connect ignores app values meant to replace its own, such as speed or distance
+  ([forum](https://forums.garmin.com/developer/connect-iq/i/bug-reports/please-allow-nativenum-fit-fields-to-override-native-fields-in-garmin-connect)).
 
 But an activity's totals are written only when it's saved. So the treadmill's distances can be entered until then,
 on the watch or the phone, and replace the measured ones (`readEntries` in the view, 2026-12-27). In the simulator,
@@ -121,8 +126,7 @@ Entered after saving, a distance only corrects the next classes.
   ([forum](https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-mobile-andriod/429479/hiit-how-to-edit-sets)).
 - What helps: the saved values are called "Run 1 distance", "Run 2 distance", and the watch shows
   "RUN 1" and "STRENGTH 1" during class.
-- Not tried: recording the class as Multisport, with Run and Strength as its parts. That gives up HIIT's
-  round list, and every change would be a change of sport.
+- Not tried: recording the class as Multisport, with Run and Strength as its parts ([multisport.md](multisport.md)).
 
 ## It can't name the activity
 

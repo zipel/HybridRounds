@@ -34,7 +34,10 @@ The new versions have been tested in the simulator only: unit tests, the number 
 and classes played with the beta and the simulator's timer controls, whose files held the right values, also the
 distances entered between Stop and Save.
 
-Next: the owner uploads and installs the beta (`store/beta.md`), tries it at home for a few minutes (README § Testing
+First: the owner checks whether Garmin's own Multisport does the job (`docs/multisport.md`): named parts, treadmill
+distances and a name of its own, without this field.
+
+Otherwise next: the owner uploads and installs the beta (`store/beta.md`), tries it at home for a few minutes (README § Testing
 on the watch), and takes it to the next class. A beta starts with nothing learned, as its saved data
 is its own; the USB build also uses the distances entered after the first class. Open questions:
 
@@ -43,7 +46,7 @@ is its own; the USB build also uses the distances entered after the first class.
   that didn't take place (65535 in the file)? Does the phone show the example with the decimal sign, and do
   decimals arrive (the owner's Garmin Connect writes them with a comma)?
 - In the class: how far off is each run from the treadmill's? One class is enough to judge the calibration: the file
-  has the steps of every second (developer field 13), so it can be learned from one run and checked on the others.
+  has the steps in every record (developer field 13), so it can be learned from one run and checked on the others.
 
 Times: Strength's time is rounded to the nearest second, at most half a second off either way. An exact
 match with Garmin's Elapsed Time isn't possible: the watch redraws the field about once a second, at any
@@ -73,7 +76,8 @@ restart it (shared rules).
   steps, is for the test build.
 - `resources-beta/`, `beta.jungle`: the store beta's name and build. `store/`: what the beta's upload form needs
 - `docs/`: `research.md` (why a data field), `competitors-data-fields.md`, `hiit-fit-file.md` (what HIIT records),
-  `cadence-and-steps.md`, `distance-model.md` (how distance and calibration work, and why),
+  `cadence-and-steps.md`, `distance-model.md` (how distance and calibration work, and why), `multisport.md` (Garmin's
+  own way to record such a class),
   `data-field-limits.md` (settings screens, Garmin Connect, round and activity names)
 
 ## Decisions (owner)

@@ -64,4 +64,6 @@ Both are in the treadmill's distances, so calibration takes in their usual amoun
 
 The activity file has the steps since the workout began in every record (developer field 13, "steps",
 hidden in Garmin Connect). With them and the treadmill's distances, a class can be worked out again
-with other settings, without another class.
+with other settings, without another class. The watch doesn't save a record every second: with Smart recording they
+were mostly 1 to 3 seconds apart in the first class, 12 at most. That changes a run by 0.2% on average and by
+less than 1% at most (300 made-up runs).
