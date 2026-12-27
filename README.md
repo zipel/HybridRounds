@@ -12,47 +12,54 @@ number Garmin's fields don't have:
 | Strength | STRENGTH 2 | This round's time, 0:00 |
 
 Rounds alternate strictly from the "Start with" setting (Run or Strength). It saves the total
-run distance and Runs 1 to 8 to the activity (Garmin Connect's Connect IQ section).
+run distance and Runs 1 to 8 to the activity. Garmin Connect shows them in the activity's Connect IQ
+section when the field was installed from the Connect IQ store.
 
-Status, 2026-12-27: a test build for the fēnix 8 47mm only. The round logic passes its unit
-tests in the simulator. On a watch the phases follow the Lap presses, and Strength's time stays
-within about half a second of Garmin's Elapsed Time: the watch decides when a data field is redrawn,
-so an exact match isn't possible. Distance and the settings menu haven't been tried there yet.
+Status, 2026-12-27: a test build for the fēnix 8 47mm only. In its first class the phases
+followed the Lap presses and the runs were saved. The times stay within about half a second of
+Garmin's Elapsed Time: the watch decides when a data field is redrawn, so an exact match isn't possible.
+Distance, calibration and number entry were reworked after that class; the new versions have been tested
+in the simulator only.
 
 ## Building
 
 ```bash
 ./build.sh            # debug build for fenix847mm
 ./build.sh release    # build to copy to the watch: bin/HybridRounds-fenix847mm-release.prg
+./build.sh beta       # package for a store beta: bin/HybridRounds-beta.iq
 ./build.sh test       # unit tests; read the PASSED line, the exit status is 1 anyway
 ./build.sh demo       # simulator demo: steps through the phases with made-up distances
 ```
 
 In the simulator, pick Data Fields > Layout > 5 Fields and Background Color > Black. The
 simulator puts the field in every slot; Field 2 is the second row. Settings > Trigger App Settings
-opens the settings menu; use the 1 Field layout, as the menu is cut off in the last slot otherwise. Its settings are shared with
-the unit tests, which leave "Start with" on Strength.
+opens the settings menu; use the 1 Field layout, as the menu is cut off in the last slot otherwise. Its
+settings are shared with the unit tests, which leave "Start with" on Strength.
 
 ![Run](docs/images/sim-1-run.jpg) ![Rest](docs/images/sim-2-rest.jpg) ![Strength](docs/images/sim-3-strength.jpg)
 
 ## Testing on the watch
 
-1. Copy `bin/HybridRounds-fenix847mm-release.prg` to the watch's `GARMIN/APPS` folder.
+1. Install it, one of two ways:
+   - **As a store beta**, which only your own Garmin account sees. Garmin Connect then shows the
+     saved runs, and the phone's Connect IQ app the settings. Steps:
+     [docs/data-field-limits.md](docs/data-field-limits.md#its-saved-values-show-in-garmin-connect-only-from-the-store).
+   - **Over USB**: copy `bin/HybridRounds-fenix847mm-release.prg` to the watch's `GARMIN/APPS` folder. The
+     runs are then only in the activity file, not in Garmin Connect.
 2. HIIT > settings > Data Screens: pick the 5-field layout and put Hybrid Rounds in Field 2
    (the large one).
-3. Settings: in HIIT's settings, look for Connect IQ Fields > Hybrid Rounds (the menu's place comes
-   from forum posts, not checked on a fēnix 8). Start with, Treadmill speed, Last class: Run 1-4 (see
-   Distance correction) and Show test info. Numbers: Up and Down change the blue part, Start goes on
-   and saves at the end, Back goes back. The phone's Connect IQ app shows settings only for store
-   (or store beta) installs, not for a build copied over USB.
+3. Settings: on the watch, look in HIIT's settings for Connect IQ Fields > Hybrid Rounds. Start with, Treadmill
+   speed, Last class: Run 1-4 (see Distance correction) and Show test info. Numbers are picked from
+   lists: for a run 1.5 km, then 1.50 km. A run's line shows what the watch measured, and next to it
+   what you entered.
 4. "Show test info" adds `L<laps> S<round events> #<last round type> <step length in use>` to the
-   label line. It helps
-   when a phase doesn't change on a Lap press or a distance looks wrong; otherwise turn it off.
+   label line. It helps when a phase doesn't change on a Lap press or a distance looks wrong; otherwise
+   turn it off.
 
-What to check:
-- Does it change phase on each Lap press, and does Rest show?
-- Run distance against the treadmill's.
-- In Garmin Connect: the Connect IQ values, and whether unused Run 4 to 8 show as 0 or not at all.
+What to check in the next class:
+- Do the lists for numbers work on the watch? The last press closes two of them at once.
+- With a beta: does Garmin Connect show the total and the runs?
+- Each run's distance against the treadmill's, before and after entering them.
 
 ## How it works
 
