@@ -271,6 +271,73 @@ module Tests {
         return ok;
     }
 
+    function set(run as Number, km as Float) as Void {
+        Application.Properties.setValue("Run" + run, km);
+    }
+
+    // Distances entered before the workout is saved go into the activity, and teach the next runs.
+    (:test)
+    function entriesBeforeSaving(logger as Test.Logger) as Boolean {
+        resetCalibration();
+        Application.Properties.setValue("UsualSpeed", 9.0);
+        var v = view(false);
+        v.onTimerStart();
+        set(1, 0.7); // typed during the run: not about a finished one yet
+        var c = go(v, 100.0, 120, 165, true);
+        v.readEntries();
+        var measured = v.runMetres(0);
+        var before = v.stepLength(165);
+        set(1, 0.0);
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
+        v.readEntries();
+        logger.debug("run measured " + measured + ", in the settings " + Settings.numberText("Run1"));
+        var ok = measured > 250.0 && measured < 400.0 && near(v.runMetres(0), measured)
+            && Settings.numberText("Run1").find("Watch: ") == 0;
+
+        // Entered, corrected, taken back.
+        set(1, 0.5);
+        v.readEntries();
+        ok = ok && near(v.runMetres(0), 500.0) && v.stepLength(165) > before * 1.2;
+        set(1, 0.4);
+        v.loadSettings(); // as after a change on the phone
+        var after = v.stepLength(165);
+        ok = ok && near(v.runMetres(0), 400.0) && after > before && after < before * 1.6;
+        set(1, 0.0);
+        v.readEntries();
+        ok = ok && near(v.runMetres(0), measured) && near(v.stepLength(165), before);
+        set(1, 0.4);
+        v.readEntries();
+        ok = ok && near(Calibration.lengths()[2], 0.0); // nothing is kept yet
+
+        // Run 2: an entry from before it is dropped, one from during it waits, and stopping the timer
+        // ends the run too.
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
+        set(2, 0.9);
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
+        ok = ok && near(Settings.number("Run2"), 0.0) && near(Settings.number("Run1"), 0.4);
+        c = go(v, c, 120, 165, true);
+        logger.debug("run 2 measured " + v.runMetres(1) + " after 0.4 km for Run 1");
+        ok = ok && within(v.runMetres(1), 400.0, 0.03); // the same run, now measured right
+        set(2, 0.45);
+        v.readEntries();
+        ok = ok && v.runMetres(1) < 420.0;
+        v.onTimerStop();
+        v.readEntries();
+        ok = ok && near(v.runMetres(1), 450.0) && near(v.runMetres(0), 400.0);
+
+        // Saved. The next workout starts: both entries are learned for good and cleared.
+        v.onTimerReset();
+        ok = ok && Settings.numberText("Run2").find("0.45 km (watch 0.") == 0;
+        v.onTimerStart();
+        logger.debug("run lengths learned " + Calibration.lengths() + " " + Calibration.counts());
+        ok = ok && near(Settings.number("Run1"), 0.0) && near(Settings.number("Run2"), 0.0)
+            && Calibration.counts()[2] == 2 && Calibration.lengths()[2] > after;
+        Application.Properties.setValue("UsualSpeed", 10.0);
+        resetCalibration();
+        return ok;
+    }
+
     // Cadence from the step count of the last 10 seconds.
     (:test)
     function cadenceFromSteps(logger as Test.Logger) as Boolean {

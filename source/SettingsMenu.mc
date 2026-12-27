@@ -226,9 +226,8 @@ module Settings {
     }
 
     // A number setting: the treadmill speed or a run's distance. On phones that write decimals with a
-    // comma, the Connect IQ app has taken 8,5 for 85 or more (docs/data-field-limits.md), so a value
-    // too large to be true loses its last places: a speed over 30.9, a run of 10 km (mi) or more.
-    // So a run can be typed as 1.50, 150 or 1500 there.
+    // comma, the Connect IQ app has taken 8,5 for 85 or more (docs/data-field-limits.md). So a value
+    // too large to be true gets its decimals back: a speed over 30.9, a run of 10 km (mi) or more.
     function number(key as String) as Float {
         var v = Application.Properties.getValue(key);
         var n = (v instanceof Float || v instanceof Number || v instanceof Double) ? v.toFloat() : 0.0;

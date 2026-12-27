@@ -5,24 +5,25 @@
     <string id="Run">Run</string>
     <string id="Strength">Strength</string>
     <string id="ShowEventsTitle">Show test info</string>
-    <string id="UsualSpeedTitle">Average treadmill speed</string>
-    <string id="UsualSpeedPrompt">A run's distance on the treadmill divided by its time, in km/h (mph if the watch uses miles), for example 8.5. If your phone doesn't take decimals, type 85. Used until the field has learned your step length from the distances below.</string>
-    <string id="Run1Title">Last class, Run 1 on the treadmill</string>
-    <string id="Run2Title">Last class, Run 2 on the treadmill</string>
-    <string id="Run3Title">Last class, Run 3 on the treadmill</string>
-    <string id="Run4Title">Last class, Run 4 on the treadmill</string>
-    <string id="RunPrompt">Distance the treadmill showed for this run, in km (mi if the watch uses miles), for example 1.50. If your phone doesn't take decimals, type 1500. Leave 0 if you don't know it. Corrects the next classes.</string>
+    <string id="UsualSpeedTitle">Treadmill avg speed</string>
+    <string id="UsualSpeedPrompt">Example: 8.5, or 8,5 if your phone writes a decimal comma. A run's distance on the treadmill divided by its time, in km/h (mph if the watch uses miles). Used until the field has learned your step length from the distances below.</string>
+    <string id="Run1Title">Run 1 on the treadmill</string>
+    <string id="Run2Title">Run 2 on the treadmill</string>
+    <string id="Run3Title">Run 3 on the treadmill</string>
+    <string id="Run4Title">Run 4 on the treadmill</string>
+    <string id="RunPrompt">Example: 1.50, or 1,50 if your phone writes a decimal comma. What the treadmill showed for this run, in km (mi if the watch uses miles). Entered before you save the activity, it replaces the watch's distance there. Entered later, it only corrects the next classes. Leave 0 if you don't know it.</string>
+    <string id="NumberError">Please type a number like 1.50, or 1,50 if your phone writes a decimal comma.</string>
 
     <!-- The settings menu on the watch, where long titles don't fit. -->
-    <string id="MenuSpeed">Treadmill speed</string>
-    <string id="MenuRun1">Last class: Run 1</string>
-    <string id="MenuRun2">Last class: Run 2</string>
-    <string id="MenuRun3">Last class: Run 3</string>
-    <string id="MenuRun4">Last class: Run 4</string>
+    <string id="MenuSpeed">Treadmill avg speed</string>
+    <string id="MenuRun1">Run 1 on treadmill</string>
+    <string id="MenuRun2">Run 2 on treadmill</string>
+    <string id="MenuRun3">Run 3 on treadmill</string>
+    <string id="MenuRun4">Run 4 on treadmill</string>
     <string id="NotEntered">Not entered</string>
-    <!-- $1$ is a distance with its unit: "Watch: 1.36 km" -->
+    <!-- $1$ is a distance with its unit: "Watch: 1.24 km" -->
     <string id="WatchOnly">Watch: $1$</string>
-    <!-- $1$ is the distance entered, with its unit, $2$ the watch's: "1.50 km (watch 1.36)" -->
+    <!-- $1$ is the distance entered, with its unit, $2$ the watch's: "1.30 km (watch 1.24)" -->
     <string id="EnteredAndWatch">$1$ (watch $2$)</string>
 
     <!-- Values saved to the activity, shown in Garmin Connect. -->

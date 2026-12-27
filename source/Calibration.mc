@@ -37,14 +37,16 @@ class RunLog {
 // The user's real running step length per pace, learned from treadmill distances entered after
 // class (2026-12-21; reworked after the first class, 2026-12-27).
 //
-// Cadence (steps per minute) stands in for pace, in five bands. After class the user enters what
-// the treadmill showed for Runs 1 to 4. The field kept each run's steps per band (Storage
-// "lastRuns"), so the step lengths so far can be stretched, all by the same share, until that run's
-// steps add up to the treadmill's distance. They are kept as lengths, not factors, so changing
-// the treadmill speed setting later leaves them as they are.
+// Cadence (steps per minute) stands in for pace, in five bands. During or after class the user
+// enters what the treadmill showed for Runs 1 to 4. The field kept each run's steps per band
+// (Storage "lastRuns"), so the step lengths so far can be stretched, all by the same share, until
+// that run's steps add up to the treadmill's distance. They are kept as lengths, not factors, so
+// changing the treadmill speed setting later leaves them as they are.
 // Why bands: docs/distance-model.md.
 module Calibration {
     const RUNS = 4;
+    // The settings for what the treadmill showed.
+    const KEYS = ["Run1", "Run2", "Run3", "Run4"] as Array<String>;
     // Band limits in steps per minute: under 150, 150-159, 160-169, 170-179, 180 and over.
     const LIMITS = [150, 160, 170, 180] as Array<Number>;
     const MIDDLES = [145, 155, 165, 175, 185] as Array<Number>;
@@ -104,38 +106,27 @@ module Calibration {
         return null;
     }
 
-    // Uses whatever Run 1-4 distances were entered, then clears them, also those with no run of
-    // the last class to go with. unitM: metres per km or mi. typicalCadence and speedKmh: for the
-    // step length of bands with nothing learned yet (Stride).
-    function apply(unitM as Float, typicalCadence as Float, speedKmh as Float) as Void {
-        var stored = Application.Storage.getValue("lastRuns");
-        var last = (stored instanceof Array) ? stored : [] as Array<Application.Storage.ValueType>;
+    // The step lengths, and how many runs each came from, once the distances entered for these runs
+    // are learned too. runs: as RunLog.toStorage gives them. unitM: metres per km or mi.
+    // typicalCadence and speedKmh: for the step length of bands with nothing learned yet (Stride).
+    function learned(runs as Array<Application.Storage.ValueType>, unitM as Float, typicalCadence as Float,
+        speedKmh as Float) as [Array<Float>, Array<Number>] {
         var len = lengths();
         var n = counts();
-        var changed = false;
         var oldMetres = 0.0;
         var oldSteps = 0;
-        for (var i = 0; i < RUNS; i++) {
-            var key = "Run" + (i + 1);
-            var real = Settings.number(key);
-            if (real <= 0.0) {
+        for (var i = 0; i < RUNS && i < runs.size(); i++) {
+            var metres = Settings.number(KEYS[i]) * unitM;
+            var log = runs[i];
+            if (metres <= 0.0 || !(log instanceof Array)) {
                 continue;
             }
-            var log = i < last.size() ? last[i] : null;
-            if (log instanceof Array) {
-                var metres = real * unitM;
-                if (log.size() == 3) {
-                    learn(len, n, metres - (log[1] as Numeric).toFloat(), log[2] as Array<Number>,
-                        typicalCadence, speedKmh);
-                } else if (log.size() == 2) {
-                    oldMetres += metres;
-                    oldSteps += log[0] as Number;
-                }
-                last[i] = null;
+            if (log.size() == 3) {
+                learn(len, n, metres - (log[1] as Numeric).toFloat(), log[2] as Array<Number>, typicalCadence, speedKmh);
+            } else if (log.size() == 2) {
+                oldMetres += metres;
+                oldSteps += log[0] as Number;
             }
-            // Each run is used once.
-            Application.Properties.setValue(key, 0.0);
-            changed = true;
         }
         // Runs saved before 2026-12-27 hold only [steps, average cadence], and that average took in
         // standing time, so their pace isn't known. Their average step serves for every band until
@@ -147,11 +138,33 @@ module Calibration {
                 }
             }
         }
-        if (changed) {
-            Application.Storage.setValue("bandLengths", len as Array<Application.Storage.ValueType>);
-            Application.Storage.setValue("bandCounts", n as Array<Application.Storage.ValueType>);
-            Application.Storage.setValue("lastRuns", last as Array<Application.Storage.ValueType>);
+        return [len, n];
+    }
+
+    // Learns from the distances entered for the last class for good, then clears them, also those
+    // with no run to go with.
+    function apply(unitM as Float, typicalCadence as Float, speedKmh as Float) as Void {
+        var entered = false;
+        for (var i = 0; i < RUNS; i++) {
+            entered = entered || Settings.number(KEYS[i]) > 0.0;
         }
+        if (!entered) {
+            return;
+        }
+        var stored = Application.Storage.getValue("lastRuns");
+        var last = (stored instanceof Array) ? stored : [] as Array<Application.Storage.ValueType>;
+        var result = learned(last, unitM, typicalCadence, speedKmh);
+        for (var i = 0; i < RUNS; i++) {
+            if (Settings.number(KEYS[i]) > 0.0) {
+                if (i < last.size()) {
+                    last[i] = null; // each run is used once
+                }
+                Application.Properties.setValue(KEYS[i], 0.0);
+            }
+        }
+        Application.Storage.setValue("bandLengths", result[0] as Array<Application.Storage.ValueType>);
+        Application.Storage.setValue("bandCounts", result[1] as Array<Application.Storage.ValueType>);
+        Application.Storage.setValue("lastRuns", last as Array<Application.Storage.ValueType>);
     }
 
     function plausible(metres as Float, steps as Number) as Boolean {

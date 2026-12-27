@@ -40,6 +40,10 @@ class HybridRoundsView extends WatchUi.DataField {
     private var _cadence as StepCadence = new StepCadence();
     private var _steps as Number = 0; // since the workout began, saved with every record
     private var _lastTimer as Number = 0; // activity timer at the last compute
+    private var _stopped as Boolean = false;
+    // What the treadmill showed for Runs 1-4, entered before the workout is saved: metres, 0 for not
+    // entered (see readEntries).
+    private var _entered as Array<Float> = [0.0, 0.0, 0.0, 0.0] as Array<Float>;
 
     // For the step length (see Stride): the user's height, usual treadmill speed and typical
     // cadence, and their running steps and seconds in this workout.
@@ -102,7 +106,8 @@ class HybridRoundsView extends WatchUi.DataField {
             _heightCm = height.toFloat();
         }
         _typicalCadence = Stride.typicalCadence(_heightCm, _usualKmh);
-        _lengths = Calibration.lengths();
+        loadLengths();
+        readEntries();
     }
 
     // ---- Calibration ----
@@ -118,18 +123,69 @@ class HybridRoundsView extends WatchUi.DataField {
         return (_typicalCadence * 0.5 + _ranSteps) / (0.5 + _ranSecs / 60.0);
     }
 
-    // Keeps this class's Runs 1-4 for calibration.
-    private function saveLastClass() as Void {
+    // The first runs of this workout, as Calibration takes them.
+    private function logs(count as Number) as Array<Array<Application.Storage.ValueType>?> {
         var runs = [] as Array<Array<Application.Storage.ValueType>?>;
-        var any = false;
-        for (var i = 0; i < Calibration.RUNS && i < _runs.size(); i++) {
-            var log = _runs[i].toStorage();
-            runs.add(log);
-            any = any || log != null;
+        for (var i = 0; i < Calibration.RUNS && i < count; i++) {
+            runs.add(_runs[i].toStorage());
         }
-        if (any) {
-            Calibration.saveLastClass(runs);
+        return runs;
+    }
+
+    // Keeps this workout's Runs 1-4 for calibration and for the settings, which show them.
+    private function saveLastClass() as Void {
+        var runs = logs(_runs.size());
+        for (var i = 0; i < runs.size(); i++) {
+            if (runs[i] != null) {
+                Calibration.saveLastClass(runs);
+                return;
+            }
         }
+    }
+
+    // Distances entered for the last class: learn from them and clear them.
+    private function learnFromLastClass() as Void {
+        Calibration.apply(Settings.unitMetres(), _typicalCadence, _usualKmh);
+        loadLengths();
+    }
+
+    // The learned step lengths, with what the distances entered for this workout's runs teach.
+    private function loadLengths() as Void {
+        _lengths = Calibration.learned(logs(runsOver()) as Array<Application.Storage.ValueType>,
+            Settings.unitMetres(), _typicalCadence, _usualKmh)[0];
+    }
+
+    // How many of this workout's runs are over.
+    private function runsOver() as Number {
+        return _measuring && !_stopped ? _runs.size() - 1 : _runs.size();
+    }
+
+    // Distances entered for this workout's runs before it's saved, on the watch or the phone: they go
+    // into the activity instead of the measured ones, so that Garmin Connect shows what the treadmill
+    // showed. Nothing can change them once it's saved. The runs still to come are measured with what
+    // they teach. Looked up every second, as the watch may not announce a change.
+    function readEntries() as Void {
+        if (_round == 0) {
+            return;
+        }
+        var over = runsOver(); // the treadmill's distance isn't known before
+        var changed = false;
+        for (var i = 0; i < Calibration.RUNS; i++) {
+            var metres = i < over ? Settings.number(Calibration.KEYS[i]) * Settings.unitMetres() : 0.0;
+            if (metres != _entered[i]) {
+                _entered[i] = metres;
+                changed = true;
+            }
+        }
+        if (changed) {
+            loadLengths();
+            saveToFit();
+        }
+    }
+
+    // A run's distance: the one entered, or else the one measured.
+    function runMetres(i as Number) as Float {
+        return i < _entered.size() && _entered[i] > 0.0 ? _entered[i] : _runs[i].metres;
     }
 
     // ---- Rounds ----
@@ -156,12 +212,20 @@ class HybridRoundsView extends WatchUi.DataField {
                 at = 0; // the timer starts at 0, even if the event comes a little late
             }
         }
+        endRun();
         _round += 1;
         _inRest = false;
         _activeSplitThisRound = false;
-        _measuring = false;
         startPhaseClock(at);
         if (isRunRound(_round)) {
+            // An entry made before a run can't be about it: before the first run it's about the
+            // last class, before a later one it's a mistake.
+            var i = _runs.size();
+            if (i == 0) {
+                learnFromLastClass();
+            } else if (i < Calibration.RUNS && Settings.number(Calibration.KEYS[i]) > 0.0) {
+                Application.Properties.setValue(Calibration.KEYS[i], 0.0);
+            }
             _runs.add(new RunLog());
             _measuring = true;
             _runStartGps = gpsDistance(Activity.getActivityInfo());
@@ -204,12 +268,20 @@ class HybridRoundsView extends WatchUi.DataField {
         if (_round == 0) {
             return; // a rest before any round: nothing to end
         }
+        endRun();
         _inRest = true;
-        _measuring = false;
         startPhaseClock(at);
     }
 
+    private function endRun() as Void {
+        if (_measuring) {
+            _measuring = false;
+            saveLastClass();
+        }
+    }
+
     function onTimerStart() as Void {
+        _stopped = false;
         if (_round == 0) {
             nextActiveRound(timerNow());
         }
@@ -220,16 +292,15 @@ class HybridRoundsView extends WatchUi.DataField {
     private function startWorkout() as Void {
         // The settings are read again in case the menu ran apart from this view.
         loadSettings();
-        // Learn from the Run 1-4 distances entered since the last workout. Only now, so an entry
-        // can still be seen and corrected in the settings until then.
-        Calibration.apply(Settings.unitMetres(), _typicalCadence, _usualKmh);
-        _lengths = Calibration.lengths();
+        // Only now, so an entry can still be seen and corrected in the settings until then.
+        learnFromLastClass();
         _steps = 0;
         _ranSteps = 0;
         _ranSecs = 0;
     }
 
     function onTimerStop() as Void {
+        _stopped = true;
         saveLastClass();
     }
 
@@ -240,6 +311,8 @@ class HybridRoundsView extends WatchUi.DataField {
         _activeSplitThisRound = false;
         _runs = [] as Array<RunLog>;
         _measuring = false;
+        _stopped = false;
+        _entered = [0.0, 0.0, 0.0, 0.0] as Array<Float>;
         _laps = 0;
         _splits = 0;
         _lastSplitType = -1;
@@ -311,6 +384,7 @@ class HybridRoundsView extends WatchUi.DataField {
             return;
         }
         applyPendingLap();
+        readEntries();
         var timer = info.timerTime;
         if (timer == null) {
             return;
@@ -407,22 +481,18 @@ class HybridRoundsView extends WatchUi.DataField {
         onTimerSplitStart(s);
     }
 
-    private function totalRun() as Float {
+    private function saveToFit() as Void {
         var total = 0.0;
         for (var i = 0; i < _runs.size(); i++) {
-            total += _runs[i].metres;
+            var metres = runMetres(i);
+            total += metres;
+            if (i < _fitRuns.size()) {
+                _fitRuns[i].setData(fitMetres(metres));
+            }
         }
-        return total;
-    }
-
-    private function saveToFit() as Void {
-        var total = _fitTotal;
-        if (total != null) {
-            total.setData(fitMetres(totalRun()));
-        }
-        var i = _runs.size() - 1;
-        if (i < _fitRuns.size()) {
-            _fitRuns[i].setData(fitMetres(_runs[i].metres));
+        var fitTotal = _fitTotal;
+        if (fitTotal != null) {
+            fitTotal.setData(fitMetres(total));
         }
     }
 
@@ -520,7 +590,7 @@ class HybridRoundsView extends WatchUi.DataField {
                 : "STRENGTH " + strengthNumber(next));
             value = timeText(_shownSecs);
         } else if (isRunRound(_round)) {
-            var run = _runs.size() > 0 ? _runs[_runs.size() - 1].metres : 0.0;
+            var run = _runs.size() > 0 ? runMetres(_runs.size() - 1) : 0.0;
             label = "RUN " + runNumber(_round);
             value = distanceText(run);
             unit = distanceUnit();
