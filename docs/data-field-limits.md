@@ -80,6 +80,16 @@ The steps, from the SDK docs and forum posts, not tried yet:
    on 2026-12-09 they did again
    ([forum](https://forums.garmin.com/developer/connect-iq/i/bug-reports/developer-beta-updates-not-reaching-the-watch)).
 
+**From the beta to the release:** the release is uploaded as a new entry, with the id in `manifest.xml` and without
+"Beta App" (SDK docs, Beta Apps).
+
+- Leave the beta in the dashboard. Its values in Garmin Connect belong to it: a developer who deleted old data
+  fields reported that their values no longer showed for any workout recorded with them, though they were still in the
+  files ([forum](https://forums.garmin.com/developer/connect-iq/f/discussion/4792/deleting-app), 2017). Garmin's docs
+  say nothing about it.
+- On the watch the release starts with its default settings and nothing learned, as saved data belongs to an app id. One
+  class with the treadmill's distances entered teaches it again.
+
 ## Its saved values can't be changed later
 
 What an app saved in an activity can't be edited, not by the app and not in Garmin Connect.

@@ -110,4 +110,6 @@ restart it (shared rules).
 
 Turn "Show test info" off by default, remove the hidden steps value (id 13), replace the placeholder icon,
 add and check other watches (round events need API 5.2.2; some may report steps late or in bursts,
-`docs/cadence-and-steps.md`), and write the store listing (`garmin-store-listing` skill).
+`docs/cadence-and-steps.md`), and write the store listing (`garmin-store-listing` skill). The release is a new entry with
+the id in `manifest.xml`. The beta stays in the dashboard: without it, the distances recorded with it may vanish from
+Garmin Connect (`docs/data-field-limits.md`).
