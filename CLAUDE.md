@@ -26,7 +26,8 @@ What it showed, and what was changed the same day:
   build copied over USB never shows them. `./build.sh beta` makes the package for a store beta.
 - **The owner wants the treadmill's distances in Garmin Connect.** Nothing an app saved can be changed later, but
   distances entered before the activity is saved now replace the measured ones in it (`readEntries`).
-- **Round titles can't be changed**, and the activity's name comes from the HIIT copy's name on the watch
+- **Round titles can't be changed by the field**; on Garmin Connect's website each round has "Choose an Exercise",
+  with "Treadmill" in the list. The activity's name comes from the HIIT copy's name on the watch
   (`docs/data-field-limits.md`).
 
 The new versions have been tested in the simulator only: unit tests, the number screen by pressing the buttons,
@@ -37,10 +38,10 @@ Next: the owner uploads and installs the beta (`store/beta.md`), tries it at hom
 on the watch), and takes it to the next class. A beta starts with nothing learned, as its saved data
 is its own; the USB build also uses the distances entered after the first class. Open questions:
 
-- At home: do the digits move on the watch? Do its settings open during an activity, and does a distance entered
-  there or on the phone reach the activity? Does Garmin Connect show the total and the runs, and hide the runs
+- At home: do the digits move on the watch? Do its settings open during an activity, and after Stop, and does a
+  distance entered there or on the phone reach the activity? Does Garmin Connect show the total and the runs, and hide the runs
   that didn't take place (65535 in the file)? Does the phone show the example with the decimal sign, and do
-  decimals arrive?
+  decimals arrive (the owner's Garmin Connect writes them with a comma)?
 - In the class: how far off is each run from the treadmill's? One class is enough to judge the calibration: the file
   has the steps of every second (developer field 13), so it can be learned from one run and checked on the others.
 

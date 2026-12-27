@@ -82,10 +82,12 @@ The steps, from the SDK docs and forum posts, not tried yet:
 
 ## Its saved values can't be changed later
 
-What an app saved in an activity can't be edited, not by the app and not in Garmin Connect. Garmin Connect can
-edit an activity's own details (pencil on the web, three dots > Edit Activity in the app,
-[Garmin](https://support.garmin.com/en-US/?faq=aNGg6LTaoT4X7fyCnIuQW6)); whether a HIIT activity's total
-distance is among them isn't checked.
+What an app saved in an activity can't be edited, not by the app and not in Garmin Connect.
+
+Garmin Connect also has a Distance of its own among a HIIT activity's stats. It stays 0.00 km, as HIIT measures none
+and an app can't write it. It may be possible to type it in there: the pencil at the top right on the web, three
+dots > Edit Activity in the app
+([Garmin](https://support.garmin.com/en-US/?faq=aNGg6LTaoT4X7fyCnIuQW6)). Not checked for HIIT.
 
 But an activity's totals are written only when it's saved. So the treadmill's distances can be entered until then,
 on the watch or the phone, and replace the measured ones (`readEntries` in the view, 2026-12-27). In the simulator,
@@ -94,6 +96,12 @@ distances entered after Stop and before Save were in the saved file, with the to
 - During an activity, hold the middle-left button and select the activity's settings (fēnix 8 manual), then
   Connect IQ Fields. On a Forerunner 945 LTE a field goes on working while its settings are open
   ([forum](https://forums.garmin.com/developer/connect-iq/f/discussion/303652/access-course-data-from-data-field)).
+  A data field can't open a screen by itself, so nothing comes up at a Lap press.
+- After Stop, the pause menu has no settings. On the fēnix 7 the lower-right button switches from it to the data
+  screens for about 10 seconds
+  ([forum](https://forums.garmin.com/outdoor-recreation/outdoor-recreation/f/fenix-7-series/370886/activity-data-screens-timeout-using-back-button-toggle-in-paused-stopped-mode));
+  holding the middle-left button there might open them. The watch saves a stopped activity by itself after 30
+  minutes ([fēnix 8 manual](https://www8.garmin.com/manuals/webhelp/GUID-EECCAC99-90D6-4AB1-9A3A-EC433D3365E2/EN-US/GUID-996CC115-E86F-4FA9-8C13-1405A9A7485F.html)).
 - Settings changed on the phone reach a field that is running (SDK docs, `onSettingsChanged`).
 
 Entered after saving, a distance only corrects the next classes.
@@ -105,7 +113,11 @@ Entered after saving, a distance only corrects the next classes.
 - A data field can add values to the activity, to its laps and to its records, nothing else (SDK docs,
   FitContributor). HIIT writes no laps. Its rounds are `set` and `split` messages, which have no name
   ([hiit-fit-file.md](hiit-fit-file.md)); Garmin Connect numbers them itself.
-- They can't be renamed or edited by hand in Garmin Connect either
+- By hand it may work: on Garmin Connect's website each round of the first class has a line "Choose an Exercise"
+  (owner's screenshot, 2026-12-27). Garmin's
+  [public list](https://connect.garmin.com/web-data/exercises/Exercises.json) has "Treadmill", "Run" and the strength
+  exercises, no names of one's own. The heading "Round 1" stays. Not tried; in January 2026 users still wrote that a
+  plain HIIT activity couldn't be edited
   ([forum](https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-mobile-andriod/429479/hiit-how-to-edit-sets)).
 - What helps: the saved values are called "Run 1 distance", "Run 2 distance", and the watch shows
   "RUN 1" and "STRENGTH 1" during class.

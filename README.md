@@ -65,10 +65,13 @@ settings are shared with the unit tests, which leave "Start with" on Strength.
 Before a class, a few minutes at home show most of it:
 - Treadmill avg speed in the settings: does the digit change at every press, and does the blue move on with
   Start? On the phone: is there an example with the decimal sign, and does 1.50 or 1,50 arrive as 1.50?
-- With the beta: start HIIT, press Lap for Rest and again for Run 1, and jog on the spot for a minute. Press Lap,
-  then enter 1.23 km for Run 1, before stopping: hold the middle-left button for the activity's settings, or use
-  the phone. Stop and save. Once synced, Garmin Connect should list 1230 m as "Run 1 distance" and as "Total run
-  distance". Does it hide Runs 2 to 8, or show them empty?
+- With the beta: start HIIT, press Lap for Rest and again for Run 1, and jog on the spot for a minute. Press Lap
+  for Rest. While it runs, hold the middle-left button > the activity's settings > Connect IQ Fields > Hybrid
+  Rounds Beta, enter 1.23 km for Run 1 and go back. (Nothing opens by itself.) Stop and save. Once synced, Garmin
+  Connect should list 1230 m as "Run 1 distance" and as "Total run distance", apart from Garmin's own Distance,
+  which stays 0. Does it hide Runs 2 to 8, or show them empty?
+- Can the settings be opened after Stop, too? Press the lower-right button for the data screens, then hold the
+  middle-left one. That would be the calmest moment to enter the distances.
 
 In the class: each run's distance against the treadmill's.
 
