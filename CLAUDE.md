@@ -34,10 +34,7 @@ The new versions have been tested in the simulator only: unit tests, the number 
 and classes played with the beta and the simulator's timer controls, whose files held the right values, also the
 distances entered between Stop and Save.
 
-First: the owner checks whether Garmin's own Multisport does the job (`docs/multisport.md`): named parts, treadmill
-distances and a name of its own, without this field.
-
-Otherwise next: the owner uploads and installs the beta (`store/beta.md`), tries it at home for a few minutes (README § Testing
+Next: the owner uploads and installs the beta (`store/beta.md`), tries it at home for a few minutes (README § Testing
 on the watch), and takes it to the next class. A beta starts with nothing learned, as its saved data
 is its own; the USB build also uses the distances entered after the first class. Open questions:
 
@@ -77,12 +74,13 @@ restart it (shared rules).
 - `resources-beta/`, `beta.jungle`: the store beta's name and build. `store/`: what the beta's upload form needs
 - `docs/`: `research.md` (why a data field), `competitors-data-fields.md`, `hiit-fit-file.md` (what HIIT records),
   `cadence-and-steps.md`, `distance-model.md` (how distance and calibration work, and why), `multisport.md` (Garmin's
-  own way to record such a class),
+  own way to record such a class, declined),
   `data-field-limits.md` (settings screens, Garmin Connect, round and activity names)
 
 ## Decisions (owner)
 
 - A data field inside Garmin's HIIT, not an app: it keeps Garmin's Round/Rest list, zones and data screens.
+- One activity per class, so not Garmin's Multisport, which records every round as a part of its own (owner, 2026-12-27).
 - One box, Field 2 (the large one) of the 5-field layout. Don't redraw what Garmin's own fields already show.
 - Rounds alternate strictly from "Start with" (default Strength). Two strength blocks in a row are one Strength round.
   Garmin's word is "Rest", not "break".

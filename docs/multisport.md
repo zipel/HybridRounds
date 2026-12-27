@@ -1,7 +1,11 @@
 # Garmin's own Multisport for run and strength classes, 2026-12-27
 
-HIIT gives no run distance and no round names ([data-field-limits.md](data-field-limits.md)). Garmin's Multisport might give
-both without an app. Not tried on a watch yet: check it before putting more work into the field.
+**Declined by the owner the same day**: a class should be one activity. A multisport activity is one entry in Garmin
+Connect's list, but made of separate activities: for 4 rounds 4 of them, plus the transitions between them. Strava gets
+each part as an activity of its own ([roxzone](https://roxzone.app/blog/garmin-setup-first-hyrox/)).
+
+Why it was looked at: HIIT gives no run distance and no round names ([data-field-limits.md](data-field-limits.md)), and
+Garmin's Multisport might give both without an app. Never tried on a watch.
 
 ## What Garmin's pages say
 
@@ -20,7 +24,7 @@ For HYROX, others recommend a run part and a part copied from Cardio, on repeat,
 ([hyroxinsider](https://hyroxinsider.com/best-garmin-for-hyrox/)). Mixed Session, new in 2026, needs a stop and a choice
 from a list for every change.
 
-## To check on the watch
+## Still open when it was dropped
 
 - Can HIIT and Treadmill both be chosen? A forum post of about 2023 says HIIT and Strength couldn't
   ([forum](https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-mobile-ios/308313/multisport-how-to-add-hiit));

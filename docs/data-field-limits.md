@@ -126,7 +126,8 @@ Entered after saving, a distance only corrects the next classes.
   ([forum](https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-mobile-andriod/429479/hiit-how-to-edit-sets)).
 - What helps: the saved values are called "Run 1 distance", "Run 2 distance", and the watch shows
   "RUN 1" and "STRENGTH 1" during class.
-- Not tried: recording the class as Multisport, with Run and Strength as its parts ([multisport.md](multisport.md)).
+- Recording the class as Multisport would give parts with a sport of their own, but the owner wants one activity
+  ([multisport.md](multisport.md)).
 
 ## It can't name the activity
 
