@@ -120,6 +120,13 @@ Garmin Connect also has a Distance of its own among a HIIT activity's stats, 0.0
 - An app can't fill it: Garmin Connect ignores app values meant to replace its own, such as speed or distance
   ([forum](https://forums.garmin.com/developer/connect-iq/i/bug-reports/please-allow-nativenum-fit-fields-to-override-native-fields-in-garmin-connect)).
 
+The file itself can be changed on a computer and uploaded again, after deleting the original, which has the same start
+time. A copy of a short home try was made on 2026-12-28 with other run distances and with Garmin's own distance filled
+in (session, splits and records). Whether Garmin Connect shows both isn't known yet: the owner may try it. Known
+costs: an activity uploaded by hand may not count for challenges and badges
+([forum](https://forums.zwift.com/t/no-training-effect-in-garmin-connect-for-some-trainings/619745)), and the watch
+keeps its own version.
+
 But an activity's totals are written only when it's saved. So the treadmill's distances can be entered until then,
 on the watch or the phone, and replace the measured ones (`readEntries` in the view, 2026-12-27). In the simulator,
 distances entered after Stop and before Save were in the saved file, with the total. On the owner's
