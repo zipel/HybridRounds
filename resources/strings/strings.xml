@@ -6,12 +6,12 @@
     <string id="Strength">Strength</string>
     <string id="ShowEventsTitle">Show test info</string>
     <string id="UsualSpeedTitle">Average treadmill speed</string>
-    <string id="UsualSpeedPrompt">A run's distance on the treadmill divided by its time, in km/h (mph if the watch uses miles). Used until the field has learned your step length from the distances below.</string>
+    <string id="UsualSpeedPrompt">A run's distance on the treadmill divided by its time, in km/h (mph if the watch uses miles), for example 8.5. If your phone doesn't take decimals, type 85. Used until the field has learned your step length from the distances below.</string>
     <string id="Run1Title">Last class, Run 1 on the treadmill</string>
     <string id="Run2Title">Last class, Run 2 on the treadmill</string>
     <string id="Run3Title">Last class, Run 3 on the treadmill</string>
     <string id="Run4Title">Last class, Run 4 on the treadmill</string>
-    <string id="RunPrompt">Distance the treadmill showed for this run, in km (mi if the watch uses miles). Leave 0 if you don't know it. Corrects the next classes.</string>
+    <string id="RunPrompt">Distance the treadmill showed for this run, in km (mi if the watch uses miles), for example 1.50. If your phone doesn't take decimals, type 1500. Leave 0 if you don't know it. Corrects the next classes.</string>
 
     <!-- The settings menu on the watch, where long titles don't fit. -->
     <string id="MenuSpeed">Treadmill speed</string>
@@ -35,7 +35,6 @@
     <string id="FitRun6">Run 6 distance</string>
     <string id="FitRun7">Run 7 distance</string>
     <string id="FitRun8">Run 8 distance</string>
-    <string id="FitKm">km</string>
     <string id="FitM">m</string>
     <!-- Test build: written to the file, not shown. -->
     <string id="FitSteps">Steps</string>

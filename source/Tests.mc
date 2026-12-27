@@ -2,7 +2,6 @@ import Toybox.Activity;
 import Toybox.Application;
 import Toybox.Lang;
 import Toybox.Test;
-import Toybox.WatchUi;
 
 // Rounds, distance, calibration and settings, run with ./build.sh test. Drawing isn't tested.
 (:test)
@@ -290,50 +289,72 @@ module Tests {
         return ok && c.perMinute() == 0;
     }
 
-    // A list's line at the place it opens, and its size.
-    function opensAt(logger as Test.Logger, key as String, per as Number, tenth as Number?) as String {
-        var menu = new NumberMenu(key, per, tenth);
-        var n = 0;
-        while (menu.getItem(n) != null) {
-            n++;
-        }
-        var first = (menu.getItem(0) as WatchUi.MenuItem).getId() as Number;
-        var last = (menu.getItem(n - 1) as WatchUi.MenuItem).getId() as Number;
-        var at = menu.getItem(Settings.focus(key, first, last, per)) as WatchUi.MenuItem;
-        logger.debug("list " + key + " " + n + " lines, opens at " + at.getLabel());
-        return at.getLabel() + ", " + n;
-    }
-
-    // The settings menu: how the runs are worded, and where the lists open.
+    // Entering a number on the watch: the digits, where they start and how they move.
     // Assumes the simulator shows km (Settings > Units Display: metric).
     (:test)
-    function settingsLists(logger as Test.Logger) as Boolean {
+    function numberEntry(logger as Test.Logger) as Boolean {
         resetCalibration();
-        var ok = Settings.numberText("Run1").equals("Not entered") && opensAt(logger, "Run1", 10, null).equals("Not entered, 100");
-        // The watch measured 1.355 km for Run 1 and 1.196 km for Run 2.
-        saveClass([[1355.0, 0.0, [0, 0, 1300, 0, 0]], [1196.0, 0.0, [0, 0, 1100, 0, 0]]]);
-        ok = ok && Settings.numberText("Run1").equals("Watch: 1.36 km") && Settings.title("Run1").equals("Run 1");
-        ok = ok && opensAt(logger, "Run1", 10, null).equals("1.3 km, 100");
-        ok = ok && opensAt(logger, "Run1", 100, 13).equals("1.36 km, 10");
-        ok = ok && opensAt(logger, "Run1", 100, 15).equals("1.50 km, 10"); // another tenth: from the top
-        ok = ok && opensAt(logger, "Run2", 10, null).equals("1.2 km, 100"); // shown as 1.20
-        // The treadmill showed 1.57.
-        Application.Properties.setValue("Run1", 1.57);
-        ok = ok && Settings.numberText("Run1").equals("1.57 km (watch 1.36)");
-        ok = ok && opensAt(logger, "Run1", 10, null).equals("1.5 km, 100") && opensAt(logger, "Run1", 100, 15).equals("1.57 km, 10");
-        // Every hundredth comes back as it was entered.
-        for (var h = 10; h <= 999; h += 7) {
-            Application.Properties.setValue("Run1", h.toFloat() / 100);
-            ok = ok && Settings.focus("Run1", 0, 99, 10) == h / 10 && Settings.focus("Run1", h / 10 * 10, h / 10 * 10 + 9, 100) == h % 10;
+        var ok = true;
+        // Every value comes back from its digits.
+        for (var h = 0; h <= 999; h += 7) {
+            ok = ok && near(Settings.fromDigits(Settings.toDigits("Run1", h / 100.0)), h / 100.0);
+        }
+        for (var t = 30; t <= 309; t += 3) {
+            var d = Settings.toDigits("UsualSpeed", t / 10.0);
+            ok = ok && d[0] == t / 10 && d[1] == t % 10 && near(Settings.fromDigits(d), t / 10.0);
         }
 
-        // Speeds: 3.0 to 30.0 in halves. One set on the phone in between opens at the nearest.
-        Application.Properties.setValue("UsualSpeed", 10.0);
-        ok = ok && opensAt(logger, "UsualSpeed", 2, null).equals("10.0 km/h, 55");
-        Application.Properties.setValue("UsualSpeed", 8.7);
-        ok = ok && opensAt(logger, "UsualSpeed", 2, null).equals("8.5 km/h, 55") && Settings.numberText("UsualSpeed").equals("8.7 km/h");
-        Application.Properties.setValue("UsualSpeed", 10.0);
+        // A run with nothing measured starts at 0.00. 1.05: up 1, next, next, down 5 (round past 0).
+        var n = new NumberEntry("Run1");
+        ok = ok && near(n.value(), 0.0) && n.at == 0 && !n.move(-1);
+        n.change(1);
+        ok = ok && n.move(1) && n.move(1);
+        for (var i = 0; i < 5; i++) {
+            n.change(-1);
+        }
+        logger.debug("1.05: " + n.digits + " at " + n.at);
+        ok = ok && !n.move(1) && near(n.value(), 1.05) && n.move(-1) && n.at == 1;
+
+        // The watch measured 1.234 km: the digits start there. Once 1.57 is entered, at that.
+        saveClass([[1234.0, 0.0, [0, 0, 1300, 0, 0]]]);
+        ok = ok && Settings.numberText("Run1").equals("Watch: 1.23 km") && near(new NumberEntry("Run1").value(), 1.23);
+        ok = ok && Settings.numberText("Run2").equals("Not entered") && near(new NumberEntry("Run2").value(), 0.0);
+        Application.Properties.setValue("Run1", 1.57);
+        ok = ok && Settings.numberText("Run1").equals("1.57 km (watch 1.23)") && near(new NumberEntry("Run1").value(), 1.57);
+
+        // The speed stays within 3 to 30.
+        Application.Properties.setValue("UsualSpeed", 30.0);
+        n = new NumberEntry("UsualSpeed");
+        n.change(1);
+        ok = ok && near(n.value(), 3.0);
+        n.change(-1);
+        ok = ok && near(n.value(), 30.0);
+
         new SettingsMenu(); // builds without errors
+        Application.Properties.setValue("UsualSpeed", 10.0);
+        resetCalibration();
+        return ok;
+    }
+
+    // Numbers typed on the phone, also when it has lost the decimal comma.
+    (:test)
+    function numbersFromThePhone(logger as Test.Logger) as Boolean {
+        var ok = true;
+        var runs = [[1.5, 1.5], [15.0, 1.5], [150.0, 1.5], [1500.0, 1.5], [1500000.0, 1.5], [0.93, 0.93], [9.99, 9.99],
+            [0.0, 0.0], [-1.5, 0.0], [1.0e30, 0.0]];
+        for (var i = 0; i < runs.size(); i++) {
+            Application.Properties.setValue("Run1", runs[i][0] as Float);
+            ok = ok && near(Settings.number("Run1"), runs[i][1] as Float);
+        }
+        var speeds = [[8.5, 8.5], [85.0, 8.5], [8500.0, 8.5], [10.0, 10.0], [100.0, 10.0], [12.0, 12.0], [120.0, 12.0], [30.0, 30.0]];
+        for (var i = 0; i < speeds.size(); i++) {
+            Application.Properties.setValue("UsualSpeed", speeds[i][0] as Float);
+            ok = ok && near(Settings.number("UsualSpeed"), speeds[i][1] as Float);
+        }
+        Application.Properties.setValue("Run1", 1500.0);
+        logger.debug("typed 1500: " + Settings.numberText("Run1"));
+        ok = ok && Settings.numberText("Run1").equals("1.50 km");
+        Application.Properties.setValue("UsualSpeed", 10.0);
         resetCalibration();
         return ok;
     }

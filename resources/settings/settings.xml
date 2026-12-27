@@ -1,4 +1,6 @@
 <settings>
+    <!-- Numbers are typed in, with no limits: a phone that writes decimals with a comma may turn 1,5
+         into 15 or more, which Settings.number puts right. -->
     <setting propertyKey="@Properties.StartWith" title="@Strings.StartWithTitle">
         <settingConfig type="list">
             <listEntry value="0">@Strings.Run</listEntry>
@@ -9,18 +11,18 @@
         <settingConfig type="boolean" />
     </setting>
     <setting propertyKey="@Properties.UsualSpeed" title="@Strings.UsualSpeedTitle" prompt="@Strings.UsualSpeedPrompt">
-        <settingConfig type="numeric" min="3" max="30" />
+        <settingConfig type="numeric" />
     </setting>
     <setting propertyKey="@Properties.Run1" title="@Strings.Run1Title" prompt="@Strings.RunPrompt">
-        <settingConfig type="numeric" min="0" max="20" />
+        <settingConfig type="numeric" />
     </setting>
     <setting propertyKey="@Properties.Run2" title="@Strings.Run2Title" prompt="@Strings.RunPrompt">
-        <settingConfig type="numeric" min="0" max="20" />
+        <settingConfig type="numeric" />
     </setting>
     <setting propertyKey="@Properties.Run3" title="@Strings.Run3Title" prompt="@Strings.RunPrompt">
-        <settingConfig type="numeric" min="0" max="20" />
+        <settingConfig type="numeric" />
     </setting>
     <setting propertyKey="@Properties.Run4" title="@Strings.Run4Title" prompt="@Strings.RunPrompt">
-        <settingConfig type="numeric" min="0" max="20" />
+        <settingConfig type="numeric" />
     </setting>
 </settings>

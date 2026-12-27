@@ -117,13 +117,13 @@ module Calibration {
         var oldSteps = 0;
         for (var i = 0; i < RUNS; i++) {
             var key = "Run" + (i + 1);
-            var real = Application.Properties.getValue(key);
-            if (!(real instanceof Float || real instanceof Number) || real.toFloat() <= 0.0) {
+            var real = Settings.number(key);
+            if (real <= 0.0) {
                 continue;
             }
             var log = i < last.size() ? last[i] : null;
             if (log instanceof Array) {
-                var metres = real.toFloat() * unitM;
+                var metres = real * unitM;
                 if (log.size() == 3) {
                     learn(len, n, metres - (log[1] as Numeric).toFloat(), log[2] as Array<Number>,
                         typicalCadence, speedKmh);

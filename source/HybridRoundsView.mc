@@ -73,8 +73,9 @@ class HybridRoundsView extends WatchUi.DataField {
             return;
         }
 
-        _fitTotal = createField("run_total", 0, FitContributor.DATA_TYPE_FLOAT,
-            {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "km"});
+        // Whole metres: Garmin Connect on iPhone has rounded a value in km (docs/data-field-limits.md).
+        _fitTotal = createField("run_total", 14, FitContributor.DATA_TYPE_UINT16,
+            {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "m"});
         for (var i = 0; i < MAX_RUNS; i++) {
             _fitRuns.add(createField("run_" + (i + 1), i + 1, FitContributor.DATA_TYPE_UINT16,
                 {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "m"}));
@@ -91,9 +92,9 @@ class HybridRoundsView extends WatchUi.DataField {
         _showEvents = !(show instanceof Boolean) || show;
 
         // Usual treadmill speed, in km/h or mph as the watch shows distance.
-        var speed = Application.Properties.getValue("UsualSpeed");
-        if ((speed instanceof Float || speed instanceof Number) && speed.toFloat() > 0.0) {
-            _usualKmh = speed.toFloat() * Settings.unitMetres() / 1000.0;
+        var speed = Settings.number("UsualSpeed");
+        if (speed > 0.0) {
+            _usualKmh = speed * Settings.unitMetres() / 1000.0;
         }
         // Height from the Garmin profile, in centimetres.
         var height = UserProfile.getProfile().height;
@@ -417,15 +418,18 @@ class HybridRoundsView extends WatchUi.DataField {
     private function saveToFit() as Void {
         var total = _fitTotal;
         if (total != null) {
-            total.setData(totalRun() / 1000.0);
+            total.setData(fitMetres(totalRun()));
         }
         var i = _runs.size() - 1;
-        if (i < MAX_RUNS) {
-            var metres = _runs[i].metres.toNumber();
-            if (i < _fitRuns.size()) {
-                _fitRuns[i].setData(metres > 65534 ? 65534 : metres);
-            }
+        if (i < _fitRuns.size()) {
+            _fitRuns[i].setData(fitMetres(_runs[i].metres));
         }
+    }
+
+    // Whole metres that fit a UINT16 value (65535 means none).
+    private function fitMetres(metres as Float) as Number {
+        var m = (metres + 0.5).toNumber();
+        return m > 65534 ? 65534 : m;
     }
 
     // ---- Drawing ----

@@ -1,14 +1,11 @@
 import Toybox.Application;
+import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
 // The field's settings on the watch (the activity's settings > Connect IQ Fields). They are the
 // same properties as the phone's settings, which a build copied over USB doesn't get.
-//
-// Only Garmin's own menus are used here. On a real watch, WatchUi.requestUpdate() does nothing in a
-// data field's settings, so a screen that draws a changing number itself stands still (a fenix 8 in
-// the first class, 2026-12-27; docs/data-field-limits.md). The simulator doesn't show this.
 class SettingsMenu extends WatchUi.Menu2 {
     function initialize() {
         Menu2.initialize({:title => Rez.Strings.AppName});
@@ -37,65 +34,159 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
             Settings.save(key, Settings.startsWithStrength() ? 0 : 1);
             item.setSubLabel(Settings.startWithText());
         } else {
-            // Speeds in steps of 0.5. Distances in steps of 0.1 first; NumberDelegate goes on.
-            var per = Settings.isSpeed(key) ? 2 : 10;
-            WatchUi.pushView(new NumberMenu(key, per, null), new NumberDelegate(key, per, item), WatchUi.SLIDE_LEFT);
+            var entry = new NumberEntry(key);
+            WatchUi.pushView(new NumberView(entry, item.getLabel()), new NumberDelegate(entry, item), WatchUi.SLIDE_LEFT);
         }
     }
 }
 
-// A list of numbers for a setting, in steps of 1/per, with the current one in focus:
-// speeds from 3 to 30, distances from 0.1 to 9.9 (with "Not entered" on top), or with a tenth given,
-// the ten hundredths in it: 1.5 km has 1.50 to 1.59 km.
-class NumberMenu extends WatchUi.Menu2 {
-    function initialize(key as String, per as Number, tenth as Number?) {
-        var first = 0;
-        var last = 99;
-        if (tenth != null) {
-            first = tenth * 10;
-            last = first + 9;
-        } else if (Settings.isSpeed(key)) {
-            first = 3 * per;
-            last = 30 * per;
+// A number being entered digit by digit: a speed (3.0 to 30.9) or a distance (0.00 to 9.99).
+class NumberEntry {
+    var key as String;
+    var digits as Array<Number>; // the whole number first, as in 12.5: [12, 5]
+    var at as Number = 0;        // the one being changed
+
+    // Starts at the setting's value, or for a run not entered yet, at the watch's distance.
+    function initialize(settingKey as String) {
+        key = settingKey;
+        var v = Settings.number(key);
+        var watch = Settings.isSpeed(key) ? null : Settings.measured(key);
+        digits = Settings.toDigits(key, v <= 0.0 && watch != null ? watch : v);
+    }
+
+    // Up or down by one, going round at the ends.
+    function change(by as Number) as Void {
+        var speed = at == 0 && Settings.isSpeed(key);
+        var low = speed ? 3 : 0;
+        var count = (speed ? 30 : 9) - low + 1;
+        digits[at] = low + (digits[at] - low + by + count) % count;
+    }
+
+    // To the next (1) or previous (-1) digit. False when there is none.
+    function move(by as Number) as Boolean {
+        var to = at + by;
+        if (to < 0 || to >= digits.size()) {
+            return false;
         }
-        Menu2.initialize({:title => Settings.title(key)});
-        for (var i = first; i <= last; i++) {
-            addItem(new WatchUi.MenuItem(Settings.choiceText(key, i, per), null, i, null));
-        }
-        setFocus(Settings.focus(key, first, last, per));
+        at = to;
+        return true;
+    }
+
+    function value() as Float {
+        return Settings.fromDigits(digits);
     }
 }
 
-class NumberDelegate extends WatchUi.Menu2InputDelegate {
-    private var _key as String;
-    private var _per as Number;
+// Shows the whole number, with the digit being changed in blue between two arrows. Garmin's own
+// Picker shows only that digit on the fenix 8, so 1.05 reads as 1, 0, 5.
+class NumberView extends WatchUi.View {
+    private var _entry as NumberEntry;
+    private var _label as String;
+
+    function initialize(entry as NumberEntry, label as String) {
+        View.initialize();
+        _entry = entry;
+        _label = label;
+    }
+
+    function onUpdate(dc as Graphics.Dc) as Void {
+        dc.clearClip(); // the field's own box may still limit the drawing
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.clear();
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var font = Graphics.FONT_NUMBER_MEDIUM;
+        var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        dc.drawText(w / 2, h * 0.2, Graphics.FONT_XTINY, _label, center);
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w / 2, h * 0.8, Graphics.FONT_XTINY, Settings.unit(_entry.key), center);
+
+        // The digits, with the dot after the whole number.
+        var digits = _entry.digits;
+        var parts = [] as Array<String>;
+        var width = 0;
+        for (var i = 0; i < digits.size(); i++) {
+            parts.add(digits[i].toString());
+            width += dc.getTextWidthInPixels(parts[i], font);
+        }
+        var dot = dc.getTextWidthInPixels(".", font);
+        var x = (w - width - dot) / 2;
+        var left = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+        for (var i = 0; i < parts.size(); i++) {
+            var partW = dc.getTextWidthInPixels(parts[i], font);
+            var now = i == _entry.at;
+            dc.setColor(now ? Graphics.COLOR_BLUE : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(x, h / 2, font, parts[i], left);
+            if (now) {
+                arrows(dc, x + partW / 2, h);
+            }
+            x += partW;
+            if (i == 0) {
+                dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(x, h / 2, font, ".", left);
+                x += dot;
+            }
+        }
+    }
+
+    // Above and below the digit being changed.
+    private function arrows(dc as Graphics.Dc, x as Number, h as Number) as Void {
+        var s = h / 40;
+        var up = (h * 0.33).toNumber();
+        var down = (h * 0.67).toNumber();
+        dc.fillPolygon([[x, up - s], [x - s, up + s / 2], [x + s, up + s / 2]]);
+        dc.fillPolygon([[x, down + s], [x - s, down - s / 2], [x + s, down - s / 2]]);
+    }
+}
+
+// Up and Down change the digit, Start goes to the next one and after the last one saves, Back goes
+// to the one before and from the first one leaves without saving.
+class NumberDelegate extends WatchUi.BehaviorDelegate {
+    private var _entry as NumberEntry;
     private var _item as WatchUi.MenuItem; // the setting's line in SettingsMenu
 
-    function initialize(key as String, per as Number, item as WatchUi.MenuItem) {
-        Menu2InputDelegate.initialize();
-        _key = key;
-        _per = per;
+    function initialize(entry as NumberEntry, item as WatchUi.MenuItem) {
+        BehaviorDelegate.initialize();
+        _entry = entry;
         _item = item;
     }
 
-    function onSelect(chosen as WatchUi.MenuItem) as Void {
-        var number = chosen.getId() as Number;
-        if (_per == 10 && number > 0) {
-            WatchUi.pushView(new NumberMenu(_key, 100, number), new NumberDelegate(_key, 100, _item), WatchUi.SLIDE_LEFT);
-            return;
-        }
-        Settings.save(_key, number.toFloat() / _per);
-        _item.setSubLabel(Settings.numberText(_key));
-        // Back to SettingsMenu.
-        WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-        if (_per == 100) {
-            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-        }
+    function onPreviousPage() as Boolean {
+        _entry.change(1);
+        return reopen();
     }
 
-    // To the list before, without saving.
-    function onBack() as Void {
+    function onNextPage() as Boolean {
+        _entry.change(-1);
+        return reopen();
+    }
+
+    function onSelect() as Boolean {
+        if (_entry.move(1)) {
+            return reopen();
+        }
+        Settings.save(_entry.key, _entry.value());
+        _item.setSubLabel(Settings.numberText(_entry.key));
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        return true;
+    }
+
+    function onBack() as Boolean {
+        if (_entry.move(-1)) {
+            return reopen();
+        }
+        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        return true;
+    }
+
+    // Shows the change. On a real watch, WatchUi.requestUpdate() does nothing in a data field's
+    // settings: a screen is drawn when it opens, and then stands still (a fenix 8 in the first
+    // class, 2026-12-27). So this one closes and opens again, as other data fields do
+    // (docs/data-field-limits.md). The simulator redraws either way.
+    private function reopen() as Boolean {
+        WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+        WatchUi.pushView(new NumberView(_entry, _item.getLabel()), new NumberDelegate(_entry, _item), WatchUi.SLIDE_IMMEDIATE);
+        return true;
     }
 }
 
@@ -134,9 +225,18 @@ module Settings {
         return key.equals("UsualSpeed");
     }
 
+    // A number setting: the treadmill speed or a run's distance. On phones that write decimals with a
+    // comma, the Connect IQ app has taken 8,5 for 85 or more (docs/data-field-limits.md), so a value
+    // too large to be true loses its last places: a speed over 30.9, a run of 10 km (mi) or more.
+    // So a run can be typed as 1.50, 150 or 1500 there.
     function number(key as String) as Float {
         var v = Application.Properties.getValue(key);
-        return (v instanceof Float || v instanceof Number || v instanceof Double) ? v.toFloat() : 0.0;
+        var n = (v instanceof Float || v instanceof Number || v instanceof Double) ? v.toFloat() : 0.0;
+        var limit = isSpeed(key) ? 31.0 : 10.0;
+        for (var i = 0; i < 9 && n >= limit; i++) {
+            n /= 10.0;
+        }
+        return n < 0.0 || n >= limit ? 0.0 : n;
     }
 
     // What the field measured for this run of the last class, in km or miles, or null.
@@ -169,30 +269,25 @@ module Settings {
         return WatchUi.loadResource(id) as String;
     }
 
-    // A list's title: "Treadmill speed", "Run 1".
-    function title(key as String) as String {
-        return isSpeed(key) ? text(Rez.Strings.MenuSpeed) : text(Rez.Strings.Run) + " " + key.substring(3, null);
+    // The digits to enter: 12.5 km/h is [12, 5], 1.05 km is [1, 0, 5].
+    function toDigits(key as String, value as Float) as Array<Number> {
+        if (isSpeed(key)) {
+            var tenths = (value * 10.0 + 0.5).toNumber();
+            tenths = tenths < 30 ? 30 : (tenths > 309 ? 309 : tenths);
+            return [tenths / 10, tenths % 10] as Array<Number>;
+        }
+        var h = (value * 100.0 + 0.5).toNumber();
+        h = h < 0 ? 0 : (h > 999 ? 999 : h);
+        return [h / 100, h / 10 % 10, h % 10] as Array<Number>;
     }
 
-    // A line in a list: number is in steps of 1/per.
-    function choiceText(key as String, number as Number, per as Number) as String {
-        if (number == 0) {
-            return text(Rez.Strings.NotEntered);
+    function fromDigits(digits as Array<Number>) as Float {
+        var v = digits[0].toFloat();
+        var share = 0.1;
+        for (var i = 1; i < digits.size(); i++) {
+            v += digits[i] * share;
+            share /= 10.0;
         }
-        return (number.toFloat() / per).format(per == 100 ? "%.2f" : "%.1f") + " " + unit(key);
-    }
-
-    // Where a list from first to last (in steps of 1/per) opens: at the setting's value, or for a
-    // run not entered yet, at the watch's distance. At the top if that isn't in the list.
-    function focus(key as String, first as Number, last as Number, per as Number) as Number {
-        var v = number(key);
-        var watch = isSpeed(key) ? null : measured(key);
-        if (v <= 0.0 && watch != null) {
-            v = watch;
-        }
-        // The nearest half for a speed; for a distance the tenth or hundredth that it shows.
-        var hundredths = (v * 100.0 + 0.5).toNumber();
-        var at = isSpeed(key) ? (v * per + 0.5).toNumber() : hundredths * per / 100;
-        return at < first || at > last ? 0 : at - first;
+        return v;
     }
 }

@@ -2,10 +2,10 @@
     <!-- Session values, listed in Garmin Connect's Connect IQ section. That needs both
          displayInActivitySummary="true" and an install from the store (or a store beta): a build
          copied over USB writes them to the file, but Garmin Connect doesn't show them. A data field
-         gets 32 bytes per message type: a float total (4) and eight 2-byte runs (16). Runs past 8
-         count only in the total. -->
-    <fitField id="0" displayInActivitySummary="true" sortOrder="0" precision="2"
-        dataLabel="@Strings.FitTotal" unitLabel="@Strings.FitKm" />
+         gets 32 bytes per message type: here nine 2-byte values. Runs past 8 count only in the
+         total. -->
+    <fitField id="14" displayInActivitySummary="true" sortOrder="0" precision="0"
+        dataLabel="@Strings.FitTotal" unitLabel="@Strings.FitM" />
     <fitField id="1" displayInActivitySummary="true" sortOrder="1" precision="0"
         dataLabel="@Strings.FitRun1" unitLabel="@Strings.FitM" />
     <fitField id="2" displayInActivitySummary="true" sortOrder="2" precision="0"
@@ -23,7 +23,7 @@
     <fitField id="8" displayInActivitySummary="true" sortOrder="8" precision="0"
         dataLabel="@Strings.FitRun8" unitLabel="@Strings.FitM" />
 
-    <!-- Ids 9 to 12 were the test values of 2026-12-21 to 2026-12-27: don't use them again. -->
+    <!-- Don't use these again: id 0 was the total in km, 9 to 12 the test values (until 2026-12-27). -->
 
     <!-- Test build: the steps since the workout began, in every record, to work a class out again
          afterwards. Not shown in Garmin Connect. -->
