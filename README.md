@@ -14,9 +14,10 @@ number Garmin's fields don't have:
 Rounds alternate strictly from the "Start with" setting (Run or Strength). It saves the total
 run distance and Runs 1 to 8 to the activity (Garmin Connect's Connect IQ section).
 
-Status, 2026-12-25: a test build for the fēnix 8 47mm only. The round logic passes its unit
-tests in the simulator. On a watch the phases follow the Lap presses; distance, the times and the
-settings menu haven't been tried there yet.
+Status, 2026-12-27: a test build for the fēnix 8 47mm only. The round logic passes its unit
+tests in the simulator. On a watch the phases follow the Lap presses, and Strength's time stays
+within about half a second of Garmin's Elapsed Time: the watch decides when a data field is redrawn,
+so an exact match isn't possible. Distance and the settings menu haven't been tried there yet.
 
 ## Building
 
@@ -45,8 +46,8 @@ the unit tests, which leave "Start with" on Strength.
    and saves at the end, Back goes back. The phone's Connect IQ app shows settings only for store
    (or store beta) installs, not for a build copied over USB.
 4. "Show test info" adds `L<laps> S<round events> #<last round type> <step length in use>` to the
-   label line. Note
-   what it shows after each Lap press: that tells whether HIIT sends round events.
+   label line. It helps
+   when a phase doesn't change on a Lap press or a distance looks wrong; otherwise turn it off.
 
 What to check:
 - Does it change phase on each Lap press, and does Rest show?
