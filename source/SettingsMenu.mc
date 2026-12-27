@@ -75,6 +75,12 @@ class NumberEntry {
     function value() as Float {
         return Settings.fromDigits(digits);
     }
+
+    // What a tap at this height means: 1 for the arrow up, -1 for the arrow down, 0 for the number
+    // between them. The whole width counts, as the arrows are small for a finger.
+    static function tapped(y as Number, height as Number) as Number {
+        return y < height * 0.4 ? 1 : (y > height * 0.6 ? -1 : 0);
+    }
 }
 
 // Shows the whole number, with the digit being changed in blue between two arrows. Garmin's own
@@ -131,19 +137,21 @@ class NumberView extends WatchUi.View {
 
     // Above and below the digit being changed.
     private function arrows(dc as Graphics.Dc, x as Number, h as Number) as Void {
-        var s = h / 40;
-        var up = (h * 0.33).toNumber();
-        var down = (h * 0.67).toNumber();
+        var s = h / 24;
+        var up = (h * 0.32).toNumber();
+        var down = (h * 0.68).toNumber();
         dc.fillPolygon([[x, up - s], [x - s, up + s / 2], [x + s, up + s / 2]]);
         dc.fillPolygon([[x, down + s], [x - s, down - s / 2], [x + s, down - s / 2]]);
     }
 }
 
-// Up and Down change the digit, Start goes to the next one and after the last one saves, Back goes
-// to the one before and from the first one leaves without saving.
+// Up and Down change the digit, and so do taps on the arrows and swipes. Start or a tap on the number
+// goes to the next digit and after the last one saves. Back goes to the one before and from the
+// first one leaves without saving.
 class NumberDelegate extends WatchUi.BehaviorDelegate {
     private var _entry as NumberEntry;
     private var _item as WatchUi.MenuItem; // the setting's line in SettingsMenu
+    private var _buttonDown as Boolean = false;
 
     function initialize(entry as NumberEntry, item as WatchUi.MenuItem) {
         BehaviorDelegate.initialize();
@@ -161,7 +169,32 @@ class NumberDelegate extends WatchUi.BehaviorDelegate {
         return reopen();
     }
 
+    function onKeyPressed(event as WatchUi.KeyEvent) as Boolean {
+        _buttonDown = true;
+        return false;
+    }
+
+    // The Start button, or a tap, which comes here first and without its position. Declined, it goes
+    // on to onTap, which has it (SDK docs, BehaviorDelegate).
     function onSelect() as Boolean {
+        return _buttonDown ? next() : false;
+    }
+
+    // Start on a watch that doesn't report the button going down.
+    function onKey(event as WatchUi.KeyEvent) as Boolean {
+        return event.getKey() == WatchUi.KEY_ENTER ? next() : false;
+    }
+
+    function onTap(event as WatchUi.ClickEvent) as Boolean {
+        var by = NumberEntry.tapped(event.getCoordinates()[1], System.getDeviceSettings().screenHeight);
+        if (by == 0) {
+            return next();
+        }
+        _entry.change(by);
+        return reopen();
+    }
+
+    private function next() as Boolean {
         if (_entry.move(1)) {
             return reopen();
         }
