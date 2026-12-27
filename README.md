@@ -46,29 +46,31 @@ settings are shared with the unit tests, which leave "Start with" on Strength.
 ## Testing on the watch
 
 1. Install it, one of two ways:
-   - **As a store beta**, which only your own Garmin account sees. Garmin Connect then shows the
-     saved runs, and the phone's Connect IQ app the settings. Steps:
+   - **As a store beta**, "Hybrid Rounds Beta", which only your own Garmin account sees. Garmin Connect
+     then shows the saved runs, and the phone's Connect IQ app the settings. Steps:
      [docs/data-field-limits.md](docs/data-field-limits.md#its-saved-values-show-in-garmin-connect-only-from-the-store).
+     It's the same field, but an app of its own: it doesn't replace a build copied over USB.
    - **Over USB**: copy `bin/HybridRounds-fenix847mm-release.prg` to the watch's `GARMIN/APPS` folder. The
      runs are then only in the activity file, not in Garmin Connect.
 2. HIIT > settings > Data Screens: pick the 5-field layout and put Hybrid Rounds in Field 2
    (the large one).
 3. Settings: on the watch, look in HIIT's settings for Connect IQ Fields > Hybrid Rounds. Start with, Treadmill
-   speed, Last class: Run 1-4 (see Distance correction) and Show test info. Numbers are entered digit by
-   digit: Up and Down change the blue digit, Start goes on and saves at the end, Back goes back. A run's
-   line shows what the watch measured, and next to it what you entered. In the phone's Connect IQ app you
-   type the numbers; if it doesn't take decimals, 1500 means 1.50 km and 85 means 8.5 km/h.
+   avg speed, Run 1-4 on treadmill (see The treadmill's distances) and Show test info. Numbers are entered digit
+   by digit: Up and Down change the blue digit, Start goes on and saves at the end, Back goes back. In the
+   phone's Connect IQ app you type them, with the decimal sign your phone uses: 1.50 or 1,50.
 4. "Show test info" adds `L<laps> S<round events> #<last round type> <step length in use>` to the
    label line. It helps when a phase doesn't change on a Lap press or a distance looks wrong; otherwise
    turn it off.
 
 Before a class, a few minutes at home show most of it:
-- Treadmill speed in the settings: does the digit change at every press, and does the blue move on with Start?
-- With the beta: start HIIT, press Lap for Rest and again for Run 1, jog on the spot for a minute, stop and
-  save. Once synced, Garmin Connect should list "Total run distance" and "Run 1 distance". Does it hide Runs 2
-  to 8, or show them empty?
+- Treadmill avg speed in the settings: does the digit change at every press, and does the blue move on with
+  Start? On the phone: is there an example with the decimal sign, and does 1.50 or 1,50 arrive as 1.50?
+- With the beta: start HIIT, press Lap for Rest and again for Run 1, and jog on the spot for a minute. Press Lap,
+  then enter 1.23 km for Run 1, before stopping: hold the middle-left button for the activity's settings, or use
+  the phone. Stop and save. Once synced, Garmin Connect should list 1230 m as "Run 1 distance" and as "Total run
+  distance". Does it hide Runs 2 to 8, or show them empty?
 
-In the class: each run's distance against the treadmill's, before and after entering them.
+In the class: each run's distance against the treadmill's.
 
 ## How it works
 
@@ -77,18 +79,25 @@ In the class: each run's distance against the treadmill's, before and after ente
 - Run distance: GPS distance when HIIT records it, otherwise steps × a step length, whichever is
   more. The cadence comes from the steps of the last 10 seconds, as HIIT gives none; under 130 a minute
   is walking (0.41 × the height in the Garmin profile). Until the user's real step length is learned
-  (below), the "Average treadmill speed" setting stands for their average cadence in the workout, and
+  (below), the "Treadmill avg speed" setting stands for their average cadence in the workout, and
   each 1% more cadence counts as about 2% longer steps. Why: [docs/distance-model.md](docs/distance-model.md).
-- "Average treadmill speed" is a run's distance / its time, for example 1.2 km in 8 minutes = 9 km/h. If
+- "Treadmill avg speed" is a run's distance / its time, for example 1.2 km in 8 minutes = 9 km/h. If
   it is 10% too low, runs come out about 10% short until something is learned.
 
-## Distance correction
+## The treadmill's distances
 
-After class, enter what the treadmill showed for Runs 1 to 4 in the field's settings. Leave out a run you
-don't know. Until the next workout starts, an entry can be seen there and corrected; the start of
-that workout uses it and clears it. The field kept each run's steps, so an entry tells it how long
-the steps really were. It learns that per cadence band (under 150, 150s, 160s, 170s, 180+ steps per
-minute), as a step is longer the faster you run.
+In the field's settings, enter what the treadmill showed for Runs 1 to 4: "1.30 km (watch 1.24)" shows both. Leave
+out a run you don't know.
+
+- **Before you save the activity**, in a Rest or at the end of the class: the distance replaces the watch's in
+  the activity, so Garmin Connect shows what the treadmill showed, in the total too. The runs still to come
+  are measured with it.
+- **After you saved it**: the activity stays as it is. The distance only corrects the next classes.
+
+Either way it can be corrected until the next workout starts. Then the field learns from it for good and clears
+it. It kept each run's steps, so the treadmill's distance tells it how long the steps really were. It learns that
+per cadence band (under 150, 150s, 160s, 170s, 180+ steps per minute), as a step is longer the faster you
+run.
 
 - A band with a learned length uses it, whatever the speed setting says: changing that
   setting later doesn't undo what was learned.
@@ -97,8 +106,6 @@ minute), as a step is longer the faster you run.
 - Each band averages its last 5 entries. A step under 0.4 m or over 2 m is taken as a typo and
   ignored. Runs measured by GPS are skipped.
 - Enter them before the next class: its runs replace the ones kept from this class.
-- Values already saved in Garmin Connect stay as they were; what is learned applies to later
-  classes.
 
 ## Removing a sideloaded build (forum reports, 2026-12-21)
 

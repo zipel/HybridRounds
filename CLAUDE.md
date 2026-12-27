@@ -4,7 +4,7 @@ Shared rules for all the owner's Garmin apps are in `../CLAUDE.md`, which Claude
 what is specific to this app, and wins where the two differ. `README.md` describes the field and how to test it.
 
 **This repo is public.** Keep the owner's personal details (body measurements, heart rate, calories, workout files,
-email) and business plans out of every file and commit message.
+email) and business plans out of every file and commit message. Run distances are fine as examples (owner, 2026-12-27).
 
 Hybrid Rounds is a Connect IQ data field (Monkey C) for Garmin's own HIIT activity, for classes that alternate runs and
 strength. It works out run distance, which HIIT doesn't measure, and names the rounds.
@@ -24,18 +24,23 @@ What it showed, and what was changed the same day:
   now closes and opens again at every press, which draws it anew (`docs/data-field-limits.md`).
 - **The runs were in the file but not in Garmin Connect**: they weren't marked for the summary (fixed), and a
   build copied over USB never shows them. `./build.sh beta` makes the package for a store beta.
+- **The owner wants the treadmill's distances in Garmin Connect.** Nothing an app saved can be changed later, but
+  distances entered before the activity is saved now replace the measured ones in it (`readEntries`).
 - **Round titles can't be changed**, and the activity's name comes from the HIIT copy's name on the watch
   (`docs/data-field-limits.md`).
 
 The new versions have been tested in the simulator only: unit tests, the number screen by pressing the buttons,
-and two classes played with the beta and its timer controls, whose files held the right values.
+and classes played with the beta and the simulator's timer controls, whose files held the right values, also the
+distances entered between Stop and Save.
 
 Next: the owner uploads and installs the beta (`store/beta.md`), tries it at home for a few minutes (README § Testing
 on the watch), and takes it to the next class. A beta starts with nothing learned, as its saved data
 is its own; the USB build also uses the distances entered after the first class. Open questions:
 
-- At home: do the digits move on the watch? Does Garmin Connect show the total and the runs, and hide the runs that
-  didn't take place (65535 in the file)? Do decimals typed on the phone arrive?
+- At home: do the digits move on the watch? Do its settings open during an activity, and does a distance entered
+  there or on the phone reach the activity? Does Garmin Connect show the total and the runs, and hide the runs
+  that didn't take place (65535 in the file)? Does the phone show the example with the decimal sign, and do
+  decimals arrive?
 - In the class: how far off is each run from the treadmill's? One class is enough to judge the calibration: the file
   has the steps of every second (developer field 13), so it can be learned from one run and checked on the others.
 
@@ -85,7 +90,10 @@ restart it (shared rules).
   2026-12-25). The run total is only saved to the activity.
 - Phase times stay rounded to the nearest second, up to half a second early or late (owner, 2026-12-26), rather than
   never early but up to a second late. The owner compares them with Garmin's Elapsed Time in the bottom left field.
-- Numbers are entered digit by digit on the watch, not picked from lists, and typed on the phone (owner, 2026-12-27).
+- Numbers are entered digit by digit on the watch, not picked from lists, and typed on the phone as 1.50, with an
+  example that shows both decimal signs. Don't offer metres (1500) there (owner, 2026-12-27).
+- The speed setting is called "Treadmill avg speed" (owner, 2026-12-27).
+- The treadmill's distances, entered before saving, go into the activity (owner, 2026-12-27).
 - No store release before a class has given a solid result (owner, 2026-12-27). Say beforehand what can't work yet or
   isn't checked: the owner lost a class to the missing distances in Garmin Connect.
 - Declined for now: showing cadence in the test info line.

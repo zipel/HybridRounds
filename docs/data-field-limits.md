@@ -29,12 +29,15 @@ lists was built on 2026-12-27 and dropped the same day: the owner wants digits.
 
 ## Decimals typed on the phone can go wrong
 
-The phone's settings are number fields to type in, not lists. On phones that write decimals with a comma, the
-Connect IQ app has taken 44,0 for a huge number and Garmin Connect has moved the comma
+The phone's settings are number fields to type in, not lists, and which decimal sign works depends on the phone.
+So each one shows an example with both, 1.50 and 1,50 (the setting's `prompt`, shown when it's changed; whether
+today's Connect IQ app shows it isn't checked yet).
+
+On phones that write decimals with a comma, the Connect IQ app has taken 44,0 for a huge number and Garmin
+Connect has moved the comma
 ([bug report](https://forums.garmin.com/developer/connect-iq/i/bug-reports/garmin-connect-iq-decimal-issue),
-Android, 2020 to 2021; no word of a fix found). So the fields have no limits, and `Settings.number` puts a value
-right that is too large to be true: a run of 10 km or more, a speed of 31 or more. For a run, 1.50, 150 and
-1500 all mean 1.50 km.
+Android, 2020 to 2021; no word of a fix found). As a safety net, the fields have no limits, and `Settings.number`
+gives a value that is too large to be true its decimals back: a run of 10 km or more, a speed of 31 or more.
 
 ## Its saved values show in Garmin Connect only from the store
 
@@ -49,7 +52,8 @@ The run distances were in the activity file, but nowhere in Garmin Connect. Two 
   In the file, such a build's app id is all zeros.
 
 Uploading the same file again changes nothing, as the id in it stays zero. A copy with the beta's id written
-into it might show the values once the beta is in the store: not tried, and nothing found about it. Garmin
+into it, and even with corrected distances, might show them once the beta is in the store: not tried, and
+nothing found about it. Garmin
 Connect refuses a second activity with the same start time, so the original would have to be deleted first
 ([forum](https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-web/438074/merge-multisport-in-single-activity/2038507)).
 
@@ -59,7 +63,9 @@ to a whole number ([bug report](https://forums.garmin.com/developer/connect-iq/i
 hides them isn't known yet.
 
 **A store beta** does both, and only the uploading account sees it (SDK docs, Beta Apps). It also gets
-the settings in the phone's Connect IQ app. It is an app of its own, with its own app id and saved data.
+the settings in the phone's Connect IQ app. It is an app of its own, with its own app id and saved data: it
+doesn't replace a build copied over USB, both stay in the list of fields. The old one can go with Garmin
+Express, once it's off every data screen (README).
 The steps, from the SDK docs and forum posts, not tried yet:
 
 1. `./build.sh beta`, then upload `bin/HybridRounds-beta.iq` at apps-developer.garmin.com with "Beta App"
@@ -73,6 +79,24 @@ The steps, from the SDK docs and forum posts, not tried yet:
 3. Later versions go up as updates of the same beta. On 2026-12-07 and 08 updates didn't reach watches;
    on 2026-12-09 they did again
    ([forum](https://forums.garmin.com/developer/connect-iq/i/bug-reports/developer-beta-updates-not-reaching-the-watch)).
+
+## Its saved values can't be changed later
+
+What an app saved in an activity can't be edited, not by the app and not in Garmin Connect. Garmin Connect can
+edit an activity's own details (pencil on the web, three dots > Edit Activity in the app,
+[Garmin](https://support.garmin.com/en-US/?faq=aNGg6LTaoT4X7fyCnIuQW6)); whether a HIIT activity's total
+distance is among them isn't checked.
+
+But an activity's totals are written only when it's saved. So the treadmill's distances can be entered until then,
+on the watch or the phone, and replace the measured ones (`readEntries` in the view, 2026-12-27). In the simulator,
+distances entered after Stop and before Save were in the saved file, with the total. Not tried on a real watch:
+
+- During an activity, hold the middle-left button and select the activity's settings (fēnix 8 manual), then
+  Connect IQ Fields. On a Forerunner 945 LTE a field goes on working while its settings are open
+  ([forum](https://forums.garmin.com/developer/connect-iq/f/discussion/303652/access-course-data-from-data-field)).
+- Settings changed on the phone reach a field that is running (SDK docs, `onSettingsChanged`).
+
+Entered after saving, a distance only corrects the next classes.
 
 ## It can't name the rounds
 

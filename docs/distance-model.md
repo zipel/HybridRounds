@@ -22,7 +22,7 @@ Two treadmill runs, nothing learned yet, the speed setting at its default of 10 
 
 - **Cadence**: the steps of the last 10 seconds. Under 130 a minute counts as walking, 0.41 x height
   a step.
-- **Nothing learned yet**: the "Average treadmill speed" setting belongs to the user's own average
+- **Nothing learned yet**: the "Treadmill avg speed" setting belongs to the user's own average
   cadence in this workout. Each 1% more cadence makes a step about 2% longer. So a run comes out
   near that speed x the time spent running, and a setting that is 10% off makes it 10% off.
 - **Learned**: one step length per cadence band (under 150, 150s, 160s, 170s, 180 and over). A run's
