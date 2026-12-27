@@ -69,7 +69,7 @@ Before a class, a few minutes at home show most of it:
   for Rest. While it runs, hold the middle-left button > the activity's settings > Connect IQ Fields > Hybrid
   Rounds Beta, enter 1.23 km for Run 1 and go back. (Nothing opens by itself.) Stop and save. Once synced, Garmin
   Connect should list 1230 m as "Run 1 distance" and as "Total run distance", apart from Garmin's own Distance,
-  which stays 0. Does it hide Runs 2 to 8, or show them empty?
+  which stays 0. Runs that didn't take place are hidden. (Worked on 2026-12-27.)
 - Can the settings be opened after Stop, too? Press the lower-right button for the data screens, then hold the
   middle-left one. That would be the calmest moment to enter the distances.
 

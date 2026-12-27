@@ -59,8 +59,8 @@ Connect refuses a second activity with the same start time, so the original woul
 
 The values are whole metres, the total too: Garmin Connect on iPhone has shown a value with decimals rounded
 to a whole number ([bug report](https://forums.garmin.com/developer/connect-iq/i/bug-reports/precision-for-ciq-float-fields-at-the-summary-of-the-activity-does-not-work),
-2022 to 2025). In the file, runs that didn't take place have the value 65535, FIT's "no value". Whether Garmin Connect
-hides them isn't known yet.
+2022 to 2025). In the file, runs that didn't take place have the value 65535, FIT's "no value". Garmin Connect
+hides them (beta, 2026-12-27).
 
 **A store beta** does both, and only the uploading account sees it (SDK docs, Beta Apps). It also gets
 the settings in the phone's Connect IQ app. It is an app of its own, with its own app id and saved data: it
@@ -122,7 +122,8 @@ Garmin Connect also has a Distance of its own among a HIIT activity's stats, 0.0
 
 But an activity's totals are written only when it's saved. So the treadmill's distances can be entered until then,
 on the watch or the phone, and replace the measured ones (`readEntries` in the view, 2026-12-27). In the simulator,
-distances entered after Stop and before Save were in the saved file, with the total. Not tried on a real watch:
+distances entered after Stop and before Save were in the saved file, with the total. On the owner's
+fēnix 8, distances entered during the rest after a run were in the file and in Garmin Connect (2026-12-27):
 
 - During an activity, hold the middle-left button and select the activity's settings (fēnix 8 manual), then
   Connect IQ Fields. On a Forerunner 945 LTE a field goes on working while its settings are open

@@ -30,18 +30,21 @@ What it showed, and what was changed the same day:
   with "Treadmill" in the list. The activity's name comes from the HIIT copy's name on the watch
   (`docs/data-field-limits.md`).
 
-The new versions have been tested in the simulator only: unit tests, the number screen by pressing the buttons,
+Before the beta, the new versions were tested in the simulator only: unit tests, the number screen by pressing the buttons,
 and classes played with the beta and the simulator's timer controls, whose files held the right values, also the
 distances entered between Stop and Save.
 
-The beta was uploaded on 2026-12-27. Next: the owner installs it (`docs/data-field-limits.md`), tries it at home for
-a few minutes (README § Testing on the watch), and takes it to the next class. A beta starts with nothing learned,
+**The beta works at home** (owner's fēnix 8, 2026-12-27, two short tries): distances entered on the watch in the
+rest after the runs came out exactly in the file and in Garmin Connect (1230 m; 1080 + 2110 = 3190 m), and
+the runs that didn't take place are hidden. The measuring wasn't tested: the file has 21 steps in the one run and none in the
+other try. Next: the next class. A beta starts with nothing learned,
 as its saved data is its own; the USB build also uses the distances entered after the first class. Open questions:
 
-- At home: do the digits move on the watch? Do its settings open during an activity, and after Stop, and does a
-  distance entered there or on the phone reach the activity? Does Garmin Connect show the total and the runs, and hide the runs
-  that didn't take place (65535 in the file)? Does the phone show the example with the decimal sign, and do
-  decimals arrive (the owner's Garmin Connect writes them with a comma)?
+- Do the digits visibly change at every press (the entries came out right, the owner didn't say)? Do the settings
+  open after Stop, too? Does the phone show the example with the decimal sign, and do decimals typed there arrive
+  (the owner's Garmin Connect writes them with a comma)?
+- The owner left the speed setting at 10 km/h. The first class averaged about 8.5 (9.2 without the seconds with no
+  new steps), so Run 1 may come out 8-18% too long until its treadmill distance is entered.
 - In the class: how far off is each run from the treadmill's? One class is enough to judge the calibration: the file
   has the steps in every record (developer field 13), so it can be learned from one run and checked on the others.
 
