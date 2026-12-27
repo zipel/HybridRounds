@@ -40,8 +40,8 @@ the runs that didn't take place are hidden. The measuring wasn't tested: the fil
 other try. Next: the next class. A beta starts with nothing learned,
 as its saved data is its own; the USB build also uses the distances entered after the first class. Open questions:
 
-- 0.9.2 is on the owner's watch (2026-12-28), and the arrows can be tapped there. Does Rest show without a wait?
-  Do the settings open after Stop, too? Does the phone show the example with the decimal sign, and do decimals typed there arrive
+- 0.9.2 is on the owner's watch (2026-12-28), the arrows can be tapped there, and Rest shows
+  fast enough (owner). Do the settings open after Stop, too? Does the phone show the example with the decimal sign, and do decimals typed there arrive
   (the owner's Garmin Connect writes them with a comma)?
 - The owner keeps the speed setting at 10 km/h, their usual average; the first class (about 8.5, or 9.2 without the
   seconds with no new steps) was a weak day. On such a day Run 1 comes out too long until its distance is entered.
