@@ -2,6 +2,7 @@ import Toybox.Activity;
 import Toybox.Application;
 import Toybox.Lang;
 import Toybox.Test;
+import Toybox.WatchUi;
 
 // Rounds, distance, calibration and settings, run with ./build.sh test. Drawing isn't tested.
 (:test)
@@ -289,49 +290,67 @@ module Tests {
         return ok && c.perMinute() == 0;
     }
 
-    // The settings menu's numbers, and that an entry stays until the next workout starts.
-    (:test)
-    function settingsMenu(logger as Test.Logger) as Boolean {
-        var ok = true;
-        var kms = [0.0, 0.05, 1.0, 1.07, 1.29, 9.99, 12.34, 20.99] as Array<Float>;
-        for (var i = 0; i < kms.size(); i++) {
-            var d = Settings.toDigits("Run1", kms[i]);
-            logger.debug(kms[i] + " " + d);
-            ok = ok && d.size() == 3 && near(Settings.fromDigits(d), kms[i]);
+    // A list's line at the place it opens, and its size.
+    function opensAt(logger as Test.Logger, key as String, per as Number, tenth as Number?) as String {
+        var menu = new NumberMenu(key, per, tenth);
+        var n = 0;
+        while (menu.getItem(n) != null) {
+            n++;
         }
-        for (var t = 30; t <= 309; t++) {
-            var d = Settings.toDigits("UsualSpeed", t / 10.0);
-            ok = ok && d[0] == t / 10 && d[1] == t % 10 && near(Settings.fromDigits(d), t / 10.0);
+        var first = (menu.getItem(0) as WatchUi.MenuItem).getId() as Number;
+        var last = (menu.getItem(n - 1) as WatchUi.MenuItem).getId() as Number;
+        var at = menu.getItem(Settings.focus(key, first, last, per)) as WatchUi.MenuItem;
+        logger.debug("list " + key + " " + n + " lines, opens at " + at.getLabel());
+        return at.getLabel() + ", " + n;
+    }
+
+    // The settings menu: how the runs are worded, and where the lists open.
+    // Assumes the simulator shows km (Settings > Units Display: metric).
+    (:test)
+    function settingsLists(logger as Test.Logger) as Boolean {
+        resetCalibration();
+        var ok = Settings.numberText("Run1").equals("Not entered") && opensAt(logger, "Run1", 10, null).equals("Not entered, 100");
+        // The watch measured 1.355 km for Run 1 and 1.196 km for Run 2.
+        saveClass([[1355.0, 0.0, [0, 0, 1300, 0, 0]], [1196.0, 0.0, [0, 0, 1100, 0, 0]]]);
+        ok = ok && Settings.numberText("Run1").equals("Watch: 1.36 km") && Settings.title("Run1").equals("Run 1");
+        ok = ok && opensAt(logger, "Run1", 10, null).equals("1.3 km, 100");
+        ok = ok && opensAt(logger, "Run1", 100, 13).equals("1.36 km, 10");
+        ok = ok && opensAt(logger, "Run1", 100, 15).equals("1.50 km, 10"); // another tenth: from the top
+        ok = ok && opensAt(logger, "Run2", 10, null).equals("1.2 km, 100"); // shown as 1.20
+        // The treadmill showed 1.57.
+        Application.Properties.setValue("Run1", 1.57);
+        ok = ok && Settings.numberText("Run1").equals("1.57 km (watch 1.36)");
+        ok = ok && opensAt(logger, "Run1", 10, null).equals("1.5 km, 100") && opensAt(logger, "Run1", 100, 15).equals("1.57 km, 10");
+        // Every hundredth comes back as it was entered.
+        for (var h = 10; h <= 999; h += 7) {
+            Application.Properties.setValue("Run1", h.toFloat() / 100);
+            ok = ok && Settings.focus("Run1", 0, 99, 10) == h / 10 && Settings.focus("Run1", h / 10 * 10, h / 10 * 10 + 9, 100) == h % 10;
         }
 
+        // Speeds: 3.0 to 30.0 in halves. One set on the phone in between opens at the nearest.
+        Application.Properties.setValue("UsualSpeed", 10.0);
+        ok = ok && opensAt(logger, "UsualSpeed", 2, null).equals("10.0 km/h, 55");
+        Application.Properties.setValue("UsualSpeed", 8.7);
+        ok = ok && opensAt(logger, "UsualSpeed", 2, null).equals("8.5 km/h, 55") && Settings.numberText("UsualSpeed").equals("8.7 km/h");
+        Application.Properties.setValue("UsualSpeed", 10.0);
+        new SettingsMenu(); // builds without errors
+        resetCalibration();
+        return ok;
+    }
+
+    // An entry stays until the next workout starts.
+    (:test)
+    function entryStaysUntilNextWorkout(logger as Test.Logger) as Boolean {
         resetCalibration();
         saveClass([[800.0, 0.0, [0, 0, 800, 0, 0]]]);
         var v = view(true);
         Application.Properties.setValue("Run1", 0.88);
         v.loadSettings();
-        ok = ok && near(Settings.number("Run1"), 0.88);
+        var ok = near(Settings.number("Run1"), 0.88);
         Application.Properties.setValue("StartWith", 0); // changed without telling the view
         v.onTimerStart();
         ok = ok && near(Settings.number("Run1"), 0.0) && near(v.stepLength(165), 1.1);
-        ok = ok && expect(logger, v, "RUN 1", "0.00");
-
-        new SettingsMenu(); // builds without errors
-        // Entering 1.05 km from 0.00: up 1, next, next, down 5 (round past 0).
-        var n = new NumberView("Run1", "Run 1");
-        n.change(1);
-        ok = ok && n.move(1) && n.move(1);
-        for (var i = 0; i < 5; i++) {
-            n.change(-1);
-        }
-        ok = ok && !n.move(1) && near(n.value(), 1.05);
-        // The speed stays within 3 to 30.
-        Application.Properties.setValue("UsualSpeed", 30.0);
-        n = new NumberView("UsualSpeed", "Speed");
-        n.change(1);
-        ok = ok && near(n.value(), 3.0);
-        n.change(-1);
-        ok = ok && near(n.value(), 30.0);
-        Application.Properties.setValue("UsualSpeed", 10.0);
+        ok = ok && expect(logger, v, "RUN 1", "0.00") && Calibration.measured(0) == null;
         resetCalibration();
         Application.Properties.setValue("StartWith", 1);
         return ok;

@@ -93,7 +93,7 @@ class HybridRoundsView extends WatchUi.DataField {
         // Usual treadmill speed, in km/h or mph as the watch shows distance.
         var speed = Application.Properties.getValue("UsualSpeed");
         if ((speed instanceof Float || speed instanceof Number) && speed.toFloat() > 0.0) {
-            _usualKmh = speed.toFloat() * (metric() ? 1.0 : 1.609344);
+            _usualKmh = speed.toFloat() * Settings.unitMetres() / 1000.0;
         }
         // Height from the Garmin profile, in centimetres.
         var height = UserProfile.getProfile().height;
@@ -221,7 +221,7 @@ class HybridRoundsView extends WatchUi.DataField {
         loadSettings();
         // Learn from the Run 1-4 distances entered since the last workout. Only now, so an entry
         // can still be seen and corrected in the settings until then.
-        Calibration.apply(metric() ? 1000.0 : 1609.344, _typicalCadence, _usualKmh);
+        Calibration.apply(Settings.unitMetres(), _typicalCadence, _usualKmh);
         _lengths = Calibration.lengths();
         _steps = 0;
         _ranSteps = 0;
@@ -545,17 +545,12 @@ class HybridRoundsView extends WatchUi.DataField {
         return s + "…";
     }
 
-    private function metric() as Boolean {
-        return System.getDeviceSettings().distanceUnits != System.UNIT_STATUTE;
-    }
-
     private function distanceUnit() as String {
-        return metric() ? "km" : "mi";
+        return Settings.metric() ? "km" : "mi";
     }
 
     private function distanceText(metres as Float) as String {
-        var d = metres / (metric() ? 1000.0 : 1609.344);
-        return d.format("%.2f");
+        return (metres / Settings.unitMetres()).format("%.2f");
     }
 
     // Minutes and seconds, 0:00.
