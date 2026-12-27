@@ -6,14 +6,35 @@ Four questions from the first class on a fēnix 8, with what is behind each and 
 
 The number screen for the treadmill speed and the run distances stood still on the watch: the digits
 and the arrows didn't move, though the values were saved. In a data field's settings on a real watch,
-`WatchUi.requestUpdate()` is ignored; only going to another screen draws anew
+`WatchUi.requestUpdate()` is ignored and nothing else redraws the screen
 ([forum](https://forums.garmin.com/developer/connect-iq/f/discussion/303652/access-course-data-from-data-field),
-[forum](https://forums.garmin.com/developer/connect-iq/f/discussion/424130/show-field-app-settings)).
-The simulator does redraw, so it hides this.
+[forum](https://forums.garmin.com/developer/connect-iq/f/discussion/339430/is-data-field-appbase-getsettingview-available-on-vivoactive-4s)).
+The simulator redraws it about once a second by itself, so it hides this.
 
-Garmin's own menus (`Menu2`) are drawn by the watch and did work there: opening them, going back, and lines
-the app changes. So numbers are now picked from `Menu2` lists: 1.5 km, then 1.50 km. The list with 100
-lines takes about 18 KB of a data field's 128 KB (simulator).
+A screen is drawn when it opens. So the number screen now closes and opens again at every press
+(`NumberDelegate.reopen`). Two other developers found the same way for their data fields' settings:
+
+- [djs2014/whatmetrics](https://github.com/djs2014/whatmetrics), for Edge devices: closes and reopens its
+  number screen, as here (`source/menu/numberpicker`, `onNumericinput`).
+- [pauljohnston2025/breadcrumb-garmin](https://github.com/pauljohnston2025/breadcrumb-garmin), whose author has a
+  Venu 2S: opens an empty screen that closes itself (`source/NumberPicker.mc`, `forceRefresh`). "It
+  blinks - but it does work", says the commit of 2025-03-28.
+
+Not tried on the fēnix 8 yet, but opening and closing the number screen both worked there on 2026-12-27.
+To see the fault in the simulator, a test copy drew the number screen only once per opening: without
+reopening nothing moved, with it every press showed.
+
+Garmin's own menus (`Menu2`) are drawn by the watch and don't have this problem. Picking the numbers from long
+lists was built on 2026-12-27 and dropped the same day: the owner wants digits.
+
+## Decimals typed on the phone can go wrong
+
+The phone's settings are number fields to type in, not lists. On phones that write decimals with a comma, the
+Connect IQ app has taken 44,0 for a huge number and Garmin Connect has moved the comma
+([bug report](https://forums.garmin.com/developer/connect-iq/i/bug-reports/garmin-connect-iq-decimal-issue),
+Android, 2020 to 2021; no word of a fix found). So the fields have no limits, and `Settings.number` puts a value
+right that is too large to be true: a run of 10 km or more, a speed of 31 or more. For a run, 1.50, 150 and
+1500 all mean 1.50 km.
 
 ## Its saved values show in Garmin Connect only from the store
 
@@ -25,14 +46,25 @@ The run distances were in the activity file, but nowhere in Garmin Connect. Two 
 - An install from the Connect IQ store. Garmin Connect takes the values' names from the store's copy of
   the app, so it shows none for a build copied over USB
   ([forum](https://forums.garmin.com/developer/connect-iq/f/discussion/231088/fitcontributor-data-not-appearing-in-garmin-connect---can-t-figure-out-how-to-debug)).
-  In the file, such a build's app id is all zeros. An activity recorded that way can't be fixed later.
+  In the file, such a build's app id is all zeros.
+
+Uploading the same file again changes nothing, as the id in it stays zero. A copy with the beta's id written
+into it might show the values once the beta is in the store: not tried, and nothing found about it. Garmin
+Connect refuses a second activity with the same start time, so the original would have to be deleted first
+([forum](https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-web/438074/merge-multisport-in-single-activity/2038507)).
+
+The values are whole metres, the total too: Garmin Connect on iPhone has shown a value with decimals rounded
+to a whole number ([bug report](https://forums.garmin.com/developer/connect-iq/i/bug-reports/precision-for-ciq-float-fields-at-the-summary-of-the-activity-does-not-work),
+2022 to 2025). In the file, runs that didn't take place have the value 65535, FIT's "no value". Whether Garmin Connect
+hides them isn't known yet.
 
 **A store beta** does both, and only the uploading account sees it (SDK docs, Beta Apps). It also gets
 the settings in the phone's Connect IQ app. It is an app of its own, with its own app id and saved data.
 The steps, from the SDK docs and forum posts, not tried yet:
 
 1. `./build.sh beta`, then upload `bin/HybridRounds-beta.iq` at apps-developer.garmin.com with "Beta App"
-   ticked. A beta stays "pending", which doesn't matter.
+   ticked. What to answer in the form: [store/beta.md](../store/beta.md). A beta stays "pending", which
+   doesn't matter.
 2. The website has no install button for it. Copy the app's identifier from the end of its address in the
    dashboard and open `https://apps.garmin.com/en-US/apps/<identifier>` on the phone, where the
    Connect IQ app is signed in to the same account. Install it there

@@ -20,25 +20,24 @@ What it showed, and what was changed the same day:
   `onTimerStart`, so whichever comes first starts the workout.
 - **Distances were 10% and 14% short**, nothing learned yet. Cadence now comes from the last 10 seconds of
   steps, and the calibration was rebuilt (`docs/distance-model.md`).
-- **The settings menu opens on the watch**, but the number screen stood still while changing a number.
-  Numbers are now picked from Garmin's own lists (`docs/data-field-limits.md`).
+- **The settings menu opens on the watch**, but the number screen stood still while changing a number. It
+  now closes and opens again at every press, which draws it anew (`docs/data-field-limits.md`).
 - **The runs were in the file but not in Garmin Connect**: they weren't marked for the summary (fixed), and a
   build copied over USB never shows them. `./build.sh beta` makes the package for a store beta.
 - **Round titles can't be changed**, and the activity's name comes from the HIIT copy's name on the watch
   (`docs/data-field-limits.md`).
 
-The new versions have been tested in the simulator only: unit tests, and the lists by pressing the
-buttons.
+The new versions have been tested in the simulator only: unit tests, the number screen by pressing the buttons,
+and two classes played with the beta and its timer controls, whose files held the right values.
 
-Next: the owner installs the beta (or the USB build) and takes it to a class. A beta starts with
-nothing learned, as its saved data is its own; the USB build also uses the distances entered after the
-first class. The class should answer (README § Testing on the watch):
+Next: the owner uploads and installs the beta (`store/beta.md`), tries it at home for a few minutes (README § Testing
+on the watch), and takes it to the next class. A beta starts with nothing learned, as its saved data
+is its own; the USB build also uses the distances entered after the first class. Open questions:
 
-- Do the lists work on the watch, also the last press, which closes two of them at once?
-- With the beta: does Garmin Connect show the total and the runs?
-- How far off is each run from the treadmill's, and does entering the distances bring the next class
-  within a few percent? The file has the steps of every second (developer field 13), so a class can be
-  worked out again with other settings.
+- At home: do the digits move on the watch? Does Garmin Connect show the total and the runs, and hide the runs that
+  didn't take place (65535 in the file)? Do decimals typed on the phone arrive?
+- In the class: how far off is each run from the treadmill's? One class is enough to judge the calibration: the file
+  has the steps of every second (developer field 13), so it can be learned from one run and checked on the others.
 
 Times: Strength's time is rounded to the nearest second, at most half a second off either way. An exact
 match with Garmin's Elapsed Time isn't possible: the watch redraws the field about once a second, at any
@@ -57,16 +56,16 @@ restart it (shared rules).
 - `source/HybridRoundsView.mc`: round tracking, distance per second (`compute`, `measure`), FIT values,
   drawing, demo
 - `source/SettingsMenu.mc`: the settings menu on the watch (`getSettingsView`), same properties as the
-  phone's settings. Only `Menu2`: a screen of our own doesn't redraw there.
+  phone's settings; the number screen, which reopens itself at every press; reading the numbers
 - `source/Stride.mc`: starting step length from the average treadmill speed setting and the user's own
   cadence, and the cadence from the step count (`StepCadence`)
 - `source/Calibration.mc`: real step length per cadence band, learned from the Run 1-4 distances entered
   after class; `RunLog`, what the field keeps of a run
 - `source/Tests.mc`: unit tests, only in test builds; `shortClass` plays a class second by second
 - `resources/fit.xml`: saved values. Ids match `createField` in the view; never reuse one (9-12 are
-  used up). 20 of the 32 bytes per message are used in the session, 2 in the records. Id 13, the steps,
-  is for the test build.
-- `resources-beta/`, `beta.jungle`: the store beta's name and build
+  used up, 0 too). 18 of the 32 bytes per message are used in the session, 2 in the records. Id 13, the
+  steps, is for the test build.
+- `resources-beta/`, `beta.jungle`: the store beta's name and build. `store/`: what the beta's upload form needs
 - `docs/`: `research.md` (why a data field), `competitors-data-fields.md`, `hiit-fit-file.md` (what HIIT records),
   `cadence-and-steps.md`, `distance-model.md` (how distance and calibration work, and why),
   `data-field-limits.md` (settings screens, Garmin Connect, round and activity names)
@@ -86,6 +85,9 @@ restart it (shared rules).
   2026-12-25). The run total is only saved to the activity.
 - Phase times stay rounded to the nearest second, up to half a second early or late (owner, 2026-12-26), rather than
   never early but up to a second late. The owner compares them with Garmin's Elapsed Time in the bottom left field.
+- Numbers are entered digit by digit on the watch, not picked from lists, and typed on the phone (owner, 2026-12-27).
+- No store release before a class has given a solid result (owner, 2026-12-27). Say beforehand what can't work yet or
+  isn't checked: the owner lost a class to the missing distances in Garmin Connect.
 - Declined for now: showing cadence in the test info line.
 - HIIT workouts without running: keep a copy of HIIT for classes, with the field only in the copy. The watch can't copy
   HIIT, but the Garmin Connect phone app can: the watch's activity list > HIIT > three dots > copy (owner, fēnix 8,

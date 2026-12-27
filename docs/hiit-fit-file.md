@@ -14,7 +14,7 @@ A class of 4 rounds on a fēnix 8, with Hybrid Rounds in a data screen (a build 
 - **No distance and no cadence**, as before.
 - **The activity's name** is in the `sport` message: the name of the activity on the watch.
 - **Hybrid Rounds' values are in the session message** as developer fields: the total and the runs
-  that took place. Runs that didn't are left out, not written as 0. The app id beside them is all
+  that took place. Runs that didn't have 65535, FIT's "no value", not 0. The app id beside them is all
   zeros, as it was a build copied over USB ([data-field-limits.md](data-field-limits.md)).
 
 ## Without Lap presses, 2026-12-21

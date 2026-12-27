@@ -19,7 +19,7 @@ Status, 2026-12-27: a test build for the fēnix 8 47mm only. In its first class 
 followed the Lap presses and the runs were saved. The times stay within about half a second of
 Garmin's Elapsed Time: the watch decides when a data field is redrawn, so an exact match isn't possible.
 Distance, calibration and number entry were reworked after that class; the new versions have been tested
-in the simulator only.
+in the simulator only, with whole classes played there (below).
 
 ## Building
 
@@ -30,6 +30,11 @@ in the simulator only.
 ./build.sh test       # unit tests; read the PASSED line, the exit status is 1 anyway
 ./build.sh demo       # simulator demo: steps through the phases with made-up distances
 ```
+
+To play a class in the simulator: `./build.sh run`, then Simulation > Activity Data. Start starts the activity,
+Start Split with the type WORKOUT_ROUND is HIIT's round event, Lap begins a Rest. Stop and Save write a real
+activity file to `$TMPDIR/com.garmin.connectiq/GARMIN/Activities`, with the field's values in it. Steps stand
+still there, so a run's distance comes from the simulated speed.
 
 In the simulator, pick Data Fields > Layout > 5 Fields and Background Color > Black. The
 simulator puts the field in every slot; Field 2 is the second row. Settings > Trigger App Settings
@@ -49,17 +54,21 @@ settings are shared with the unit tests, which leave "Start with" on Strength.
 2. HIIT > settings > Data Screens: pick the 5-field layout and put Hybrid Rounds in Field 2
    (the large one).
 3. Settings: on the watch, look in HIIT's settings for Connect IQ Fields > Hybrid Rounds. Start with, Treadmill
-   speed, Last class: Run 1-4 (see Distance correction) and Show test info. Numbers are picked from
-   lists: for a run 1.5 km, then 1.50 km. A run's line shows what the watch measured, and next to it
-   what you entered.
+   speed, Last class: Run 1-4 (see Distance correction) and Show test info. Numbers are entered digit by
+   digit: Up and Down change the blue digit, Start goes on and saves at the end, Back goes back. A run's
+   line shows what the watch measured, and next to it what you entered. In the phone's Connect IQ app you
+   type the numbers; if it doesn't take decimals, 1500 means 1.50 km and 85 means 8.5 km/h.
 4. "Show test info" adds `L<laps> S<round events> #<last round type> <step length in use>` to the
    label line. It helps when a phase doesn't change on a Lap press or a distance looks wrong; otherwise
    turn it off.
 
-What to check in the next class:
-- Do the lists for numbers work on the watch? The last press closes two of them at once.
-- With a beta: does Garmin Connect show the total and the runs?
-- Each run's distance against the treadmill's, before and after entering them.
+Before a class, a few minutes at home show most of it:
+- Treadmill speed in the settings: does the digit change at every press, and does the blue move on with Start?
+- With the beta: start HIIT, press Lap for Rest and again for Run 1, jog on the spot for a minute, stop and
+  save. Once synced, Garmin Connect should list "Total run distance" and "Run 1 distance". Does it hide Runs 2
+  to 8, or show them empty?
+
+In the class: each run's distance against the treadmill's, before and after entering them.
 
 ## How it works
 
