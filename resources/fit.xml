@@ -24,4 +24,9 @@
         dataLabel="@Strings.FitRun8" unitLabel="@Strings.FitM" />
 
     <!-- Ids 9 to 12 were the test values of 2026-12-21 to 2026-12-27: don't use them again. -->
+
+    <!-- Test build: the steps since the workout began, in every record, to work a class out again
+         afterwards. Not shown in Garmin Connect. -->
+    <fitField id="13" displayInChart="false" sortOrder="13" precision="0"
+        dataLabel="@Strings.FitSteps" unitLabel="@Strings.FitStepsUnit" />
 </fitContributions>

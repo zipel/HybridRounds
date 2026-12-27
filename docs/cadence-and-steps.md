@@ -1,17 +1,21 @@
 # Cadence and step count in a data field, 2026-12-21
 
-Where Hybrid Rounds can get the user's cadence and steps during HIIT runs. From Connect IQ forum
-reports found online; nothing here has been tried on a watch yet. See also
-[hiit-fit-file.md](hiit-fit-file.md): a real HIIT activity recorded no cadence field.
+Where Hybrid Rounds can get the user's cadence and steps during HIIT runs.
 
-## How the field works now
+## Answer from the first class (fēnix 8, 2026-12-27)
 
-Each second, `compute` uses Garmin's live cadence (`Activity.Info.currentCadence`) if it has a
-value, otherwise the run's average from the step counter (`ActivityMonitor.getInfo().steps`):
-steps since the run started / minutes since it started. Distance is steps counted × step length
-for that cadence.
+The field measured it during the run rounds and saved it to the activity:
 
-## Findings
+- **HIIT gives no live cadence**: `Activity.Info.currentCadence` had no value in any of the running
+  seconds.
+- **The step count updates almost every second**: it changed in 92% of them, standing still included.
+  The slow updates reported below don't happen here, so a cadence from the last 10 seconds of steps
+  works, and few steps, if any, can arrive late at a round change.
+- `compute` runs once a second.
+
+What the field does with it: [distance-model.md](distance-model.md).
+
+## Before the class: forum reports, 2026-12-21
 
 - **Live cadence in HIIT: unknown.** Nothing found about HIIT. One developer got no cadence in
   inline skating on a fēnix 6S Pro
@@ -37,33 +41,3 @@ for that cadence.
   over 6 years old, at least partly a fēnix 6S Pro). Nothing found for HIIT or the fēnix 8.
   Garmin doesn't document how fresh `ActivityMonitor.Info` is. The simulator updates it quickly,
   so it can't show this.
-
-## What it means
-
-- A step-count window (cadence from the last ~15 s of steps) would jump or stall if steps
-  arrive once a minute: not worth building before this is measured.
-- Per-run distances from the step count could be off at round changes: steps taken at the end
-  of a run may only be counted during the following Rest. As the code is now, those late steps
-  are dropped, so the run and the total would both be short.
-- If HIIT gives live cadence, distance could come from cadence × time × step length each second,
-  without the step counter.
-
-## Recommended next step
-
-Before changing how distance is worked out, let the field measure both on the watch and save
-the results to the activity (Garmin Connect's Connect IQ section), with nothing on screen:
-how many running seconds had a live cadence, its average, and how often the step count changed.
-One class then answers both questions.
-
-## The check in the field (added 2026-12-21)
-
-During run rounds the field saves four session values, listed in Garmin Connect's Connect IQ
-section after class (nothing on screen):
-
-- **Test: run secs**: seconds of running measured.
-- **Test: live cadence secs**: of those, seconds where `currentCadence` had a value above 0.
-  0 means HIIT gives no live cadence; close to run secs means it does.
-- **Test: avg live cadence**: its average in steps per minute. About 80-90 instead of 160-180
-  would mean halved values.
-- **Test: step update secs**: seconds in which the step count went up. Close to run secs means
-  it updates every second or two; about run secs / 60 means once a minute.

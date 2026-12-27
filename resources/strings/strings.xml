@@ -33,4 +33,7 @@
     <string id="FitRun8">Run 8 distance</string>
     <string id="FitKm">km</string>
     <string id="FitM">m</string>
+    <!-- Test build: written to the file, not shown. -->
+    <string id="FitSteps">Steps</string>
+    <string id="FitStepsUnit">steps</string>
 </strings>

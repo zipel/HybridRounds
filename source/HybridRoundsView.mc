@@ -12,10 +12,8 @@ import Toybox.WatchUi;
 // Run...), measures each run's distance, shows the number Garmin lacks for the current
 // phase, and saves the run distances to the activity.
 //
-// Test build, 2026-12-20. Unknowns it is meant to answer on the watch:
-// - whether HIIT's Lap press sends round events (onTimerSplitStart) and of which type; the
-//   "Show test info" setting puts the counts and the last type in the label line
-// - how close the step-based distance is to a treadmill's
+// Test build, 2026-12-20: the "Show test info" setting adds the lap and round events and the step
+// length in use to the label line. First class: 2026-12-27.
 class HybridRoundsView extends WatchUi.DataField {
     private const MAX_RUNS = 8;
     // A lap with no round event within this long moves the phase on by itself (milliseconds).
@@ -29,32 +27,30 @@ class HybridRoundsView extends WatchUi.DataField {
     private var _round as Number = 0;
     private var _inRest as Boolean = false;
     private var _activeSplitThisRound as Boolean = false;
-    // Activity timer when the current run, rest or strength started, and its time so far
-    // (milliseconds, without pauses).
+    // Activity timer when the current run, rest or strength started (milliseconds, without
+    // pauses), and its time so far as shown (seconds, see updateClock).
     private var _phaseStartTimer as Number = 0;
-    private var _phaseMs as Number = 0;
-    private var _shownSecs as Number = 0; // the phase's time as shown (see updateClock)
+    private var _shownSecs as Number = 0;
     private var _lapTimer as Number = 0; // activity timer at the last lap
 
-    // Run distance, metres, one entry per run started.
-    private var _runs as Array<Float> = [] as Array<Float>;
+    // Run distance, one entry per run started.
+    private var _runs as Array<RunLog> = [] as Array<RunLog>;
     private var _runStartGps as Float = 0.0;
-    private var _runMinutes as Array<Float> = [] as Array<Float>;
     private var _measuring as Boolean = false;
-    // Per run, for calibration: steps taken, GPS used.
-    private var _stepCounts as Array<Number> = [] as Array<Number>;
-    private var _gpsRuns as Array<Boolean> = [] as Array<Boolean>;
-    private var _stepMetres as Float = 0.0; // this run's distance from steps
-    private var _lastStepCount as Number = 0;
+    private var _cadence as StepCadence = new StepCadence();
+    private var _steps as Number = 0; // since the workout began, saved with every record
+    private var _lastTimer as Number = 0; // activity timer at the last compute
 
-    // For the step length (see Stride): the user's height and usual treadmill speed.
+    // For the step length (see Stride): the user's height, usual treadmill speed and typical
+    // cadence, and their running steps and seconds in this workout.
     private var _heightCm as Float = 170.0;
     private var _usualKmh as Float = 10.0;
-    private var _runStartStepCount as Number = 0;
+    private var _typicalCadence as Float = 160.0;
+    private var _ranSteps as Number = 0;
+    private var _ranSecs as Number = 0;
 
-    // Learned step length and cadence per band (see Calibration).
+    // Learned step length per cadence band (see Calibration).
     private var _lengths as Array<Float> = [] as Array<Float>;
-    private var _cadences as Array<Float> = [] as Array<Float>;
     private var _step as Float = 0.0; // the step length in use now, for the test info
 
     // Events, for the test info
@@ -67,6 +63,7 @@ class HybridRoundsView extends WatchUi.DataField {
     // Saved to the activity
     private var _fitTotal as FitContributor.Field?;
     private var _fitRuns as Array<FitContributor.Field> = [] as Array<FitContributor.Field>;
+    private var _fitSteps as FitContributor.Field?;
 
     // saveToActivity is false in unit tests, where createField isn't available.
     function initialize(saveToActivity as Boolean) {
@@ -82,6 +79,9 @@ class HybridRoundsView extends WatchUi.DataField {
             _fitRuns.add(createField("run_" + (i + 1), i + 1, FitContributor.DATA_TYPE_UINT16,
                 {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "m"}));
         }
+        // Test build: with the steps of every second, a class can be worked out again afterwards.
+        _fitSteps = createField("steps", 13, FitContributor.DATA_TYPE_UINT16,
+            {:mesgType => FitContributor.MESG_TYPE_RECORD, :units => "steps"});
     }
 
     function loadSettings() as Void {
@@ -100,30 +100,31 @@ class HybridRoundsView extends WatchUi.DataField {
         if (height != null && height >= 120 && height <= 230) {
             _heightCm = height.toFloat();
         }
+        _typicalCadence = Stride.typicalCadence(_heightCm, _usualKmh);
         _lengths = Calibration.lengths();
-        _cadences = Calibration.cadences();
     }
 
     // ---- Calibration ----
 
-    // Metres per step at this cadence: learned, or estimated from height and usual speed.
+    // Metres per running step at this cadence: learned, or estimated from the usual speed.
     function stepLength(cadence as Number) as Float {
-        return Calibration.stepLength(_lengths, _cadences, cadence, _heightCm, _usualKmh);
+        return Calibration.stepLength(_lengths, cadence, ownCadence(), _usualKmh);
     }
 
-    // Keeps this class's Runs 1-4 for calibration: steps and average cadence.
+    // The user's average running cadence in this workout. It starts from the typical one, which
+    // counts as half a minute of running.
+    private function ownCadence() as Float {
+        return (_typicalCadence * 0.5 + _ranSteps) / (0.5 + _ranSecs / 60.0);
+    }
+
+    // Keeps this class's Runs 1-4 for calibration.
     private function saveLastClass() as Void {
-        var runs = [] as Array<Array<Number>?>;
+        var runs = [] as Array<Array<Application.Storage.ValueType>?>;
         var any = false;
-        for (var i = 0; i < Calibration.RUNS && i < _stepCounts.size(); i++) {
-            var steps = _stepCounts[i];
-            var minutes = (i < _runMinutes.size()) ? _runMinutes[i] : 0.0;
-            if (_gpsRuns[i] || steps < 50 || minutes <= 0.0) {
-                runs.add(null);
-            } else {
-                runs.add([steps, (steps / minutes).toNumber()] as Array<Number>);
-                any = true;
-            }
+        for (var i = 0; i < Calibration.RUNS && i < _runs.size(); i++) {
+            var log = _runs[i].toStorage();
+            runs.add(log);
+            any = any || log != null;
         }
         if (any) {
             Calibration.saveLastClass(runs);
@@ -160,13 +161,7 @@ class HybridRoundsView extends WatchUi.DataField {
         _measuring = false;
         startPhaseClock(at);
         if (isRunRound(_round)) {
-            _runs.add(0.0);
-            _stepCounts.add(0);
-            _gpsRuns.add(false);
-            _runMinutes.add(0.0);
-            _stepMetres = 0.0;
-            _lastStepCount = stepCount();
-            _runStartStepCount = stepCount();
+            _runs.add(new RunLog());
             _measuring = true;
             _runStartGps = gpsDistance(Activity.getActivityInfo());
         }
@@ -180,7 +175,6 @@ class HybridRoundsView extends WatchUi.DataField {
 
     function startPhaseClock(at as Number) as Void {
         _phaseStartTimer = at;
-        _phaseMs = 0;
         _shownSecs = 0;
     }
 
@@ -190,7 +184,6 @@ class HybridRoundsView extends WatchUi.DataField {
     // Garmin's fields, so round to the nearest second: at most half a second off either way.
     function updateClock(timer as Number) as Void {
         if (_round > 0) {
-            _phaseMs = timer - _phaseStartTimer;
             _shownSecs = (timer + 500) / 1000 - (_phaseStartTimer + 500) / 1000;
         }
     }
@@ -224,11 +217,15 @@ class HybridRoundsView extends WatchUi.DataField {
     // A new workout, before its first round. HIIT on a fenix 8 sends the first round event before
     // onTimerStart (seen 2026-12-26), so this runs from whichever comes first.
     private function startWorkout() as Void {
-        // Learn from the Run 1-4 distances entered since the last workout. Only now, so an entry
-        // can still be seen and corrected in the settings until then. The settings are read
-        // again in case the menu ran apart from this view.
-        Calibration.apply(metric() ? 1000.0 : 1609.344);
+        // The settings are read again in case the menu ran apart from this view.
         loadSettings();
+        // Learn from the Run 1-4 distances entered since the last workout. Only now, so an entry
+        // can still be seen and corrected in the settings until then.
+        Calibration.apply(metric() ? 1000.0 : 1609.344, _typicalCadence, _usualKmh);
+        _lengths = Calibration.lengths();
+        _steps = 0;
+        _ranSteps = 0;
+        _ranSecs = 0;
     }
 
     function onTimerStop() as Void {
@@ -240,10 +237,7 @@ class HybridRoundsView extends WatchUi.DataField {
         _round = 0;
         _inRest = false;
         _activeSplitThisRound = false;
-        _runs = [] as Array<Float>;
-        _stepCounts = [] as Array<Number>;
-        _gpsRuns = [] as Array<Boolean>;
-        _runMinutes = [] as Array<Float>;
+        _runs = [] as Array<RunLog>;
         _measuring = false;
         _laps = 0;
         _splits = 0;
@@ -311,46 +305,59 @@ class HybridRoundsView extends WatchUi.DataField {
         return 0.0;
     }
 
-    private function stepCount() as Number {
-        var am = ActivityMonitor.getInfo();
-        return (am.steps != null) ? am.steps as Number : 0;
-    }
-
     function compute(info as Activity.Info) as Void {
         if (demo()) {
             return;
         }
         applyPendingLap();
-        if (info.timerTime != null) {
-            updateClock(info.timerTime as Number);
+        var timer = info.timerTime;
+        if (timer == null) {
+            return;
+        }
+        updateClock(timer);
+        // compute also runs while the timer is stopped: then the timer hasn't moved.
+        var steps = ActivityMonitor.getInfo().steps;
+        if (steps != null) {
+            measure(steps, gpsDistance(info), timer != _lastTimer);
+        }
+        _lastTimer = timer;
+    }
+
+    // One second of the workout: the watch's step count today, and the metres GPS has measured.
+    function measure(stepCount as Number, gps as Float, timerRuns as Boolean) as Void {
+        // Every second, also between runs and in a pause: a run then starts with a cadence, and
+        // steps taken in a pause aren't added when it ends.
+        var steps = _cadence.add(stepCount);
+        if (_round == 0 || !timerRuns) {
+            return;
+        }
+        _steps += steps;
+        var fitSteps = _fitSteps;
+        if (fitSteps != null) {
+            fitSteps.setData(_steps > 65534 ? 65534 : _steps);
         }
         if (!_measuring || _runs.size() == 0) {
             return;
         }
-        var gps = gpsDistance(info) - _runStartGps;
-        var r = _runs.size() - 1;
-        var minutes = _phaseMs / 60000.0;
-        var steps = stepCount() - _runStartStepCount;
-        _stepCounts[r] = steps;
-        _runMinutes[r] = minutes;
 
-        // Steps since the last second, times the step length for the current cadence.
-        var now = stepCount();
-        var newSteps = now - _lastStepCount;
-        _lastStepCount = now;
-        if (newSteps > 0) {
-            var cadence = (info.currentCadence != null) ? info.currentCadence as Number
-                : (minutes > 0.0 ? (steps / minutes).toNumber() : 0);
+        // The steps since the last second, times the step length for the current cadence.
+        var run = _runs[_runs.size() - 1];
+        var cadence = _cadence.perMinute();
+        if (cadence < Stride.WALK_CADENCE) {
+            _step = Stride.walkLength(_heightCm);
+            run.addWalking(steps, _step);
+        } else {
+            _ranSteps += steps;
+            _ranSecs += 1;
             _step = stepLength(cadence);
-            _stepMetres += newSteps * _step;
+            run.addRunning(steps, _step, Calibration.band(cadence));
         }
         // GPS outdoors when HIIT has it on, steps otherwise: take whichever moved more.
-        var dist = _stepMetres;
-        if (gps > _stepMetres) {
-            dist = gps;
-            _gpsRuns[r] = true;
+        run.metres = run.stepMetres();
+        run.gps = gps - _runStartGps > run.metres;
+        if (run.gps) {
+            run.metres = gps - _runStartGps;
         }
-        _runs[r] = dist;
         saveToFit();
     }
 
@@ -385,8 +392,7 @@ class HybridRoundsView extends WatchUi.DataField {
         if (_measuring && _runs.size() > 0) {
             var run = _runs.size();
             // Run n reaches a little over 1 km by its last second.
-            _runs[run - 1] = 600.0 + run * 100 + inStep * 120;
-            _phaseMs = (180 + inStep * 30) * 1000;
+            _runs[run - 1].metres = 600.0 + run * 100 + inStep * 120;
         } else if (_round > 0) {
             _shownSecs = (_inRest ? 40 : 185) + inStep;
         }
@@ -403,7 +409,7 @@ class HybridRoundsView extends WatchUi.DataField {
     private function totalRun() as Float {
         var total = 0.0;
         for (var i = 0; i < _runs.size(); i++) {
-            total += _runs[i];
+            total += _runs[i].metres;
         }
         return total;
     }
@@ -415,7 +421,7 @@ class HybridRoundsView extends WatchUi.DataField {
         }
         var i = _runs.size() - 1;
         if (i < MAX_RUNS) {
-            var metres = _runs[i].toNumber();
+            var metres = _runs[i].metres.toNumber();
             if (i < _fitRuns.size()) {
                 _fitRuns[i].setData(metres > 65534 ? 65534 : metres);
             }
@@ -510,7 +516,7 @@ class HybridRoundsView extends WatchUi.DataField {
                 : "STRENGTH " + strengthNumber(next));
             value = timeText(_shownSecs);
         } else if (isRunRound(_round)) {
-            var run = _runs.size() > 0 ? _runs[_runs.size() - 1] : 0.0;
+            var run = _runs.size() > 0 ? _runs[_runs.size() - 1].metres : 0.0;
             label = "RUN " + runNumber(_round);
             value = distanceText(run);
             unit = distanceUnit();

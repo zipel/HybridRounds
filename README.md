@@ -58,33 +58,31 @@ What to check:
 
 - Round changes come from `onTimerSplitStart` (API 5.2.2) and its split type, active or rest.
   If a Lap press brings no round event within 2 s, the lap itself alternates round and rest.
-- Run distance: GPS distance when HIIT records it, otherwise steps × a running step length,
-  whichever grew more during the run. The step length (`source/Stride.mc`) starts from the
-  "Average treadmill speed" setting and the height in the Garmin profile: at the usual
-  speed a 1.70 m runner takes about 168 steps a minute, so 12 km/h gives 1.19 m a step. Each 1%
-  more cadence counts as about 2% longer steps (within 0.6-1.4 times), and under 130 steps a
-  minute is walking (0.41 × height). General figures, not the user's: once the user's real step
-  length is learned for a pace (below), that replaces them.
+- Run distance: GPS distance when HIIT records it, otherwise steps × a step length, whichever is
+  more. The cadence comes from the steps of the last 10 seconds, as HIIT gives none; under 130 a minute
+  is walking (0.41 × the height in the Garmin profile). Until the user's real step length is learned
+  (below), the "Average treadmill speed" setting stands for their average cadence in the workout, and
+  each 1% more cadence counts as about 2% longer steps. Why: [docs/distance-model.md](docs/distance-model.md).
+- "Average treadmill speed" is a run's distance / its time, for example 1.2 km in 8 minutes = 9 km/h. If
+  it is 10% too low, runs come out about 10% short until something is learned.
 
 ## Distance correction
 
-After class, enter what the treadmill showed for Runs 1 to 4 in the field's settings. Leave a run at 0
-if you don't know it. An entry can be corrected until the next workout starts, which uses it and
-sets it back to 0. The field kept each run's step count and average
-cadence, so each entry gives your real step length for that run: distance / steps. It is learned
-per cadence band (under 150, 150s, 160s, 170s, 180+ steps per minute), as a step is longer the
-faster you run.
+After class, enter what the treadmill showed for Runs 1 to 4 in the field's settings. Leave out a run you
+don't know. Until the next workout starts, an entry can be seen there and corrected; the start of
+that workout uses it and clears it. The field kept each run's steps, so an entry tells it how long
+the steps really were. It learns that per cadence band (under 150, 150s, 160s, 170s, 180+ steps per
+minute), as a step is longer the faster you run.
 
-- A band with a learned length uses it, whatever the usual speed setting says: changing that
+- A band with a learned length uses it, whatever the speed setting says: changing that
   setting later doesn't undo what was learned.
 - A band with nothing learned yet uses the starting estimate, scaled the way the nearest learned
-  band differs from its estimate. With nothing learned at all, the starting estimate.
-- Each band averages its last 5 entries. An entry is used once and then cleared. A step under
-  0.4 m or over 2 m is taken as a typo and ignored. Runs measured by GPS are skipped.
-- Enter them before the next class: starting a new one replaces the saved step counts.
+  band differs from its estimate.
+- Each band averages its last 5 entries. A step under 0.4 m or over 2 m is taken as a typo and
+  ignored. Runs measured by GPS are skipped.
+- Enter them before the next class: its runs replace the ones kept from this class.
 - Values already saved in Garmin Connect stay as they were; what is learned applies to later
   classes.
-
 
 ## Removing a sideloaded build (forum reports, 2026-12-21)
 

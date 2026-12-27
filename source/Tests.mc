@@ -3,7 +3,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.Test;
 
-// Round tracking, run with ./build.sh test. Distance and drawing need a real activity.
+// Rounds, distance, calibration and settings, run with ./build.sh test. Drawing isn't tested.
 (:test)
 module Tests {
     function split(type as Number) as Activity.SplitInfo {
@@ -81,7 +81,7 @@ module Tests {
     (:test)
     function roundEventBeforeStart(logger as Test.Logger) as Boolean {
         resetCalibration();
-        Calibration.saveLastClass([[800, 165]] as Array<Array<Number>?>);
+        saveClass([[800.0, 0.0, [0, 0, 800, 0, 0]]]);
         var v = view(true);
         Application.Properties.setValue("Run1", 0.88);
         Application.Properties.setValue("StartWith", 0); // changed without telling the view
@@ -99,9 +99,13 @@ module Tests {
         return (a - b).abs() < 0.001;
     }
 
+    // a is within this share of b.
+    function within(a as Float?, b as Float, share as Float) as Boolean {
+        return a != null && (a - b).abs() <= b * share;
+    }
+
     function resetCalibration() as Void {
         Application.Storage.deleteValue("bandLengths");
-        Application.Storage.deleteValue("bandCadences");
         Application.Storage.deleteValue("bandCounts");
         for (var i = 1; i <= 4; i++) {
             Application.Properties.setValue("Run" + i, 0.0);
@@ -109,65 +113,180 @@ module Tests {
         Application.Storage.deleteValue("lastRuns");
     }
 
-    // Step length at a cadence for 1.70 m, with the usual speed given.
+    // Keeps runs as the last class's: [metres, walked, steps per band], [metres] for GPS, or
+    // [steps, average cadence] as saved before 2026-12-27.
+    function saveClass(runs as Array) as Void {
+        Calibration.saveLastClass(runs as Array<Array<Application.Storage.ValueType>?>);
+    }
+
+    // The next workout starts, with these distances entered (km).
+    function enter(kms as Array<Float>) as Void {
+        for (var i = 0; i < kms.size(); i++) {
+            Application.Properties.setValue("Run" + (i + 1), kms[i]);
+        }
+        Calibration.apply(1000.0, 165.0, 12.0);
+    }
+
+    // Step length at a cadence, with the usual speed given, for an own average cadence of 165.
     function step(cadence as Number, speedKmh as Float) as Float {
-        return Calibration.stepLength(Calibration.lengths(), Calibration.cadences(), cadence,
-            170.0, speedKmh);
+        return Calibration.stepLength(Calibration.lengths(), cadence, 165.0, speedKmh);
     }
 
     // Cadence bands: under 150, 150s, 160s, 170s, 180 and over (steps per minute).
-    // Assumes the simulator shows km (Settings > Units Display: metric).
     (:test)
     function calibrationPerRun(logger as Test.Logger) as Boolean {
         resetCalibration();
-        Calibration.apply(1000.0);
+        enter([] as Array<Float>);
         // Nothing learned: the starting estimate.
-        var ok = near(step(165, 12.0), Stride.length(165, 170.0, 12.0));
+        var ok = near(step(165, 12.0), Stride.length(165, 165.0, 12.0));
 
-        // Last class: Run 1 at 165 spm, 800 steps; Run 2 at 175 spm, 900 steps; Run 3 measured
-        // by GPS (null); no Run 4.
-        Calibration.saveLastClass([[800, 165], [900, 175], null] as Array<Array<Number>?>);
-        Application.Properties.setValue("Run1", 0.88); // 1.10 m a step
-        Application.Properties.setValue("Run2", 1.17); // 1.30 m a step
-        Application.Properties.setValue("Run3", 1.0);  // GPS run: cleared, nothing learned
-        Calibration.apply(1000.0);
+        // Last class: Run 1 with 800 steps in the 160s; Run 2 with 900 in the 170s and 30 m of
+        // walking; Run 3 measured by GPS; no Run 4.
+        saveClass([[800.0, 0.0, [0, 0, 800, 0, 0]], [1020.0, 30.0, [0, 0, 0, 900, 0]], [1000.0]]);
+        ok = ok && within(Calibration.measured(0), 800.0, 0.001) && within(Calibration.measured(1), 1020.0, 0.001)
+            && within(Calibration.measured(2), 1000.0, 0.001) && Calibration.measured(3) == null;
+        // The treadmill: 1.10 m a step in Run 1, 1.30 m in Run 2 without its walking.
+        enter([0.88, 1.20, 1.0, 1.0] as Array<Float>);
         logger.debug("165: " + step(165, 12.0) + " 175: " + step(175, 12.0) + " 155: " + step(155, 12.0));
         ok = ok && near(step(165, 12.0), 1.1) && near(step(175, 12.0), 1.3);
-        ok = ok && near(Application.Properties.getValue("Run1") as Float, 0.0);
-        ok = ok && near(Application.Properties.getValue("Run3") as Float, 0.0);
+        // All entries are cleared, also those of a GPS run and of a run that wasn't there.
+        for (var i = 1; i <= 4; i++) {
+            ok = ok && near(Application.Properties.getValue("Run" + i) as Float, 0.0);
+        }
 
         // Learned lengths don't change with the usual speed setting.
         ok = ok && near(step(165, 9.0), 1.1) && near(step(175, 15.0), 1.3);
-
         // A band with nothing learned (150s): the estimate there, scaled the way the nearest
-        // learned band (160s, learned at 165 spm) differs from its estimate.
-        var expected = Stride.length(155, 170.0, 12.0) * 1.1 / Stride.length(165, 170.0, 12.0);
-        ok = ok && near(step(155, 12.0), expected);
-        // Walking steps are never calibrated.
-        ok = ok && near(step(110, 12.0), Stride.length(110, 170.0, 12.0));
+        // learned band (160s, middle 165) differs from its estimate.
+        ok = ok && near(step(155, 12.0), Stride.length(155, 165.0, 12.0) * 1.1 / Stride.length(165, 165.0, 12.0));
 
         // Entering again without a new class changes nothing.
-        Application.Properties.setValue("Run1", 0.4);
-        Calibration.apply(1000.0);
+        enter([0.4] as Array<Float>);
         ok = ok && near(step(165, 12.0), 1.1);
 
-        // Next class, Run 1 at 162 spm: 1000 steps, 1.2 km. The band averages 1.1 and 1.2.
-        Calibration.saveLastClass([[1000, 162]] as Array<Array<Number>?>);
-        Application.Properties.setValue("Run1", 1.2);
-        Calibration.apply(1000.0);
+        // Next class, 1000 steps in the 160s: 1.2 km. The band averages 1.1 and 1.2.
+        saveClass([[1100.0, 0.0, [0, 0, 1000, 0, 0]]]);
+        enter([1.2] as Array<Float>);
         ok = ok && near(step(165, 12.0), 1.15);
+
+        // Two paces in one run, 10% short: both stretch by the same share. The few steps in the
+        // 180s say nothing.
+        saveClass([[1.0, 0.0, [0, 0, 500, 500, 40]]]);
+        var at185 = step(185, 12.0);
+        enter([1.1 * (500 * 1.15 + 500 * 1.3 + 40 * at185) / 1000.0] as Array<Float>);
+        logger.debug("two paces 165: " + step(165, 12.0) + " 175: " + step(175, 12.0));
+        ok = ok && near(step(165, 12.0), (1.15 * 2 + 1.15 * 1.1) / 3.0)
+            && near(step(175, 12.0), (1.3 + 1.3 * 1.1) / 2.0) && near(Calibration.lengths()[4], 0.0);
 
         // A typo (0.12 for 1.2: 0.12 m a step) is ignored.
-        Calibration.saveLastClass([[1000, 162]] as Array<Array<Number>?>);
-        Application.Properties.setValue("Run1", 0.12);
-        Calibration.apply(1000.0);
-        ok = ok && near(step(165, 12.0), 1.15);
+        var at165 = step(165, 12.0);
+        saveClass([[1100.0, 0.0, [0, 0, 1000, 0, 0]]]);
+        enter([0.12] as Array<Float>);
+        ok = ok && near(step(165, 12.0), at165);
 
-        // Reset clears what was learned.
+        // Runs saved before 2026-12-27: their average step serves for every band, until a class
+        // with bands says more.
         resetCalibration();
-        Calibration.apply(1000.0);
-        ok = ok && near(step(175, 12.0), Stride.length(175, 170.0, 12.0));
+        saveClass([[1500, 140], [1500, 150]]);
+        ok = ok && Calibration.measured(0) == null;
+        enter([1.5, 1.65] as Array<Float>); // 1.05 m a step
+        ok = ok && near(step(145, 12.0), 1.05) && near(step(185, 12.0), 1.05);
+        saveClass([[1000.0, 0.0, [0, 0, 1000, 0, 0]]]);
+        enter([1.2] as Array<Float>);
+        ok = ok && near(step(165, 12.0), 1.2) && near(step(185, 12.0), 1.05);
+
+        resetCalibration();
+        enter([] as Array<Float>);
+        ok = ok && near(step(175, 12.0), Stride.length(175, 165.0, 12.0));
         return ok;
+    }
+
+    // Seconds at a cadence, for measure(). Returns the watch's step count after them.
+    function go(v as HybridRoundsView, count as Float, secs as Number, cadence as Number, timerRuns as Boolean) as Float {
+        for (var i = 0; i < secs; i++) {
+            count += cadence / 60.0;
+            v.measure(count.toNumber(), 0.0, timerRuns);
+        }
+        return count;
+    }
+
+    // A short class, second by second: Run 1, Rest, Strength 1, Rest, Run 2. The runs have standing,
+    // three paces and walking. Returns what the field measured for the runs, in metres.
+    function shortClass(logger as Test.Logger) as Array<Float?> {
+        var v = view(false);
+        var c = go(v, 5000.0, 12, 40, true); // before the start: not counted
+        v.onTimerStart();
+        c = go(v, c, 10, 0, true);
+        c = go(v, c, 30, 155, true);
+        c = go(v, c, 30, 165, true);
+        c = go(v, c, 30, 178, true);
+        c = go(v, c, 20, 112, true);
+        v.onTimerStop();
+        var run1 = Calibration.measured(0);
+        c = go(v, c, 30, 165, false); // running on while the watch is paused: not counted
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
+        c = go(v, c, 20, 110, true); // nor walking off in Rest
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
+        c = go(v, c, 20, 60, true); // nor in Strength
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
+        c = go(v, c, 40, 165, true);
+        c = go(v, c, 40, 178, true);
+        c = go(v, c, 20, 185, true);
+        v.onTimerStop();
+        var runs = [Calibration.measured(0), Calibration.measured(1)] as Array<Float?>;
+        logger.debug("run 1 " + run1 + " " + runs);
+        return run1 != null && within(runs[0], run1, 0.0) ? runs : [null, null] as Array<Float?>;
+    }
+
+    // Uncalibrated, the distance follows the speed setting. Once the treadmill's distances are
+    // entered, the same runs come out right in the next class.
+    (:test)
+    function calibrationInTheNextClass(logger as Test.Logger) as Boolean {
+        resetCalibration();
+        Application.Properties.setValue("UsualSpeed", 9.0); // 2.5 m a second
+        var v = view(false);
+        v.onTimerStart();
+        go(v, 100.0, 600, 160, true);
+        v.onTimerStop();
+        logger.debug("run of 10 minutes at 9 km/h: " + Calibration.measured(0));
+        var ok = within(Calibration.measured(0), 1500.0, 0.05);
+
+        // This runner does 8.3 km/h at 155 steps a minute, 10 at 165, 12.5 at 178 and 13.9 at 185,
+        // and walks at 4.8. The runs of shortClass are then this long on the treadmill:
+        var real1 = (30 * 8.3 + 30 * 10.0 + 30 * 12.5 + 20 * 4.8) / 3.6;
+        var real2 = (40 * 10.0 + 40 * 12.5 + 20 * 13.9) / 3.6;
+        Application.Storage.deleteValue("lastRuns");
+        var first = shortClass(logger);
+        Application.Properties.setValue("Run1", real1 / 1000.0);
+        Application.Properties.setValue("Run2", real2 / 1000.0);
+        var second = shortClass(logger);
+        logger.debug("treadmill " + real1 + " " + real2);
+        ok = ok && !within(first[1], real2, 0.05); // there is something to correct
+        ok = ok && within(second[0], real1, 0.03) && within(second[1], real2, 0.03);
+        ok = ok && near(Settings.number("Run1"), 0.0) && near(Settings.number("Run2"), 0.0);
+
+        Application.Properties.setValue("UsualSpeed", 10.0);
+        resetCalibration();
+        return ok;
+    }
+
+    // Cadence from the step count of the last 10 seconds.
+    (:test)
+    function cadenceFromSteps(logger as Test.Logger) as Boolean {
+        var c = new StepCadence();
+        var ok = c.add(9000) == 0 && c.perMinute() == 0;
+        ok = ok && c.add(9003) == 3 && c.perMinute() == 180;
+        for (var i = 1; i <= 30; i++) {
+            c.add(9003 + i * 8 / 3);
+        }
+        logger.debug("160 a minute: " + c.perMinute());
+        ok = ok && (c.perMinute() - 160).abs() <= 6;
+        ok = ok && c.add(4) == 0 && c.add(7) == 3; // midnight: the watch counts from 0 again
+        for (var i = 0; i < 10; i++) {
+            c.add(7);
+        }
+        return ok && c.perMinute() == 0;
     }
 
     // The settings menu's numbers, and that an entry stays until the next workout starts.
@@ -186,7 +305,7 @@ module Tests {
         }
 
         resetCalibration();
-        Calibration.saveLastClass([[800, 165]] as Array<Array<Number>?>);
+        saveClass([[800.0, 0.0, [0, 0, 800, 0, 0]]]);
         var v = view(true);
         Application.Properties.setValue("Run1", 0.88);
         v.loadSettings();
@@ -218,23 +337,23 @@ module Tests {
         return ok;
     }
 
-    // The starting step length for 1.70 m at a usual 12 km/h.
+    // The starting step length, for an average of 12 km/h.
     (:test)
     function strideModel(logger as Test.Logger) as Boolean {
-        var c0 = Stride.usualCadence(170.0, 12.0);
-        var atUsual = Stride.length(168, 170.0, 12.0);
-        var faster = Stride.length(176, 170.0, 12.0);  // about 5% more cadence
-        var walking = Stride.length(110, 170.0, 12.0);
-        var silly = Stride.length(260, 170.0, 12.0);    // a cadence glitch
-        logger.debug("c0 " + c0 + " usual " + atUsual + " faster " + faster + " walk " + walking + " max " + silly);
+        var own = Stride.typicalCadence(170.0, 12.0);
+        var atOwn = Stride.length(168, own, 12.0);
+        var faster = Stride.length(176, own, 12.0); // about 5% more cadence
+        var silly = Stride.length(260, own, 12.0);  // a cadence glitch
+        logger.debug("own " + own + " at own " + atOwn + " faster " + faster + " max " + silly);
         // 200 m a minute at 168 steps: 1.19 m.
-        var ok = near(c0, 168.0) && (atUsual - 1.19).abs() < 0.01;
-        // 5% more cadence: about 10% longer steps, 12% faster.
-        ok = ok && (faster / atUsual - 1.095).abs() < 0.01;
-        ok = ok && (walking - 0.697).abs() < 0.01;
-        ok = ok && (silly / atUsual - 1.4).abs() < 0.01;
+        var ok = near(own, 168.0) && (atOwn - 1.19).abs() < 0.01;
+        // 5% more cadence: about 10% longer steps.
+        ok = ok && (faster / atOwn - 1.095).abs() < 0.01;
+        ok = ok && (silly / atOwn - 1.4).abs() < 0.01;
+        // Someone who takes more steps at the same speed takes shorter ones.
+        ok = ok && near(Stride.length(180, 180.0, 12.0) * 180, atOwn * 168);
+        ok = ok && (Stride.walkLength(170.0) - 0.697).abs() < 0.01;
         // A taller runner at the same speed: fewer, longer steps.
-        ok = ok && Stride.usualCadence(190.0, 12.0) < c0;
-        return ok;
+        return ok && Stride.typicalCadence(190.0, 12.0) < own;
     }
 }
