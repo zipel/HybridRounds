@@ -56,7 +56,7 @@ settings are shared with the unit tests, which leave "Start with" on Strength.
    (the large one).
 3. Settings: on the watch, look in HIIT's settings for Connect IQ Fields > Hybrid Rounds. Start with, Treadmill
    avg speed, Run 1-4 on treadmill (see The treadmill's distances) and Show test info. Numbers are entered digit
-   by digit: Up and Down change the blue digit, Start goes on and saves at the end, Back goes back. In the
+   by digit: Up and Down, swipes or taps on the arrows change the blue digit, Start or a tap on the number goes on and saves at the end, Back goes back. In the
    phone's Connect IQ app you type them, with the decimal sign your phone uses: 1.50 or 1,50.
 4. "Show test info" adds `L<laps> S<round events> #<last round type> <step length in use>` to the
    label line. It helps when a phase doesn't change on a Lap press or a distance looks wrong; otherwise
@@ -78,7 +78,8 @@ In the class: each run's distance against the treadmill's.
 ## How it works
 
 - Round changes come from `onTimerSplitStart` (API 5.2.2) and its split type, active or rest.
-  If a Lap press brings no round event within 2 s, the lap itself alternates round and rest.
+  HIIT sends none when a rest starts, so a Lap press in a round shows Rest at once. A Lap press in a rest waits
+  up to 2 s for the event, then starts the next round itself.
 - Run distance: GPS distance when HIIT records it, otherwise steps × a step length, whichever is
   more. The cadence comes from the steps of the last 10 seconds, as HIIT gives none; under 130 a minute
   is walking (0.41 × the height in the Garmin profile). Until the user's real step length is learned

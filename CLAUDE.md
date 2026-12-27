@@ -16,7 +16,7 @@ What it showed, and what was changed the same day:
 
 - **Rounds work**: Strength, Rest and Run follow the Lap presses. HIIT sends a round event of type 14
   (`SPLIT_TYPE_WORKOUT_ROUND`) when a round starts and none when Rest starts, so Rest comes from the
-  lap fallback, 2 s late; its time counts from the Lap press. The first round event comes before
+  Lap press itself (at once since 0.9.2; 2 s late before, too slow for the owner). The first round event comes before
   `onTimerStart`, so whichever comes first starts the workout.
 - **Distances were 10% and 14% short**, nothing learned yet. Cadence now comes from the last 10 seconds of
   steps, and the calibration was rebuilt (`docs/distance-model.md`).
@@ -40,11 +40,12 @@ the runs that didn't take place are hidden. The measuring wasn't tested: the fil
 other try. Next: the next class. A beta starts with nothing learned,
 as its saved data is its own; the USB build also uses the distances entered after the first class. Open questions:
 
-- Do the digits visibly change at every press (the entries came out right, the owner didn't say)? Do the settings
+- 0.9.2 (2026-12-28), simulator only so far: can the arrows be tapped on the watch, and does Rest show without a
+  wait? (Buttons and swipes change the digits at once on the watch.) Do the settings
   open after Stop, too? Does the phone show the example with the decimal sign, and do decimals typed there arrive
   (the owner's Garmin Connect writes them with a comma)?
-- The owner left the speed setting at 10 km/h. The first class averaged about 8.5 (9.2 without the seconds with no
-  new steps), so Run 1 may come out 8-18% too long until its treadmill distance is entered.
+- The owner keeps the speed setting at 10 km/h, their usual average; the first class (about 8.5, or 9.2 without the
+  seconds with no new steps) was a weak day. On such a day Run 1 comes out too long until its distance is entered.
 - In the class: how far off is each run from the treadmill's? One class is enough to judge the calibration: the file
   has the steps in every record (developer field 13), so it can be learned from one run and checked on the others.
 

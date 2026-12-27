@@ -6,7 +6,7 @@ beta gets isn't known yet (2026-12-27).
 
 | Question | Answer |
 |---|---|
-| Version | 0.9.1 (as in `manifest.xml`) |
+| Version | 0.9.2 (as in `manifest.xml`) |
 | Category | Gym (data fields have their own list, without Health & Fitness; second choice: Training) |
 | Cover image | `store/beta-cover.png` (500 x 500) |
 | Screenshot | `store/beta-screenshot.png` (454 x 454) |

@@ -58,6 +58,29 @@ module Tests {
         return ok;
     }
 
+    // Rest shows at the Lap press itself, as HIIT sends no event for it. Other events that could
+    // follow the press don't upset the rounds.
+    (:test)
+    function restAtLapPress(logger as Test.Logger) as Boolean {
+        var v = view(true);
+        v.onTimerStart();
+        v.onTimerLap();
+        var ok = expect(logger, v, "REST · NEXT: RUN 1", "0:00");
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST)); // a rest event after all
+        ok = expect(logger, v, "REST · NEXT: RUN 1", "0:00") && ok;
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_WORKOUT_ROUND));
+        ok = expect(logger, v, "RUN 1", "0.00") && ok;
+        v.onTimerLap(); // the press the event belongs to
+        ok = expect(logger, v, "RUN 1", "0.00") && ok;
+
+        // Straight from one round to the next, the press before the event.
+        v = view(false);
+        v.onTimerStart();
+        v.onTimerLap();
+        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_WORKOUT_ROUND));
+        return expect(logger, v, "STRENGTH 1", "0:00") && ok;
+    }
+
     // The phase's time, rounded to the nearest second of the activity timer.
     (:test)
     function phaseTimeFollowsTimer(logger as Test.Logger) as Boolean {
@@ -396,6 +419,10 @@ module Tests {
         ok = ok && near(n.value(), 3.0);
         n.change(-1);
         ok = ok && near(n.value(), 30.0);
+
+        // Taps, on a screen 454 high: the arrows are at 145 and 309.
+        ok = ok && NumberEntry.tapped(145, 454) == 1 && NumberEntry.tapped(227, 454) == 0
+            && NumberEntry.tapped(309, 454) == -1;
 
         new SettingsMenu(); // builds without errors
         Application.Properties.setValue("UsualSpeed", 10.0);

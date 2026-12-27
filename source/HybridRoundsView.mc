@@ -16,7 +16,7 @@ import Toybox.WatchUi;
 // length in use to the label line. First class: 2026-12-27.
 class HybridRoundsView extends WatchUi.DataField {
     private const MAX_RUNS = 8;
-    // A lap with no round event within this long moves the phase on by itself (milliseconds).
+    // How long a Lap press and a round event can lie apart and still belong together (milliseconds).
     private const LAP_WAIT_MS = 2000;
 
     // Settings
@@ -265,8 +265,8 @@ class HybridRoundsView extends WatchUi.DataField {
 
     // at: the activity timer when the rest began.
     private function startRest(at as Number) as Void {
-        if (_round == 0) {
-            return; // a rest before any round: nothing to end
+        if (_round == 0 || _inRest) {
+            return; // nothing to end, or the Lap press has shown this rest already
         }
         endRun();
         _inRest = true;
@@ -347,16 +347,26 @@ class HybridRoundsView extends WatchUi.DataField {
 
     function onTimerLap() as Void {
         _laps += 1;
-        // If the watch sends a round event for this press, that one decides. Wait for it.
+        // A round event just before belongs to this press and has done its work.
         // (System.getTimer() can be negative on a watch that has been on for weeks.)
         var split = _lastSplitAt;
-        if (split == null || System.getTimer() - split > LAP_WAIT_MS) {
-            _pendingLapAt = System.getTimer();
-            _lapTimer = timerNow();
+        if (split != null && System.getTimer() - split <= LAP_WAIT_MS) {
+            return;
         }
+        if (_round > 0 && !_inRest) {
+            // HIIT sends no event when a rest starts, so show it at once (2 s of waiting for one
+            // was too slow for the owner, 2026-12-28). If an active round's event does follow, it
+            // starts the next round from here.
+            startRest(timerNow());
+            WatchUi.requestUpdate();
+            return;
+        }
+        // After a rest, HIIT sends an event: wait for that.
+        _pendingLapAt = System.getTimer();
+        _lapTimer = timerNow();
     }
 
-    // A lap that no round event explained: alternate round and rest.
+    // A lap in a rest that no round event followed: the next round, from the press.
     private function applyPendingLap() as Void {
         var at = _pendingLapAt;
         if (at == null || System.getTimer() - at < LAP_WAIT_MS) {
@@ -364,9 +374,7 @@ class HybridRoundsView extends WatchUi.DataField {
         }
         _pendingLapAt = null;
         if (_inRest || _round == 0) {
-            nextActiveRound(timerNow());
-        } else {
-            startRest(_lapTimer); // the wait above counts as rest
+            nextActiveRound(_lapTimer);
         }
     }
 
