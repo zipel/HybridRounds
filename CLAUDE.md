@@ -70,6 +70,8 @@ restart it (shared rules).
 - `resources/fit.xml`: saved values. Ids match `createField` in the view; never reuse one (9-12 are
   used up, 0 and 5-8 too). 30 of the 32 bytes per message are used in the session, 2 in the records. Id 13, the
   steps, is for checking the distances.
+- `tools/fit/`: Python scripts for activity files: `fitdump.py` (read), `replay.py` (work a class out again from its steps),
+  `set_distance.py` (fill in Garmin's Distance and name the rounds; its result has to replace the original by hand)
 - `docs/`: `research.md` (why a data field), `competitors-data-fields.md`, `hiit-fit-file.md` (what HIIT records),
   `cadence-and-steps.md`, `distance-model.md` (how distance and calibration work, and why), `multisport.md` (Garmin's
   own way to record such a class, declined),

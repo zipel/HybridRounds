@@ -53,3 +53,11 @@ From the SDK 9.3.1 docs and Connect IQ forum reports; nothing here was tried on 
 - The same thread: in the Garmin Connect phone app, most activities have a copy option in their three-dot menu.
 - Some activities can't be copied, such as [Meditation](https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-web/420107/want-to-copy-meditation-activity).
   No report found about HIIT, nor why the watch leaves it out.
+
+## Would an app be better after all? (2026-12-28)
+
+The owner asked again. For an app: no HIIT copy and no data screens to set up; it could open the number screen by itself after
+each run, which a data field can't; and it has the whole screen. Against: Garmin's round list with the rests is lost,
+pop-ups and heart rate screens have to be built, and it's a much bigger project. It couldn't fill in Garmin's Distance or a
+round's exercise either ([data-field-limits.md](data-field-limits.md)). Suggested to the owner: release the data field first, and
+think of an app only if people struggle with the setup.
