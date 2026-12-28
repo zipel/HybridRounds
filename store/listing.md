@@ -7,11 +7,10 @@ Headings in sentence case.
 ## Store form
 
 - Type: data field. Version 1.0.0, set in `manifest.xml`. A new entry, not a beta.
-- What's new, to paste as is:
+- What's new, as uploaded:
 
   ```text
-  1.0.0:
-  - First release
+  1.0.0: First release
   ```
 
 - Category: Training (owner, 2026-12-28), where the other HIIT fields are (`docs/competitors-data-fields.md`).
@@ -19,6 +18,8 @@ Headings in sentence case.
 - "Does your app collect user data?": No. The field has no internet permission, so it sends nothing anywhere. What it saves goes
   into the watch's own activity. If the form still takes a privacy link: https://zipel.github.io/hybridrounds/privacy
 - ANT+ profiles: No.
+- Activity types to associate with the data field: HIIT only (owner, 2026-12-28).
+- App Migration ("Allow the app store to add support for newly compatible devices?"): Yes (owner, 2026-12-28).
 - Devices: 33 watches, from the `.iq`. Language: English.
 - Upload `bin/HybridRounds.iq` from `./build.sh export`.
 
@@ -105,6 +106,7 @@ up. `tools/store-screenshots/hero.sh` renders the hero, square and cover.
 - [x] Layout seen in the simulator: fēnix 8 47mm, fēnix 8 Solar 47mm, Forerunner 70, Venu X1 (2026-12-28)
 - [x] Privacy notice published at https://zipel.github.io/hybridrounds/privacy (2026-12-28)
 - [x] `./build.sh export`: `bin/HybridRounds.iq`, 1.0.0, 0.8 MB, all 33 watches (2026-12-28)
-- [ ] Upload `bin/HybridRounds.iq` with the texts and images above
+- [x] Uploaded by the owner: 1.0.0 (2026-12-28). Waiting for Garmin's review
+- [ ] Approved and in the store
 - [ ] Not checked: how close the reworked distances are in a class; whether HIIT on the other watches sends the same round events
       and updates steps as often; how Garmin Connect shows the pace (needs an install from the store)

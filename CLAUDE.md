@@ -11,8 +11,8 @@ strength. It works out run distance, which HIIT doesn't measure, and names the r
 
 ## Status (2026-12-28)
 
-Version 1.0.0, for the 33 watches with API 5.2.2 and enough memory (owner chose all newer watches), is ready to upload: texts,
-form answers and images are in `store/listing.md`. Only the owner's fēnix 8 47mm has been tried in a class. The first class was on 2026-12-27, with a build copied over USB.
+Version 1.0.0, for the 33 watches with API 5.2.2 and enough memory (owner chose all newer watches), was uploaded to the store by the owner on
+2026-12-28 and waits for Garmin's review: texts, form answers and images are in `store/listing.md`. Only the owner's fēnix 8 47mm has been tried in a class. The first class was on 2026-12-27, with a build copied over USB.
 What it showed, and what was changed the same day:
 
 - **Rounds work**: Strength, Rest and Run follow the Lap presses. HIIT sends a round event of type 14
@@ -110,7 +110,7 @@ restart it (shared rules).
   1-4 entries. So a "No runs" choice for "Start with" isn't needed for now. The field works in the
   copy (first class). The copy's name becomes the activity's name in Garmin Connect.
 
-## Before a store release
+## The store release
 
 The hidden steps value (id 13) stays, to check and improve the distances (owner, 2026-12-28). What's left is in the checklist at the
 end of `store/listing.md`. The other watches' layouts were seen in the simulator only; some may report steps late or in bursts
