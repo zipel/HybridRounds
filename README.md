@@ -12,7 +12,7 @@ number Garmin's fields don't have:
 | Strength | STRENGTH 2 | This round's time, 0:00 |
 
 Rounds alternate strictly from the "Start with" setting (Run or Strength). It saves the total
-run distance and Runs 1 to 8 to the activity. Garmin Connect shows them in the activity's Connect IQ
+run distance, and the distance and pace of Runs 1 to 4, to the activity (later runs only count in the total). Garmin Connect shows them in the activity's Connect IQ
 section when the field was installed from the Connect IQ store.
 
 Status, 2026-12-27: a test build for the fēnix 8 47mm only. In its first class the phases

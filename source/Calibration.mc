@@ -5,6 +5,7 @@ import Toybox.Lang;
 class RunLog {
     var metres as Float = 0.0; // the distance shown and saved
     var gps as Boolean = false; // GPS measured it, not steps
+    var millis as Number = 0;   // its time, without pauses
     private var _walked as Float = 0.0; // metres of walking steps
     private var _ran as Float = 0.0;    // metres of running steps
     private var _steps as Array<Number> = [0, 0, 0, 0, 0] as Array<Number>; // running, per cadence band

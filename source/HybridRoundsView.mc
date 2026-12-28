@@ -12,7 +12,10 @@ import Toybox.WatchUi;
 // Run...), measures each run's distance, shows the number Garmin lacks for the current
 // phase, and saves the run distances to the activity.
 class HybridRoundsView extends WatchUi.DataField {
-    private const MAX_RUNS = 8;
+    // Runs saved one by one, with distance and pace. A data field gets 32 bytes in the activity's
+    // summary: 2 for the total, and 2 + 5 for each of these. Later runs count only in the total.
+    private const SAVED_RUNS = 4;
+    private const PACE_SIZE = 5; // "5:36" and the byte that ends a text
     // How long a Lap press and a round event can lie apart and still belong together (milliseconds).
     private const LAP_WAIT_MS = 2000;
 
@@ -59,6 +62,7 @@ class HybridRoundsView extends WatchUi.DataField {
     // Saved to the activity
     private var _fitTotal as FitContributor.Field?;
     private var _fitRuns as Array<FitContributor.Field> = [] as Array<FitContributor.Field>;
+    private var _fitPaces as Array<FitContributor.Field> = [] as Array<FitContributor.Field>;
     private var _fitSteps as FitContributor.Field?;
 
     // saveToActivity is false in unit tests, where createField isn't available.
@@ -72,9 +76,12 @@ class HybridRoundsView extends WatchUi.DataField {
         // Whole metres: Garmin Connect on iPhone has rounded a value in km (docs/data-field-limits.md).
         _fitTotal = createField("run_total", 14, FitContributor.DATA_TYPE_UINT16,
             {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "m"});
-        for (var i = 0; i < MAX_RUNS; i++) {
+        for (var i = 0; i < SAVED_RUNS; i++) {
             _fitRuns.add(createField("run_" + (i + 1), i + 1, FitContributor.DATA_TYPE_UINT16,
                 {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "m"}));
+            // As text, 5:36: Garmin Connect on iPhone has rounded decimals to whole numbers.
+            _fitPaces.add(createField("pace_" + (i + 1), i + 15, FitContributor.DATA_TYPE_STRING,
+                {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "min/km", :count => PACE_SIZE}));
         }
         // With the steps in every record, a class can be worked out again afterwards.
         _fitSteps = createField("steps", 13, FitContributor.DATA_TYPE_UINT16,
@@ -202,7 +209,7 @@ class HybridRoundsView extends WatchUi.DataField {
                 at = 0; // the timer starts at 0, even if the event comes a little late
             }
         }
-        endRun();
+        endRun(at);
         _round += 1;
         _inRest = false;
         _activeSplitThisRound = false;
@@ -258,14 +265,16 @@ class HybridRoundsView extends WatchUi.DataField {
         if (_round == 0 || _inRest) {
             return; // nothing to end, or the Lap press has shown this rest already
         }
-        endRun();
+        endRun(at);
         _inRest = true;
         startPhaseClock(at);
     }
 
-    private function endRun() as Void {
+    private function endRun(at as Number) as Void {
         if (_measuring) {
             _measuring = false;
+            _runs[_runs.size() - 1].millis = at - _phaseStartTimer;
+            saveToFit();
             saveLastClass();
         }
     }
@@ -385,6 +394,9 @@ class HybridRoundsView extends WatchUi.DataField {
         // compute also runs while the timer is stopped: then the timer hasn't moved.
         var steps = ActivityMonitor.getInfo().steps;
         if (steps != null) {
+            if (_measuring) {
+                _runs[_runs.size() - 1].millis = timer - _phaseStartTimer;
+            }
             measure(steps, gpsDistance(info), timer != _lastTimer);
         }
         _lastTimer = timer;
@@ -477,12 +489,27 @@ class HybridRoundsView extends WatchUi.DataField {
             total += metres;
             if (i < _fitRuns.size()) {
                 _fitRuns[i].setData(fitMetres(metres));
+                _fitPaces[i].setData(paceText(metres, _runs[i].millis));
             }
         }
         var fitTotal = _fitTotal;
         if (fitTotal != null) {
             fitTotal.setData(fitMetres(total));
         }
+    }
+
+    // Minutes per km, 5:36, from Lap to Lap. From 10 minutes on, which is walking, only the minutes: there's
+    // no room for more (PACE_SIZE). Empty for a run too short to say.
+    function paceText(metres as Float, millis as Number) as String {
+        if (metres < 50.0 || millis <= 0) {
+            return "";
+        }
+        var secs = (millis / metres + 0.5).toNumber(); // thousandths of a second per metre
+        if (secs < 600) {
+            return timeText(secs);
+        }
+        var mins = (secs + 30) / 60;
+        return mins < 100 ? mins.toString() : "";
     }
 
     // Whole metres that fit a UINT16 value (65535 means none).

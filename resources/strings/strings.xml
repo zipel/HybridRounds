@@ -31,12 +31,13 @@
     <string id="FitRun2">Run 2 distance</string>
     <string id="FitRun3">Run 3 distance</string>
     <string id="FitRun4">Run 4 distance</string>
-    <string id="FitRun5">Run 5 distance</string>
-    <string id="FitRun6">Run 6 distance</string>
-    <string id="FitRun7">Run 7 distance</string>
-    <string id="FitRun8">Run 8 distance</string>
+    <string id="FitPace1">Run 1 pace</string>
+    <string id="FitPace2">Run 2 pace</string>
+    <string id="FitPace3">Run 3 pace</string>
+    <string id="FitPace4">Run 4 pace</string>
     <string id="FitM">m</string>
-    <!-- Test build: written to the file, not shown. -->
+    <string id="FitPaceUnit">min/km</string>
+    <!-- Written to the file, not shown. -->
     <string id="FitSteps">Steps</string>
     <string id="FitStepsUnit">steps</string>
 </strings>

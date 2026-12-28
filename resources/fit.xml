@@ -2,31 +2,32 @@
     <!-- Session values, listed in Garmin Connect's Connect IQ section. That needs both
          displayInActivitySummary="true" and an install from the store: a build
          copied over USB writes them to the file, but Garmin Connect doesn't show them. A data field
-         gets 32 bytes per message type: here nine 2-byte values. Runs past 8 count only in the
-         total. -->
+         gets 32 bytes per message type: here five 2-byte values and four texts of 5 bytes. Runs past 4 count
+         only in the total. -->
     <fitField id="14" displayInActivitySummary="true" sortOrder="0" precision="0"
         dataLabel="@Strings.FitTotal" unitLabel="@Strings.FitM" />
     <fitField id="1" displayInActivitySummary="true" sortOrder="1" precision="0"
         dataLabel="@Strings.FitRun1" unitLabel="@Strings.FitM" />
-    <fitField id="2" displayInActivitySummary="true" sortOrder="2" precision="0"
+    <fitField id="15" displayInActivitySummary="true" sortOrder="2"
+        dataLabel="@Strings.FitPace1" unitLabel="@Strings.FitPaceUnit" />
+    <fitField id="2" displayInActivitySummary="true" sortOrder="3" precision="0"
         dataLabel="@Strings.FitRun2" unitLabel="@Strings.FitM" />
-    <fitField id="3" displayInActivitySummary="true" sortOrder="3" precision="0"
+    <fitField id="16" displayInActivitySummary="true" sortOrder="4"
+        dataLabel="@Strings.FitPace2" unitLabel="@Strings.FitPaceUnit" />
+    <fitField id="3" displayInActivitySummary="true" sortOrder="5" precision="0"
         dataLabel="@Strings.FitRun3" unitLabel="@Strings.FitM" />
-    <fitField id="4" displayInActivitySummary="true" sortOrder="4" precision="0"
+    <fitField id="17" displayInActivitySummary="true" sortOrder="6"
+        dataLabel="@Strings.FitPace3" unitLabel="@Strings.FitPaceUnit" />
+    <fitField id="4" displayInActivitySummary="true" sortOrder="7" precision="0"
         dataLabel="@Strings.FitRun4" unitLabel="@Strings.FitM" />
-    <fitField id="5" displayInActivitySummary="true" sortOrder="5" precision="0"
-        dataLabel="@Strings.FitRun5" unitLabel="@Strings.FitM" />
-    <fitField id="6" displayInActivitySummary="true" sortOrder="6" precision="0"
-        dataLabel="@Strings.FitRun6" unitLabel="@Strings.FitM" />
-    <fitField id="7" displayInActivitySummary="true" sortOrder="7" precision="0"
-        dataLabel="@Strings.FitRun7" unitLabel="@Strings.FitM" />
-    <fitField id="8" displayInActivitySummary="true" sortOrder="8" precision="0"
-        dataLabel="@Strings.FitRun8" unitLabel="@Strings.FitM" />
+    <fitField id="18" displayInActivitySummary="true" sortOrder="8"
+        dataLabel="@Strings.FitPace4" unitLabel="@Strings.FitPaceUnit" />
 
-    <!-- Don't use these again: id 0 was the total in km, 9 to 12 the test values (until 2026-12-27). -->
+    <!-- Don't use these again: id 0 was the total in km, 9 to 12 the test values (until 2026-12-27),
+         5 to 8 the distances of Runs 5 to 8 (until 2026-12-28). -->
 
-    <!-- Kept for checking the distances (owner, 2026-12-28): the steps since the workout began, in every record, to work a class out again
-         afterwards. Not shown in Garmin Connect. -->
+    <!-- Kept for checking the distances (owner, 2026-12-28): the steps since the workout began, in every
+         record, to work a class out again afterwards. Not shown in Garmin Connect. -->
     <fitField id="13" displayInChart="false" sortOrder="13" precision="0"
         dataLabel="@Strings.FitSteps" unitLabel="@Strings.FitStepsUnit" />
 </fitContributions>

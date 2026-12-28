@@ -297,6 +297,22 @@ module Tests {
         Application.Properties.setValue("Run" + run, km);
     }
 
+    // A run's pace as saved: at most 4 characters, as there's no room for more.
+    (:test)
+    function paceOfARun(logger as Test.Logger) as Boolean {
+        var v = view(false);
+        // Metres, milliseconds, pace.
+        var cases = [[1500.0, 504000, "5:36"], [1000.0, 359600, "6:00"], [1000.0, 599400, "9:59"], [1000.0, 599600, "10"],
+            [400.0, 300000, "13"], [1000.0, 185000, "3:05"], [49.0, 20000, ""], [60.0, 600000, ""], [1000.0, 0, ""]];
+        var ok = true;
+        for (var i = 0; i < cases.size(); i++) {
+            var pace = v.paceText(cases[i][0] as Float, cases[i][1] as Number);
+            logger.debug("pace " + pace);
+            ok = ok && pace.equals(cases[i][2] as String) && pace.length() <= 4;
+        }
+        return ok;
+    }
+
     // Distances entered before the workout is saved go into the activity, and teach the next runs.
     (:test)
     function entriesBeforeSaving(logger as Test.Logger) as Boolean {

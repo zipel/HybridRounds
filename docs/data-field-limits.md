@@ -151,18 +151,15 @@ lower-left button > the activity's settings > Rename
 ([fēnix 8 manual](https://www8.garmin.com/manuals/webhelp/GUID-EECCAC99-90D6-4AB1-9A3A-EC433D3365E2/EN-US/GUID-3BFA3493-11F9-4CCC-8394-6440CE6A93D7.html)).
 Activities after that get the new name.
 
-## Pace or speed per run: possible, but space is short
+## Pace per run
 
-Asked by the owner on 2026-12-28, not built yet. A data field gets 32 bytes in the activity's summary (SDK docs,
-`createField`); the total and eight run distances use 18.
+Saved for Runs 1 to 4 since 2026-12-28 (owner). A data field gets 32 bytes in the activity's summary (SDK docs,
+`createField`): 2 for the total, 2 for each run's distance and 5 for its pace make 30. All eight runs wouldn't fit, and
+the owner's classes have four at most.
 
-| Option | Bytes | What goes |
-|---|---|---|
-| One average over all runs | 22-24 | Nothing |
-| Pace or speed for Runs 1-4 | 26-34 | The distances of Runs 5-8, still in the total |
-| Pace or speed for all eight runs | 40 and more | Doesn't fit |
-
-Pace is best saved as text ("5:36"): Garmin Connect on iPhone has rounded decimals such as 9.4 km/h to whole numbers
-([bug report](https://forums.garmin.com/developer/connect-iq/i/bug-reports/precision-for-ciq-float-fields-at-the-summary-of-the-activity-does-not-work),
-2022 to 2025). Whether it shows such a text as it is hasn't been tried. The average runs from Lap to Lap, so it includes
-getting on the treadmill.
+- It's text ("5:36"), as Garmin Connect on iPhone has rounded decimals to whole numbers
+  ([bug report](https://forums.garmin.com/developer/connect-iq/i/bug-reports/precision-for-ciq-float-fields-at-the-summary-of-the-activity-does-not-work),
+  2022 to 2025). Always per km, as the unit can't change with the watch's. From 10 minutes on only the minutes, "12".
+- It runs from Lap to Lap, without pauses, and follows a typed distance.
+- In a class played in the simulator, the file held both paces; the runs that didn't take place had an empty text. How Garmin
+  Connect shows the text, and whether it hides the empty ones, needs an install from the store: not seen yet.
