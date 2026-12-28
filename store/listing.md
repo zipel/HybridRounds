@@ -71,7 +71,6 @@ Good to know
 • The runs have their own values in the activity. The activity's own distance stays at 0 without GPS.
 • Runs after the fourth count in the total only. Pace is always per km.
 • Runs and strength have to alternate. If you also do HIIT without runs, keep a separate copy of the activity for your classes.
-• I use it on a fēnix 8 47mm. I haven't tried it in a class on the other watches, so tell me if something looks off on yours.
 • The app is in English.
 
 Feel free to contact me with requests on updates and new features!
