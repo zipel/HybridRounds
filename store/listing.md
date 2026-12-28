@@ -107,6 +107,6 @@ up. `tools/store-screenshots/hero.sh` renders the hero, square and cover.
 - [x] Privacy notice published at https://zipel.github.io/hybridrounds/privacy (2026-12-28)
 - [x] `./build.sh export`: `bin/HybridRounds.iq`, 1.0.0, 0.8 MB, all 33 watches (2026-12-28)
 - [x] Uploaded by the owner: 1.0.0 (2026-12-28). Waiting for Garmin's review
-- [ ] Approved and in the store
+- [ ] Approved and in the store: https://apps.garmin.com/apps/a0c59e73-9dfb-40c0-853e-6b5289cd8a5f
 - [ ] Not checked: how close the reworked distances are in a class; whether HIIT on the other watches sends the same round events
       and updates steps as often; how Garmin Connect shows the pace (needs an install from the store)
