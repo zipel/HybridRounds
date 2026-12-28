@@ -14,7 +14,7 @@ Headings in sentence case.
   - First release
   ```
 
-- Category: Gym. Data fields have no Health & Fitness.
+- Category: Training (owner, 2026-12-28), where the other HIIT fields are (`docs/competitors-data-fields.md`).
 - Price: free. Monetization: No (no payment, tips or donation link).
 - "Does your app collect user data?": No. The field has no internet permission, so it sends nothing anywhere. What it saves goes
   into the watch's own activity. If the form still takes a privacy link: https://zipel.github.io/hybridrounds/privacy
@@ -24,7 +24,7 @@ Headings in sentence case.
 
 ## Title
 
-Hybrid Rounds - Treadmill Run Distance for HIIT
+Hybrid Rounds - Run & Strength for HIIT Classes
 
 ## Short description
 

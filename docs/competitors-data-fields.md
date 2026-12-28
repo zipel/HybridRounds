@@ -66,6 +66,13 @@ FocusGym shows that a free, well-made data field for gym sessions can reach 50,0
   Treadmill or Indoor Run, and adds them to Garmin Connect. Other treadmill-link fields:
   FTMSTreadmill (paid, 1,000), Fitness7 Treadmill Link, TreadmillBridge.
 
+## Store categories, 2026-12-28
+
+From the store's public data. The HIIT fields are in Training: HIIT Field, HIIT Timer, Better HIIT Datafield, Pyramid HIIT. The
+run + strength fields are spread out: Training (Evolve5 Training, Compromised Run Pacer), Running (Hyrox Field, HYROX Pro), Gym
+(ROX STAR Cockpit), and an unnamed one (id 176, Race Pacer for HYROX). Fields for strength only are in Gym (FocusGym, Strength Set
+Counter, Strength Compagnon, Biometrix). So Hybrid Rounds goes in Training (owner).
+
 ## What this means for Hybrid Rounds
 
 - **Gap:** no free, generic run + strength field for Garmin's HIIT that works for any class
