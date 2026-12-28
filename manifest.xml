@@ -1,16 +1,49 @@
 <?xml version="1.0"?>
 <!--
     Hybrid Rounds: a data field for Garmin's own HIIT activity, for classes that mix runs and
-    strength (CrossFit, Hyrox, Barry's). Test build, 2026-12-20: fenix 8 47mm only, as the
-    round events it follows (onTimerSplitStart, API 5.2.2) exist only on newer watches.
+    strength. It needs API 5.2.2 for the round events it follows (onTimerSplitStart). All watches that have it
+    (owner, 2026-12-28), except those with only 32 KB for a data field (Instinct 3 Solar, Instinct E). Only the
+    fenix 8 47mm has been tried in a class.
 
     The application id identifies the app in the Connect IQ Store. It must never change
     once the app has been published.
 -->
 <iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
-    <iq:application id="a1d50b67affc404b817530667832b5c3" type="datafield" version="0.9.4" name="@Strings.AppName" entry="HybridRoundsApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.2.2">
+    <iq:application id="a1d50b67affc404b817530667832b5c3" type="datafield" version="1.0.0" name="@Strings.AppName" entry="HybridRoundsApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.2.2">
         <iq:products>
+            <iq:product id="approachs7243mm"/>
+            <iq:product id="approachs7247mm"/>
+            <iq:product id="d2mach2"/>
+            <iq:product id="d2mach2pro"/>
+            <iq:product id="enduro3"/>
+            <iq:product id="enduro4"/>
+            <iq:product id="fenix843mm"/>
             <iq:product id="fenix847mm"/>
+            <iq:product id="fenix8pro47mm"/>
+            <iq:product id="fenix8solar47mm"/>
+            <iq:product id="fenix8solar51mm"/>
+            <iq:product id="fenix943mm"/>
+            <iq:product id="fenix947mm"/>
+            <iq:product id="fenix9pro43mm"/>
+            <iq:product id="fenix9pro47mm"/>
+            <iq:product id="fenix9pro51mm"/>
+            <iq:product id="fenix9prosolar47mm"/>
+            <iq:product id="fenix9prosolar51mm"/>
+            <iq:product id="fenixe"/>
+            <iq:product id="fr170"/>
+            <iq:product id="fr170m"/>
+            <iq:product id="fr57042mm"/>
+            <iq:product id="fr57047mm"/>
+            <iq:product id="fr70"/>
+            <iq:product id="fr970"/>
+            <iq:product id="instinct3amoled45mm"/>
+            <iq:product id="instinct3amoled50mm"/>
+            <iq:product id="instinctcrossoveramoled"/>
+            <iq:product id="marq3"/>
+            <iq:product id="venu441mm"/>
+            <iq:product id="venu445mm"/>
+            <iq:product id="venux1"/>
+            <iq:product id="vivoactive6"/>
         </iq:products>
         <iq:permissions>
             <iq:uses-permission id="FitContributor"/>

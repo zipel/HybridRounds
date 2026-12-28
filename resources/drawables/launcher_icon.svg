@@ -1,6 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="65" height="65" viewBox="0 0 100 100">
-  <!-- Placeholder icon (2026-12-20): a run half and a strength half of one ring. -->
-  <circle cx="50" cy="50" r="50" fill="#000000"/>
-  <path d="M50 8 A42 42 0 0 1 50 92" fill="none" stroke="#00AAFF" stroke-width="10"/>
-  <path d="M50 92 A42 42 0 0 1 50 8" fill="none" stroke="#FF5500" stroke-width="10"/>
-</svg>
+<!-- Hybrid Rounds icon: a runner in a ring of rounds, blue for runs and orange for strength (2026-12-28). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+<circle cx="250" cy="250" r="250" fill="#000"/>
+<path d="M66 214 A188 188 0 0 1 434 214" fill="none" stroke="#1EA7FF" stroke-width="42" stroke-linecap="round"/>
+<path d="M434 286 A188 188 0 0 1 66 286" fill="none" stroke="#FF6A13" stroke-width="42" stroke-linecap="round"/>
+<g stroke="#fff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M276 186 L238 270"/><path d="M276 188 L212 182 L180 224"/><path d="M276 188 L302 238 L346 226"/>
+<path d="M238 270 L294 304 L278 366"/><path d="M238 270 L216 326 L152 330"/></g>
+<circle cx="304" cy="136" r="28" fill="#fff"/></svg>

@@ -1,3 +1,4 @@
 <drawables>
-    <bitmap id="LauncherIcon" filename="launcher_icon.svg" />
+    <!-- Drawn at each watch's own icon size, a style in its Garmin profile. The file is a copy of store/icon.svg. -->
+    <bitmap id="LauncherIcon" filename="launcher_icon.svg" personality="system_size__launch_icon" dithering="none" />
 </drawables>
