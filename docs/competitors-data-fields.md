@@ -54,6 +54,12 @@ All of these are made for HYROX races or a workout planned in a phone app. None 
 | [Biometrix Strength](https://apps.garmin.com/apps/c29a6b95-30d5-4cf9-a738-f89ac79d545f) | JFace | 1 | Free | 2026-12-13 | HR-guided rest in Strength, HIIT or Cardio |
 | [Better HIIT Datafield](https://apps.garmin.com/apps/555a2707-a261-446c-a280-c9b381d874c7) | jakabadambalazs | 10 | Free | 2025-12-21 | Exercise names from workout notes; listing says "DO NOT INSTALL", bug fix pending |
 
+**HIIT Field** up close (2026-12-28, its [developer's page](https://dyrts.fr/en/garmin-app/hiit/) and the store's data; not tried): a
+countdown timer that can go in any activity. You set the plan beforehand: warm-up, hard and easy seconds, repeats, a pause, cool-down.
+It announces each phase with sound, vibration and colour. It doesn't mention distance or run and strength rounds, and it has no
+permission to save values to the activity. Released in 2020, rated 3.8 by 5 people. It answers "when do I switch?", Hybrid Rounds
+"how far did I run?", so it's no direct rival.
+
 FocusGym shows that a free, well-made data field for gym sessions can reach 50,000 downloads.
 
 ## Distance across mixed activities

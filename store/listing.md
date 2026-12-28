@@ -105,6 +105,7 @@ up. `tools/store-screenshots/hero.sh` renders the hero, square and cover.
 - [x] All 33 watches build without warnings (2026-12-28)
 - [x] Layout seen in the simulator: fēnix 8 47mm, fēnix 8 Solar 47mm, Forerunner 70, Venu X1 (2026-12-28)
 - [x] Privacy notice published at https://zipel.github.io/hybridrounds/privacy (2026-12-28)
-- [ ] `./build.sh export`, then upload `bin/HybridRounds.iq` with the texts and images above
+- [x] `./build.sh export`: `bin/HybridRounds.iq`, 1.0.0, 0.8 MB, all 33 watches (2026-12-28)
+- [ ] Upload `bin/HybridRounds.iq` with the texts and images above
 - [ ] Not checked: how close the reworked distances are in a class; whether HIIT on the other watches sends the same round events
       and updates steps as often; how Garmin Connect shows the pace (needs an install from the store)
