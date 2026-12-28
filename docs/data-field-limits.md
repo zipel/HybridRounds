@@ -30,8 +30,8 @@ lists was built on 2026-12-27 and dropped the same day: the owner wants digits.
 ## Decimals typed on the phone can go wrong
 
 The phone's settings are number fields to type in, not lists, and which decimal sign works depends on the phone.
-So each one shows an example with both, 1.50 and 1,50 (the setting's `prompt`, shown when it's changed; whether
-today's Connect IQ app shows it isn't checked yet).
+The setting's `prompt` has an example with both, 1.50 and 1,50, but the owner's Connect IQ app doesn't show it (2026-12-28).
+The owner finds none needed: the field's preset 0.0 shows the format.
 
 On phones that write decimals with a comma, the Connect IQ app has taken 44,0 for a huge number and Garmin
 Connect has moved the comma

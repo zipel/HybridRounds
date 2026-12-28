@@ -38,8 +38,7 @@ that didn't take place are hidden. The measuring wasn't tested (hardly any steps
 the `garmin-store-listing` skill later, with a new cover image: they found the beta's horrible. Open questions:
 
 - 0.9.2 (as a beta) is on the owner's watch (2026-12-28), the arrows can be tapped there, and Rest shows
-  fast enough (owner). Do the settings open after Stop, too? Does the phone show the example with the decimal sign?
-  Distances typed on the phone arrive (owner, 2026-12-28).
+  fast enough (owner). Do the settings open after Stop, too? Distances typed on the phone arrive (owner, 2026-12-28).
 - The owner keeps the speed setting at 10 km/h, their usual average; the first class (about 8.5, or 9.2 without the
   seconds with no new steps) was a weak day. On such a day Run 1 comes out too long until its distance is entered.
 - Does Garmin Connect show the pace text ("5:36") and hide it for runs that didn't take place? Needs a store install.
@@ -92,8 +91,8 @@ restart it (shared rules).
   2026-12-25). The run total is only saved to the activity.
 - Phase times stay rounded to the nearest second, up to half a second early or late (owner, 2026-12-26), rather than
   never early but up to a second late. The owner compares them with Garmin's Elapsed Time in the bottom left field.
-- Numbers are entered digit by digit on the watch, not picked from lists, and typed on the phone as 1.50, with an
-  example that shows both decimal signs. Don't offer metres (1500) there (owner, 2026-12-27).
+- Numbers are entered digit by digit on the watch, not picked from lists, and typed on the phone as 1.50. No example in
+  the phone's titles: the preset 0.0 is enough (owner, 2026-12-28). Don't offer metres (1500) there (owner, 2026-12-27).
 - Distance and pace are saved for Runs 1-4; the owner's classes have no more (owner, 2026-12-28). The watch's screen shows no pace.
 - The speed setting is called "Treadmill avg speed" (owner, 2026-12-27).
 - The treadmill's distances, entered before saving, go into the activity (owner, 2026-12-27).
