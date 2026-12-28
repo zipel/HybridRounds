@@ -127,6 +127,11 @@ in (session, splits and records). Imported on the website, Garmin Connect showed
 ([forum](https://forums.zwift.com/t/no-training-effect-in-garmin-connect-for-some-trainings/619745)), and the watch
 keeps its own version.
 
+A copy of the first class was made the same day, not imported yet: the treadmill's distances, also as Garmin's own, and the
+rounds named in the `set` messages, whose category (field 7) and exercise (field 8) are there but empty: 52 and 1 for
+Treadmill, 29 with no exercise for Total Body (Garmin's FIT profile 21.223). The app id an installed beta writes into a file isn't the
+one in its manifest, so an edited file needs the one from a file the watch recorded.
+
 No Connect IQ program can do that on the watch, researched 2026-12-28:
 
 - Neither a data field nor an app can open or change an activity's file. An app that records its own activity can only
