@@ -69,7 +69,7 @@ restart it (shared rules).
 - `source/Tests.mc`: unit tests, only in test builds; `shortClass` plays a class second by second
 - `resources/fit.xml`: saved values. Ids match `createField` in the view; never reuse one (9-12 are
   used up, 0 too). 18 of the 32 bytes per message are used in the session, 2 in the records. Id 13, the
-  steps, is for the test build.
+  steps, is for checking the distances.
 - `docs/`: `research.md` (why a data field), `competitors-data-fields.md`, `hiit-fit-file.md` (what HIIT records),
   `cadence-and-steps.md`, `distance-model.md` (how distance and calibration work, and why), `multisport.md` (Garmin's
   own way to record such a class, declined),
@@ -105,7 +105,7 @@ restart it (shared rules).
 
 ## Before a store release
 
-Remove the hidden steps value (id 13), replace the placeholder icon,
+The hidden steps value (id 13) stays, to check and improve the distances (owner, 2026-12-28). Replace the placeholder icon,
 add and check other watches (round events need API 5.2.2; some may report steps late or in bursts,
 `docs/cadence-and-steps.md`), and write the store listing (`garmin-store-listing` skill). The release is a new entry with
 the id in `manifest.xml`, apart from the beta. If the owner deletes that, the distances recorded with it will probably

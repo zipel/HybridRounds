@@ -76,7 +76,7 @@ class HybridRoundsView extends WatchUi.DataField {
             _fitRuns.add(createField("run_" + (i + 1), i + 1, FitContributor.DATA_TYPE_UINT16,
                 {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "m"}));
         }
-        // Test build: with the steps in every record, a class can be worked out again afterwards.
+        // With the steps in every record, a class can be worked out again afterwards.
         _fitSteps = createField("steps", 13, FitContributor.DATA_TYPE_UINT16,
             {:mesgType => FitContributor.MESG_TYPE_RECORD, :units => "steps"});
     }
