@@ -15,7 +15,8 @@ Rounds alternate strictly from the "Start with" setting (Run or Strength). It sa
 run distance, and the distance and pace of Runs 1 to 4, to the activity (later runs only count in the total). Garmin Connect shows them in the activity's Connect IQ
 section when the field was installed from the Connect IQ store.
 
-Status, 2026-12-27: a test build for the fēnix 8 47mm only. In its first class the phases
+Status, 2026-12-28: version 1.0.0 for 33 watches, ready for its first store release ([store/listing.md](store/listing.md)). Only the
+fēnix 8 47mm has been used in a class. There, on 2026-12-27, the phases
 followed the Lap presses and the runs were saved. The times stay within about half a second of
 Garmin's Elapsed Time: the watch decides when a data field is redrawn, so an exact match isn't possible.
 Distance, calibration and number entry were reworked after that class. Entering distances works on the watch; how

@@ -9,9 +9,10 @@ email) and business plans out of every file and commit message. Run distances ar
 Hybrid Rounds is a Connect IQ data field (Monkey C) for Garmin's own HIIT activity, for classes that alternate runs and
 strength. It works out run distance, which HIIT doesn't measure, and names the rounds.
 
-## Status (2026-12-27)
+## Status (2026-12-28)
 
-A test build for the fēnix 8 47mm only. The first class was on 2026-12-27, with a build copied over USB.
+Version 1.0.0, for the 33 watches with API 5.2.2 and enough memory (owner chose all newer watches), is ready to upload: texts,
+form answers and images are in `store/listing.md`. Only the owner's fēnix 8 47mm has been tried in a class. The first class was on 2026-12-27, with a build copied over USB.
 What it showed, and what was changed the same day:
 
 - **Rounds work**: Strength, Rest and Run follow the Lap presses. HIIT sends a round event of type 14
@@ -34,8 +35,8 @@ What it showed, and what was changed the same day:
 dropped): distances entered in the rest after the runs came out exactly in the file and in Garmin Connect, and the runs
 that didn't take place are hidden. The measuring wasn't tested (hardly any steps).
 
-**Next (owner, 2026-12-28): straight to the public data field, no more betas.** The test info setting is gone. The owner runs
-the `garmin-store-listing` skill later, with a new cover image: they found the beta's horrible. Open questions:
+**Next (owner, 2026-12-28): straight to the public data field, no more betas.** The test info setting is gone. The
+listing, a new cover and a new icon were made the same day (the owner found the beta's cover horrible). Open questions:
 
 - 0.9.2 (as a beta) is on the owner's watch (2026-12-28), the arrows can be tapped there, and Rest shows
   fast enough (owner). Do the settings open after Stop, too? Distances typed on the phone arrive (owner, 2026-12-28).
@@ -72,6 +73,9 @@ restart it (shared rules).
   steps, is for checking the distances.
 - `tools/fit/`: Python scripts for activity files: `fitdump.py` (read), `replay.py` (work a class out again from its steps),
   `set_distance.py` (fill in Garmin's Distance and name the rounds; its result has to replace the original by hand)
+- `store/`: the store listing, its images and the privacy notice (published at zipel.github.io/hybridrounds/privacy: change
+  both together). `icon.svg` is also copied to `resources/drawables/launcher_icon.svg`
+- `tools/store-screenshots/`: `run.sh` and `ShotView.mc` show the screens to capture, `hero.sh` renders hero and cover
 - `docs/`: `research.md` (why a data field), `competitors-data-fields.md`, `hiit-fit-file.md` (what HIIT records),
   `cadence-and-steps.md`, `distance-model.md` (how distance and calibration work, and why), `multisport.md` (Garmin's
   own way to record such a class, declined),
@@ -108,8 +112,8 @@ restart it (shared rules).
 
 ## Before a store release
 
-The hidden steps value (id 13) stays, to check and improve the distances (owner, 2026-12-28). Replace the placeholder icon,
-add and check other watches (round events need API 5.2.2; some may report steps late or in bursts,
-`docs/cadence-and-steps.md`), and write the store listing (`garmin-store-listing` skill). The release is a new entry with
+The hidden steps value (id 13) stays, to check and improve the distances (owner, 2026-12-28). What's left is in the checklist at the
+end of `store/listing.md`. The other watches' layouts were seen in the simulator only; some may report steps late or in bursts
+(`docs/cadence-and-steps.md`). The release is a new entry with
 the id in `manifest.xml`, apart from the beta. If the owner deletes that, the distances recorded with it will probably
 vanish from Garmin Connect (`docs/data-field-limits.md`).
