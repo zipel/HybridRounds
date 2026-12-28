@@ -38,8 +38,8 @@ that didn't take place are hidden. The measuring wasn't tested (hardly any steps
 the `garmin-store-listing` skill later, with a new cover image: they found the beta's horrible. Open questions:
 
 - 0.9.2 (as a beta) is on the owner's watch (2026-12-28), the arrows can be tapped there, and Rest shows
-  fast enough (owner). Do the settings open after Stop, too? Does the phone show the example with the decimal sign, and do decimals typed there arrive
-  (the owner's Garmin Connect writes them with a comma)?
+  fast enough (owner). Do the settings open after Stop, too? Does the phone show the example with the decimal sign?
+  Distances typed on the phone arrive (owner, 2026-12-28).
 - The owner keeps the speed setting at 10 km/h, their usual average; the first class (about 8.5, or 9.2 without the
   seconds with no new steps) was a weak day. On such a day Run 1 comes out too long until its distance is entered.
 - Does Garmin Connect show the pace text ("5:36") and hide it for runs that didn't take place? Needs a store install.

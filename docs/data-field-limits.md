@@ -39,6 +39,9 @@ Connect has moved the comma
 Android, 2020 to 2021; no word of a fix found). As a safety net, the fields have no limits, and `Settings.number`
 gives a value that is too large to be true its decimals back: a run of 10 km or more, a speed of 31 or more.
 
+On the owner's phone (2026-12-28) the field takes no comma, only a point, although Garmin Connect writes decimals with a comma
+there. 1.42 and 142 both arrived on the watch as 1.42 km.
+
 ## Its saved values show in Garmin Connect only from the store
 
 The run distances were in the activity file, but nowhere in Garmin Connect. Two things are needed:
