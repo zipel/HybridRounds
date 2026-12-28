@@ -1,0 +1,110 @@
+# Store listing
+
+Text for the Connect IQ Store, written 2026-12-28. The owner pastes it into the developer dashboard by hand. The
+description names no Garmin app: Garmin's App Review Guidelines don't let a listing use Garmin's marks to sell an app.
+Headings in sentence case.
+
+## Store form
+
+- Type: data field. Version 1.0.0, set in `manifest.xml`. A new entry, not a beta.
+- What's new, to paste as is:
+
+  ```text
+  1.0.0:
+  - First release
+  ```
+
+- Category: Gym. Data fields have no Health & Fitness.
+- Price: free. Monetization: No (no payment, tips or donation link).
+- "Does your app collect user data?": No. The field has no internet permission, so it sends nothing anywhere. What it saves goes
+  into the watch's own activity. If the form still takes a privacy link: https://zipel.github.io/hybridrounds/privacy
+- ANT+ profiles: No.
+- Devices: 33 watches, from the `.iq`. Language: English.
+- Upload `bin/HybridRounds.iq` from `./build.sh export`.
+
+## Title
+
+Hybrid Rounds - Treadmill Run Distance for HIIT
+
+## Short description
+
+For classes that alternate runs and strength: follows your rounds inside the watch's HIIT activity, estimates how far you
+ran on the treadmill and saves it with your workout. Free.
+
+## Description for the store form
+
+To paste as is: one line per paragraph and "•" bullets, as web forms break Markdown wrapping and "-" bullets. No
+emoji: they have been reported to break submitting.
+
+```text
+I go to classes that alternate treadmill runs and strength, and my watch never recorded how far I ran. So I made Hybrid Rounds.
+
+It's a data field for the HIIT activity built into your watch. You keep the rounds, heart rate and data screens you're used to, and get the number that was missing: the distance of each run.
+
+Free, with no ads and no account.
+
+During the class
+• Run: the distance of this run, in km or miles
+• Rest: how long you've rested, and what comes next, such as "Next: Strength 3"
+• Strength: the time of this round
+• Runs and strength rounds are counted separately, so you always know you're on Run 2 or Strength 3
+• Start with a run or with strength. The rounds alternate from there and follow your Lap presses
+
+Run distance without GPS
+• Worked out from your steps, your cadence, your height and your usual treadmill speed
+• Enter what the treadmill showed for Runs 1 to 4, and the field learns your real step length for the next runs
+• Enter it before you save the activity, for example in a rest, and it replaces the estimate in your workout
+• Outdoors, it uses GPS distance if GPS is on for the activity
+
+Saved with your workout
+• Total run distance
+• Distance and pace of Runs 1 to 4
+
+Setting it up
+1. In the settings of the HIIT activity on your watch, open the data screens and add Hybrid Rounds. It looks best in a field in the middle of the screen, such as the large one of the 5-field layout.
+2. In the field's settings, choose whether your class starts with a run or with strength, and enter your average treadmill speed. You'll find them on the watch in the activity's settings, under Connect IQ Fields, or in the app's settings on your phone.
+3. In class, start HIIT and press Lap when a round ends and when the next one begins.
+
+Good to know
+• Without GPS, the distance is an estimate, and the first runs can be clearly off. Entering the treadmill's distances corrects it.
+• Once an activity is saved, its distances can't be changed. A distance entered later only improves the next classes.
+• The runs have their own values in the activity. The activity's own distance stays at 0 without GPS.
+• Runs after the fourth count in the total only. Pace is always per km.
+• Runs and strength have to alternate. If you also do HIIT without runs, keep a separate copy of the activity for your classes.
+• I use it on a fēnix 8 47mm. I haven't tried it in a class on the other watches, so tell me if something looks off on yours.
+• The app is in English.
+
+Feel free to contact me with requests on updates and new features!
+```
+
+## Images
+
+| Image | Limit | File |
+|---|---|---|
+| Cover Image (Web/Mobile) | 500 x 500, at most 300 KB | `cover.png` (134 KB), `square.png` scaled down |
+| Hero image | 1440 x 720, at most 2048 KB | `hero.png` (479 KB), from `hero.html` |
+| Screenshots | at most 150 KB each | `screenshots/`, in the order below (5 to 45 KB) |
+
+Upload the PNG cover; `cover.gif` and `cover.jpg` are only for when the store refuses it ("The icon format is invalid."). Leave
+the optional on-device icons at No: the icon comes from the `.iq`. `icon.svg` is its source, copied to
+`resources/drawables/launcher_icon.svg`; `icon.png` is the same at 500 x 500.
+
+1. `hybridrounds-1-run.png`: Run 2 and its distance
+2. `hybridrounds-2-rest.png`: a rest, with what comes next
+3. `hybridrounds-3-strength.png`: a strength round
+4. `hybridrounds-4-treadmill.png`: the settings, with the treadmill's distance beside the watch's
+5. `hybridrounds-5-entry.png`: entering a distance
+
+Taken in the fēnix 8 47mm simulator on 2026-12-28 with `tools/store-screenshots/run.sh`. Hybrid Rounds is the second field from
+the top. The four around it are stand-ins for the watch's own fields, as the simulator can't show those, and all values are made
+up. `tools/store-screenshots/hero.sh` renders the hero, square and cover.
+
+## Before submitting
+
+- [x] Icon, screenshots, hero and cover (2026-12-28)
+- [x] All 33 watches build without warnings (2026-12-28)
+- [x] Layout seen in the simulator: fēnix 8 47mm, fēnix 8 Solar 47mm, Forerunner 70, Venu X1 (2026-12-28)
+- [x] Privacy notice published at https://zipel.github.io/hybridrounds/privacy (2026-12-28)
+- [ ] `./build.sh export`, then upload `bin/HybridRounds.iq` with the texts and images above
+- [ ] Not checked: how close the reworked distances are in a class; whether HIIT on the other watches sends the same round events
+      and updates steps as often; how Garmin Connect shows the pace (needs an install from the store)
