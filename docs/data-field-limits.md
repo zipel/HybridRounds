@@ -127,6 +127,19 @@ in (session, splits and records). Imported on the website, Garmin Connect showed
 ([forum](https://forums.zwift.com/t/no-training-effect-in-garmin-connect-for-some-trainings/619745)), and the watch
 keeps its own version.
 
+No Connect IQ program can do that on the watch, researched 2026-12-28:
+
+- Neither a data field nor an app can open or change an activity's file. An app that records its own activity can only
+  start, stop, save or discard it, add laps and add fields of its own to the session, laps and records (SDK 9.3.1 docs,
+  `ActivityRecording.Session`). Garmin says keeping apps from replacing its own values is on purpose
+  ([bug report](https://forums.garmin.com/developer/connect-iq/i/bug-reports/nativenum-field-is-ignored-by-garmin-connect-so-accessories-can-t-be-integrated-properly),
+  2023).
+- The same goes for a round's exercise: it belongs to the `set` messages, which neither can write. Left are Garmin
+  Connect's "Choose an Exercise" and perhaps an edited file (not tried).
+- An app can import a complete FIT file it built itself (`DynamicResource.build`, `TYPE_PERSISTED_CONTENT`), but the docs
+  only speak of courses, routes, tracks, waypoints and workouts. No sign found that an activity gets to Garmin Connect
+  that way. Undocumented, so not something to build on.
+
 But an activity's totals are written only when it's saved. So the treadmill's distances can be entered until then,
 on the watch or the phone, and replace the measured ones (`readEntries` in the view, 2026-12-27). In the simulator,
 distances entered after Stop and before Save were in the saved file, with the total. On the owner's
