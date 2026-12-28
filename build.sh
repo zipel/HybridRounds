@@ -10,7 +10,6 @@
 #   ./build.sh demo [device]  run a demo in the simulator that steps through the phases
 #   ./build.sh release [device]  build without debug info, to copy to the watch
 #   ./build.sh export         create the store package (bin/HybridRounds.iq)
-#   ./build.sh beta           create the package for a store beta (bin/HybridRounds-beta.iq)
 #
 # Environment overrides:
 #   CONNECTIQ_HOME   SDK folder (default: the SDK selected in the SDK Manager)
@@ -21,9 +20,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 APP="HybridRounds"
-# A store beta needs an app id of its own (SDK docs, Beta Apps), so the one in manifest.xml stays
-# free for the release. Never change it: the store would take the next upload for another app.
-BETA_ID="3a3f6429147540349bd999c6b72698c3"
 OUT_DIR="bin"
 DEFAULT_DEVICE="${DEVICE:-fenix847mm}"
 CIQ_DIR="$HOME/Library/Application Support/Garmin/ConnectIQ"
@@ -157,17 +153,8 @@ case "${1:-}" in
     "${MONKEYC[@]}" -e -r -o "$OUT_DIR/$APP.iq"
     echo "Store package: $OUT_DIR/$APP.iq"
     ;;
-  beta)
-    # The same app with the beta's id and name. Only the owner's account sees a store beta, and
-    # Garmin Connect shows its saved values, which it doesn't for a build copied over USB.
-    sed "s/<iq:application id=\"[0-9a-f]*\"/<iq:application id=\"$BETA_ID\"/" manifest.xml \
-      > "$OUT_DIR/manifest-beta.xml"
-    grep -q "$BETA_ID" "$OUT_DIR/manifest-beta.xml" || die "couldn't put the beta's id into the manifest"
-    "$SDK/bin/monkeyc" -f beta.jungle -y "$KEY" -w -l 3 -e -r -o "$OUT_DIR/$APP-beta.iq"
-    echo "Store beta package: $OUT_DIR/$APP-beta.iq (tick \"Beta App\" when uploading)"
-    ;;
   -h | --help | help)
-    sed -n '2,19p' "$0"
+    sed -n '2,18p' "$0"
     ;;
   *)
     build "$1"

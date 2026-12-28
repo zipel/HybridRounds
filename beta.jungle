@@ -1,6 +1,0 @@
-# Store beta: ./build.sh beta, which writes this manifest (manifest.xml with the beta's app id).
-# resources-beta/ comes after resources/ and overrides it (the app name).
-project.manifest = bin/manifest-beta.xml
-base.sourcePath = source
-base.resourcePath = resources;resources-beta
-base.excludeAnnotations = demo

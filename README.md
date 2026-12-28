@@ -26,7 +26,7 @@ accurate the measured ones are, the next class has to show.
 ```bash
 ./build.sh            # debug build for fenix847mm
 ./build.sh release    # build to copy to the watch: bin/HybridRounds-fenix847mm-release.prg
-./build.sh beta       # package for a store beta: bin/HybridRounds-beta.iq
+./build.sh export     # package for the store: bin/HybridRounds.iq
 ./build.sh test       # unit tests; read the PASSED line, the exit status is 1 anyway
 ./build.sh demo       # simulator demo: steps through the phases with made-up distances
 ```
@@ -45,13 +45,9 @@ settings are shared with the unit tests, which leave "Start with" on Strength.
 
 ## Testing on the watch
 
-1. Install it, one of two ways:
-   - **As a store beta**, "Hybrid Rounds Beta", which only your own Garmin account sees. Garmin Connect
-     then shows the saved runs, and the phone's Connect IQ app the settings. Steps:
-     [docs/data-field-limits.md](docs/data-field-limits.md#its-saved-values-show-in-garmin-connect-only-from-the-store).
-     It's the same field, but an app of its own: it doesn't replace a build copied over USB.
-   - **Over USB**: copy `bin/HybridRounds-fenix847mm-release.prg` to the watch's `GARMIN/APPS` folder. The
-     runs are then only in the activity file, not in Garmin Connect.
+1. Copy `bin/HybridRounds-fenix847mm-release.prg` to the watch's `GARMIN/APPS` folder. The runs are then in the activity
+   file, but not in Garmin Connect: that needs an install from the store
+   ([docs/data-field-limits.md](docs/data-field-limits.md#its-saved-values-show-in-garmin-connect-only-from-the-store)).
 2. HIIT > settings > Data Screens: pick the 5-field layout and put Hybrid Rounds in Field 2
    (the large one).
 3. Settings: on the watch, look in HIIT's settings for Connect IQ Fields > Hybrid Rounds. Start with, Treadmill
@@ -62,9 +58,9 @@ settings are shared with the unit tests, which leave "Start with" on Strength.
 Before a class, a few minutes at home show most of it:
 - Treadmill avg speed in the settings: does the digit change at every press, and does the blue move on with
   Start? On the phone: is there an example with the decimal sign, and does 1.50 or 1,50 arrive as 1.50?
-- With the beta: start HIIT, press Lap for Rest and again for Run 1, and jog on the spot for a minute. Press Lap
+- Installed from the store: start HIIT, press Lap for Rest and again for Run 1, and jog on the spot for a minute. Press Lap
   for Rest. While it runs, hold the middle-left button > the activity's settings > Connect IQ Fields > Hybrid
-  Rounds Beta, enter 1.23 km for Run 1 and go back. (Nothing opens by itself.) Stop and save. Once synced, Garmin
+  Rounds, enter 1.23 km for Run 1 and go back. (Nothing opens by itself.) Stop and save. Once synced, Garmin
   Connect should list 1230 m as "Run 1 distance" and as "Total run distance", apart from Garmin's own Distance,
   which stays 0. Runs that didn't take place are hidden. (Worked on 2026-12-27.)
 - Can the settings be opened after Stop, too? Press the lower-right button for the data screens, then hold the

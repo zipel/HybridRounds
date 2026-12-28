@@ -1,6 +1,6 @@
 <fitContributions>
     <!-- Session values, listed in Garmin Connect's Connect IQ section. That needs both
-         displayInActivitySummary="true" and an install from the store (or a store beta): a build
+         displayInActivitySummary="true" and an install from the store: a build
          copied over USB writes them to the file, but Garmin Connect doesn't show them. A data field
          gets 32 bytes per message type: here nine 2-byte values. Runs past 8 count only in the
          total. -->

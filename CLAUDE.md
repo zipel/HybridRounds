@@ -23,24 +23,21 @@ What it showed, and what was changed the same day:
 - **The settings menu opens on the watch**, but the number screen stood still while changing a number. It
   now closes and opens again at every press, which draws it anew (`docs/data-field-limits.md`).
 - **The runs were in the file but not in Garmin Connect**: they weren't marked for the summary (fixed), and a
-  build copied over USB never shows them. `./build.sh beta` makes the package for a store beta.
+  build copied over USB never shows them.
 - **The owner wants the treadmill's distances in Garmin Connect.** Nothing an app saved can be changed later, but
   distances entered before the activity is saved now replace the measured ones in it (`readEntries`).
 - **Round titles can't be changed by the field**; on Garmin Connect's website each round has "Choose an Exercise",
   with "Treadmill" in the list. The activity's name comes from the HIIT copy's name on the watch
   (`docs/data-field-limits.md`).
 
-Before the beta, the new versions were tested in the simulator only: unit tests, the number screen by pressing the buttons,
-and classes played with the beta and the simulator's timer controls, whose files held the right values, also the
-distances entered between Stop and Save.
+**It works at home, installed from the store** (owner's fēnix 8, 2026-12-27, two short tries with a private store beta, since
+dropped): distances entered in the rest after the runs came out exactly in the file and in Garmin Connect, and the runs
+that didn't take place are hidden. The measuring wasn't tested (hardly any steps).
 
-**The beta works at home** (owner's fēnix 8, 2026-12-27, two short tries): distances entered on the watch in the
-rest after the runs came out exactly in the file and in Garmin Connect (1230 m; 1080 + 2110 = 3190 m), and
-the runs that didn't take place are hidden. The measuring wasn't tested: the file has 21 steps in the one run and none in the
-other try. Next: the next class. A beta starts with nothing learned,
-as its saved data is its own; the USB build also uses the distances entered after the first class. Open questions:
+**Next (owner, 2026-12-28): straight to the public data field, no more betas.** The test info setting is gone. The owner runs
+the `garmin-store-listing` skill later, with a new cover image: they found the beta's horrible. Open questions:
 
-- 0.9.2 is on the owner's watch (2026-12-28), the arrows can be tapped there, and Rest shows
+- 0.9.2 (as a beta) is on the owner's watch (2026-12-28), the arrows can be tapped there, and Rest shows
   fast enough (owner). Do the settings open after Stop, too? Does the phone show the example with the decimal sign, and do decimals typed there arrive
   (the owner's Garmin Connect writes them with a comma)?
 - The owner keeps the speed setting at 10 km/h, their usual average; the first class (about 8.5, or 9.2 without the
@@ -54,8 +51,7 @@ point within the timer's second, and data fields can't use `Toybox.Timer` (SDK 9
 
 ## Build and test
 
-`./build.sh` (debug), `release` (the one to copy to the watch), `beta` (the package for a store beta, with an
-app id of its own; never change either id), `test`, `demo` (steps through the phases in the simulator with
+`./build.sh` (debug), `release` (the one to copy to the watch), `export` (the store package), `test`, `demo` (steps through the phases in the simulator with
 made-up distances). After `demo`, set Data Fields > Layout > 5 Fields and Background Color > Black in
 the simulator. The tests change the simulator's stored settings. After several runs the simulator stops answering:
 restart it (shared rules).
@@ -74,7 +70,6 @@ restart it (shared rules).
 - `resources/fit.xml`: saved values. Ids match `createField` in the view; never reuse one (9-12 are
   used up, 0 too). 18 of the 32 bytes per message are used in the session, 2 in the records. Id 13, the
   steps, is for the test build.
-- `resources-beta/`, `beta.jungle`: the store beta's name and build. `store/`: what the beta's upload form needs
 - `docs/`: `research.md` (why a data field), `competitors-data-fields.md`, `hiit-fit-file.md` (what HIIT records),
   `cadence-and-steps.md`, `distance-model.md` (how distance and calibration work, and why), `multisport.md` (Garmin's
   own way to record such a class, declined),
@@ -100,7 +95,7 @@ restart it (shared rules).
   example that shows both decimal signs. Don't offer metres (1500) there (owner, 2026-12-27).
 - The speed setting is called "Treadmill avg speed" (owner, 2026-12-27).
 - The treadmill's distances, entered before saving, go into the activity (owner, 2026-12-27).
-- No store release before a class has given a solid result (owner, 2026-12-27). Say beforehand what can't work yet or
+- Public release without more betas (owner, 2026-12-28; before that, not until a class gave a solid result). Say beforehand what can't work yet or
   isn't checked: the owner lost a class to the missing distances in Garmin Connect.
 - HIIT workouts without running: keep a copy of HIIT for classes, with the field only in the copy. The watch can't copy
   HIIT, but the Garmin Connect phone app can: the watch's activity list > HIIT > three dots > copy (owner, fēnix 8,
@@ -113,5 +108,5 @@ restart it (shared rules).
 Remove the hidden steps value (id 13), replace the placeholder icon,
 add and check other watches (round events need API 5.2.2; some may report steps late or in bursts,
 `docs/cadence-and-steps.md`), and write the store listing (`garmin-store-listing` skill). The release is a new entry with
-the id in `manifest.xml`. The owner then deletes the beta (decided 2026-12-27). Before that, remind them that the
-distances recorded with it will probably vanish from Garmin Connect (`docs/data-field-limits.md`).
+the id in `manifest.xml`, apart from the beta. If the owner deletes that, the distances recorded with it will probably
+vanish from Garmin Connect (`docs/data-field-limits.md`).
