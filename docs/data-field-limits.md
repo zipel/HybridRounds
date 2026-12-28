@@ -136,6 +136,9 @@ No Connect IQ program can do that on the watch, researched 2026-12-28:
   2023).
 - The same goes for a round's exercise: it belongs to the `set` messages, which neither can write. Left are Garmin
   Connect's "Choose an Exercise" and perhaps an edited file (not tried).
+- Garmin's list has nothing like Strength, Circuit or Floor (2026-12-28). The closest name for a round of mixed exercises
+  is "Total Body": a category that has a name of its own in Garmin's texts, but no exercise of that name in the list. So the website may
+  offer only its exercises (Burpee and so on); in an edited file it would be a category without an exercise. Not tried.
 - An app can import a complete FIT file it built itself (`DynamicResource.build`, `TYPE_PERSISTED_CONTENT`), but the docs
   only speak of courses, routes, tracks, waypoints and workouts. No sign found that an activity gets to Garmin Connect
   that way. Undocumented, so not something to build on.
