@@ -85,9 +85,8 @@ Garmin Connect also has a Distance of its own among a HIIT activity's stats, 0.0
 The file itself can be changed on a computer and uploaded again, after deleting the original, which has the same start
 time. A copy of a short home try was made on 2026-12-28 with other run distances and with Garmin's own distance filled
 in (session, splits and records). Imported on the website, Garmin Connect showed that Distance (owner,
-2026-12-28), which it doesn't let anyone edit for HIIT. Known costs: an activity uploaded by hand may not count for challenges and badges
-([forum](https://forums.zwift.com/t/no-training-effect-in-garmin-connect-for-some-trainings/619745)), and the watch
-keeps its own version.
+2026-12-28), which it doesn't let anyone edit for HIIT. The imported copy counts for
+challenges and badges as usual (owner, tested many times). The watch keeps its own version.
 
 A copy of the first class was made the same day, not imported yet: the treadmill's distances, also as Garmin's own, and the
 rounds named in the `set` messages, whose category (field 7) and exercise (field 8) are there but empty: 52 and 1 for
