@@ -18,8 +18,8 @@ section when the field was installed from the Connect IQ store.
 Status, 2026-12-27: a test build for the fēnix 8 47mm only. In its first class the phases
 followed the Lap presses and the runs were saved. The times stay within about half a second of
 Garmin's Elapsed Time: the watch decides when a data field is redrawn, so an exact match isn't possible.
-Distance, calibration and number entry were reworked after that class; the new versions have been tested
-in the simulator only, with whole classes played there (below).
+Distance, calibration and number entry were reworked after that class. Entering distances works on the watch; how
+accurate the measured ones are, the next class has to show.
 
 ## Building
 
@@ -55,12 +55,9 @@ settings are shared with the unit tests, which leave "Start with" on Strength.
 2. HIIT > settings > Data Screens: pick the 5-field layout and put Hybrid Rounds in Field 2
    (the large one).
 3. Settings: on the watch, look in HIIT's settings for Connect IQ Fields > Hybrid Rounds. Start with, Treadmill
-   avg speed, Run 1-4 on treadmill (see The treadmill's distances) and Show test info. Numbers are entered digit
-   by digit: Up and Down, swipes or taps on the arrows change the blue digit, Start or a tap on the number goes on and saves at the end, Back goes back. In the
-   phone's Connect IQ app you type them, with the decimal sign your phone uses: 1.50 or 1,50.
-4. "Show test info" adds `L<laps> S<round events> #<last round type> <step length in use>` to the
-   label line. It helps when a phase doesn't change on a Lap press or a distance looks wrong; otherwise
-   turn it off.
+   avg speed, Run 1-4 on treadmill (see The treadmill's distances). Numbers are entered digit
+   by digit: Up and Down, swipes or taps on the arrows change the blue digit, Start or a
+   tap on the number goes on and saves at the end, Back goes back. In the phone's Connect IQ app you type them, with the decimal sign your phone uses: 1.50 or 1,50.
 
 Before a class, a few minutes at home show most of it:
 - Treadmill avg speed in the settings: does the digit change at every press, and does the blue move on with

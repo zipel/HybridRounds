@@ -4,7 +4,6 @@
     <string id="StartWithTitle">Start with</string>
     <string id="Run">Run</string>
     <string id="Strength">Strength</string>
-    <string id="ShowEventsTitle">Show test info</string>
     <string id="UsualSpeedTitle">Treadmill avg speed</string>
     <string id="UsualSpeedPrompt">Example: 8.5, or 8,5 if your phone writes a decimal comma. A run's distance on the treadmill divided by its time, in km/h (mph if the watch uses miles). Used until the field has learned your step length from the distances below.</string>
     <string id="Run1Title">Run 1 on the treadmill</string>

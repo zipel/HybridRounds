@@ -2,7 +2,6 @@
     <!-- 0 = Run, 1 = Strength -->
     <property id="StartWith" type="number">1</property>
     <!-- Test build: show which lap and round events the watch sends. -->
-    <property id="ShowEvents" type="boolean">true</property>
     <!-- Average treadmill speed over a run, km/h (mph if the watch uses miles): the starting point
          for the running step length. -->
     <property id="UsualSpeed" type="float">10.0</property>

@@ -14,7 +14,6 @@ module Tests {
 
     function view(strengthFirst as Boolean) as HybridRoundsView {
         Application.Properties.setValue("StartWith", strengthFirst ? 1 : 0);
-        Application.Properties.setValue("ShowEvents", false);
         return new HybridRoundsView(false);
     }
 

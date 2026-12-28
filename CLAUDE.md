@@ -102,7 +102,6 @@ restart it (shared rules).
 - The treadmill's distances, entered before saving, go into the activity (owner, 2026-12-27).
 - No store release before a class has given a solid result (owner, 2026-12-27). Say beforehand what can't work yet or
   isn't checked: the owner lost a class to the missing distances in Garmin Connect.
-- Declined for now: showing cadence in the test info line.
 - HIIT workouts without running: keep a copy of HIIT for classes, with the field only in the copy. The watch can't copy
   HIIT, but the Garmin Connect phone app can: the watch's activity list > HIIT > three dots > copy (owner, fēnix 8,
   2026-12-25). In a plain HIIT with the field, rounds would count as runs and replace the step counts kept for the Run
@@ -111,7 +110,7 @@ restart it (shared rules).
 
 ## Before a store release
 
-Turn "Show test info" off by default, remove the hidden steps value (id 13), replace the placeholder icon,
+Remove the hidden steps value (id 13), replace the placeholder icon,
 add and check other watches (round events need API 5.2.2; some may report steps late or in bursts,
 `docs/cadence-and-steps.md`), and write the store listing (`garmin-store-listing` skill). The release is a new entry with
 the id in `manifest.xml`. The owner then deletes the beta (decided 2026-12-27). Before that, remind them that the

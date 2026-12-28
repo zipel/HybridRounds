@@ -7,9 +7,6 @@
             <listEntry value="1">@Strings.Strength</listEntry>
         </settingConfig>
     </setting>
-    <setting propertyKey="@Properties.ShowEvents" title="@Strings.ShowEventsTitle">
-        <settingConfig type="boolean" />
-    </setting>
     <setting propertyKey="@Properties.UsualSpeed" title="@Strings.UsualSpeedTitle" prompt="@Strings.UsualSpeedPrompt">
         <settingConfig type="numeric" errorMessage="@Strings.NumberError" />
     </setting>

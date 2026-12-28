@@ -11,9 +11,6 @@ import Toybox.WatchUi;
 // A data field for Garmin's HIIT activity. It follows the rounds (Run, Rest, Strength, Rest,
 // Run...), measures each run's distance, shows the number Garmin lacks for the current
 // phase, and saves the run distances to the activity.
-//
-// Test build, 2026-12-20: the "Show test info" setting adds the lap and round events and the step
-// length in use to the label line. First class: 2026-12-27.
 class HybridRoundsView extends WatchUi.DataField {
     private const MAX_RUNS = 8;
     // How long a Lap press and a round event can lie apart and still belong together (milliseconds).
@@ -21,7 +18,6 @@ class HybridRoundsView extends WatchUi.DataField {
 
     // Settings
     private var _startWithStrength as Boolean = false;
-    private var _showEvents as Boolean = true;
 
     // Rounds: _round counts active rounds started, 0 before the first.
     private var _round as Number = 0;
@@ -55,12 +51,8 @@ class HybridRoundsView extends WatchUi.DataField {
 
     // Learned step length per cadence band (see Calibration).
     private var _lengths as Array<Float> = [] as Array<Float>;
-    private var _step as Float = 0.0; // the step length in use now, for the test info
 
-    // Events, for the test info
-    private var _laps as Number = 0;
-    private var _splits as Number = 0;
-    private var _lastSplitType as Number = -1;
+    // Round events and Lap presses
     private var _lastSplitAt as Number? = null; // null: none yet
     private var _pendingLapAt as Number? = null;
 
@@ -92,8 +84,6 @@ class HybridRoundsView extends WatchUi.DataField {
     function loadSettings() as Void {
         var start = Application.Properties.getValue("StartWith");
         _startWithStrength = (start instanceof Number) && start == 1;
-        var show = Application.Properties.getValue("ShowEvents");
-        _showEvents = !(show instanceof Boolean) || show;
 
         // Usual treadmill speed, in km/h or mph as the watch shows distance.
         var speed = Settings.number("UsualSpeed");
@@ -313,19 +303,14 @@ class HybridRoundsView extends WatchUi.DataField {
         _measuring = false;
         _stopped = false;
         _entered = [0.0, 0.0, 0.0, 0.0] as Array<Float>;
-        _laps = 0;
-        _splits = 0;
-        _lastSplitType = -1;
         _lastSplitAt = null;
         _pendingLapAt = null;
     }
 
     function onTimerSplitStart(info as Activity.SplitInfo) as Void {
-        _splits += 1;
         _pendingLapAt = null;
         _lastSplitAt = System.getTimer();
         var type = info.splitType;
-        _lastSplitType = (type != null) ? type as Number : -1;
 
         if (type == SplitInfo.SPLIT_TYPE_INTERVAL_REST
             || type == SplitInfo.SPLIT_TYPE_INTERVAL_RECOVERY
@@ -346,7 +331,6 @@ class HybridRoundsView extends WatchUi.DataField {
     }
 
     function onTimerLap() as Void {
-        _laps += 1;
         // A round event just before belongs to this press and has done its work.
         // (System.getTimer() can be negative on a watch that has been on for weeks.)
         var split = _lastSplitAt;
@@ -427,13 +411,11 @@ class HybridRoundsView extends WatchUi.DataField {
         var run = _runs[_runs.size() - 1];
         var cadence = _cadence.perMinute();
         if (cadence < Stride.WALK_CADENCE) {
-            _step = Stride.walkLength(_heightCm);
-            run.addWalking(steps, _step);
+            run.addWalking(steps, Stride.walkLength(_heightCm));
         } else {
             _ranSteps += steps;
             _ranSecs += 1;
-            _step = stepLength(cadence);
-            run.addRunning(steps, _step, Calibration.band(cadence));
+            run.addRunning(steps, stepLength(cadence), Calibration.band(cadence));
         }
         // GPS outdoors when HIIT has it on, steps otherwise: take whichever moved more.
         run.metres = run.stepMetres();
@@ -461,7 +443,6 @@ class HybridRoundsView extends WatchUi.DataField {
         var inStep = _demoTick % 5;
         _demoTick = (_demoTick + 1) % 40;
         if (inStep == 0) {
-            _laps += step > 0 ? 1 : 0;
             if (step == 0) {
                 onTimerReset();
             } else if (step == 1) {
@@ -537,9 +518,6 @@ class HybridRoundsView extends WatchUi.DataField {
         if (label.find("REST · ") == 0 && dc.getTextWidthInPixels(label, labelFont) > labelW) {
             label = label.substring(7, label.length()) as String;
         }
-        if (_showEvents) {
-            label += testInfo();
-        }
 
         // Fonts carry empty space above the letters. Lay out by the letters themselves: capitals
         // and digits reach about 75-80% of a font's ascent above the baseline (fenix 8 fonts).
@@ -607,12 +585,6 @@ class HybridRoundsView extends WatchUi.DataField {
             value = timeText(_shownSecs);
         }
         return [label, value, unit];
-    }
-
-    // Added to the label by the "Show test info" setting.
-    private function testInfo() as String {
-        return " · L" + _laps + " S" + _splits + (_lastSplitType >= 0 ? " #" + _lastSplitType : "")
-            + (_step > 0.0 ? " " + _step.format("%.2f") + "m" : "");
     }
 
     // Cuts text to the width, ending with "…".

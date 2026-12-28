@@ -16,8 +16,6 @@ class SettingsMenu extends WatchUi.Menu2 {
             var key = "Run" + (i + 1);
             addItem(new WatchUi.MenuItem(titles[i], Settings.numberText(key), key, null));
         }
-        addItem(new WatchUi.ToggleMenuItem(Rez.Strings.ShowEventsTitle, null, "ShowEvents",
-            Settings.showsTestInfo(), null));
     }
 }
 
@@ -28,9 +26,7 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         var key = item.getId() as String;
-        if (item instanceof WatchUi.ToggleMenuItem) {
-            Settings.save(key, item.isEnabled());
-        } else if (key.equals("StartWith")) {
+        if (key.equals("StartWith")) {
             Settings.save(key, Settings.startsWithStrength() ? 0 : 1);
             item.setSubLabel(Settings.startWithText());
         } else {
@@ -234,11 +230,6 @@ module Settings {
     function startsWithStrength() as Boolean {
         var v = Application.Properties.getValue("StartWith");
         return (v instanceof Number) && v == 1;
-    }
-
-    function showsTestInfo() as Boolean {
-        var v = Application.Properties.getValue("ShowEvents");
-        return !(v instanceof Boolean) || v;
     }
 
     function startWithText() as String {
