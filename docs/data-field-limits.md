@@ -150,3 +150,19 @@ rename the HIIT copy used for classes: watch face > upper-right button > Activit
 lower-left button > the activity's settings > Rename
 ([fēnix 8 manual](https://www8.garmin.com/manuals/webhelp/GUID-EECCAC99-90D6-4AB1-9A3A-EC433D3365E2/EN-US/GUID-3BFA3493-11F9-4CCC-8394-6440CE6A93D7.html)).
 Activities after that get the new name.
+
+## Pace or speed per run: possible, but space is short
+
+Asked by the owner on 2026-12-28, not built yet. A data field gets 32 bytes in the activity's summary (SDK docs,
+`createField`); the total and eight run distances use 18.
+
+| Option | Bytes | What goes |
+|---|---|---|
+| One average over all runs | 22-24 | Nothing |
+| Pace or speed for Runs 1-4 | 26-34 | The distances of Runs 5-8, still in the total |
+| Pace or speed for all eight runs | 40 and more | Doesn't fit |
+
+Pace is best saved as text ("5:36"): Garmin Connect on iPhone has rounded decimals such as 9.4 km/h to whole numbers
+([bug report](https://forums.garmin.com/developer/connect-iq/i/bug-reports/precision-for-ciq-float-fields-at-the-summary-of-the-activity-does-not-work),
+2022 to 2025). Whether it shows such a text as it is hasn't been tried. The average runs from Lap to Lap, so it includes
+getting on the treadmill.
