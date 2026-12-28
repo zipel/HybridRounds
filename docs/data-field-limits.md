@@ -92,7 +92,8 @@ keeps its own version.
 A copy of the first class was made the same day, not imported yet: the treadmill's distances, also as Garmin's own, and the
 rounds named in the `set` messages, whose category (field 7) and exercise (field 8) are there but empty: 52 and 1 for
 Treadmill, 29 with no exercise for Total Body (Garmin's FIT profile 21.223). The app id a store app writes into a file isn't the
-one in its manifest, so an edited file needs the one from a file the watch recorded.
+one in its manifest but the one in its store address, `apps.garmin.com/apps/<id>` (checked 2026-12-28 with another developer's app).
+`tools/fit/to_store_app.py` puts it into an edited file, with the values as 1.0.0 saves them.
 
 No Connect IQ program can do that on the watch, researched 2026-12-28:
 

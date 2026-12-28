@@ -72,7 +72,8 @@ restart it (shared rules).
   used up, 0 and 5-8 too). 30 of the 32 bytes per message are used in the session, 2 in the records. Id 13, the
   steps, is for checking the distances.
 - `tools/fit/`: Python scripts for activity files: `fitdump.py` (read), `replay.py` (work a class out again from its steps),
-  `set_distance.py` (fill in Garmin's Distance and name the rounds; its result has to replace the original by hand)
+  `set_distance.py` (fill in Garmin's Distance and name the rounds; its result has to replace the original by hand),
+  `to_store_app.py` (that file with the store entry's app id and the pace)
 - `store/`: the store listing, its images and the privacy notice (published at zipel.github.io/hybridrounds/privacy: change
   both together). `icon.svg` is also copied to `resources/drawables/launcher_icon.svg`
 - `tools/store-screenshots/`: `run.sh` and `ShotView.mc` show the screens to capture, `hero.sh` renders hero and cover
