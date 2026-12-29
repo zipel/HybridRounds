@@ -96,8 +96,12 @@ one in its manifest but the one in its store address, `apps.garmin.com/apps/<id>
 
 Garmin Connect's website refused that copy on 2026-12-29 ("An error occurred with your upload"), with the original already
 deleted and the file's structure and checksums correct. The same file with fields 7 and 8 of the `set` messages left empty
-was imported (owner). So the round names are the likely cause, though it isn't known whether the browser was the same
-both times. Leave them out of an edited file, and name the rounds on the website.
+was imported, in the same browser, Firefox (owner). So the round names caused it. Leave them out of an edited file, and
+name the rounds on the website.
+
+The imported class shows everything under Connect IQ on the website (owner's screenshot, 2026-12-29): the total, and the
+distance and pace of Runs 1 and 2 ("7:24 min/km"). Runs 3 and 4, which didn't take place, are hidden, their empty pace too.
+Garmin's own Distance shows the total as well, and the page names and links the store app.
 
 No Connect IQ program can do that on the watch, researched 2026-12-28:
 

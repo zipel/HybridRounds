@@ -42,7 +42,8 @@ listing, a new cover and a new icon were made the same day (the owner found the 
   fast enough (owner). Do the settings open after Stop, too? Distances typed on the phone arrive (owner, 2026-12-28).
 - The owner keeps the speed setting at 10 km/h, their usual average; the first class (about 8.5, or 9.2 without the
   seconds with no new steps) was a weak day. On such a day Run 1 comes out too long until its distance is entered.
-- Does Garmin Connect show the pace text ("5:36") and hide it for runs that didn't take place? Needs a store install.
+- Garmin Connect's website shows the pace text and hides it for runs that didn't take place (2026-12-29, seen with the first
+  class's edited file, imported under the store app's id). Not yet seen with a class recorded by 1.0.0 itself.
 - In the class: how far off is each run from the treadmill's? One class is enough to judge the calibration: the file
   has the steps in every record (developer field 13), so it can be learned from one run and checked on the others.
 
