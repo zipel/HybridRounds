@@ -64,8 +64,8 @@ to a whole number ([bug report](https://forums.garmin.com/developer/connect-iq/i
 hides them (beta, 2026-12-27).
 
 A store beta did both on 2026-12-27, but the owner dropped betas for the public field on 2026-12-28. What the beta
-taught, and how they work, is in the shared notes (`../docs/discoveries.md`, store section). If the beta's entry is
-deleted, its values will probably no longer show in the activities recorded with it: a developer who deleted old data
+taught, and how they work, is in the shared notes (`../docs/discoveries.md`, store section). The owner deleted the beta's entry
+(2026-12-28), so its values will probably no longer show in the activities recorded with it: a developer who deleted old data
 fields reported that ([forum](https://forums.garmin.com/developer/connect-iq/f/discussion/4792/deleting-app), 2017).
 
 ## Its saved values can't be changed later
@@ -111,10 +111,11 @@ No Connect IQ program can do that on the watch, researched 2026-12-28:
   ([bug report](https://forums.garmin.com/developer/connect-iq/i/bug-reports/nativenum-field-is-ignored-by-garmin-connect-so-accessories-can-t-be-integrated-properly),
   2023).
 - The same goes for a round's exercise: it belongs to the `set` messages, which neither can write. Left are Garmin
-  Connect's "Choose an Exercise" and perhaps an edited file (not tried).
+  Connect's "Choose an Exercise"; an edited file with the names was refused (2026-12-29).
 - Garmin's list has nothing like Strength, Circuit or Floor (2026-12-28). The closest name for a round of mixed exercises
   is "Total Body": a category that has a name of its own in Garmin's texts, but no exercise of that name in the list. So the website may
-  offer only its exercises (Burpee and so on); in an edited file it would be a category without an exercise. Not tried.
+  offer only its exercises (Burpee and so on); an edited file that had it as a category
+  without an exercise, and Treadmill for the runs, was refused (2026-12-29).
 - An app can import a complete FIT file it built itself (`DynamicResource.build`, `TYPE_PERSISTED_CONTENT`), but the docs
   only speak of courses, routes, tracks, waypoints and workouts. No sign found that an activity gets to Garmin Connect
   that way. Undocumented, so not something to build on.

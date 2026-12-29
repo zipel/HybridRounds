@@ -38,8 +38,8 @@ that didn't take place are hidden. The measuring wasn't tested (hardly any steps
 **Next (owner, 2026-12-28): straight to the public data field, no more betas.** The test info setting is gone. The
 listing, a new cover and a new icon were made the same day (the owner found the beta's cover horrible). Open questions:
 
-- 0.9.2 (as a beta) is on the owner's watch (2026-12-28), the arrows can be tapped there, and Rest shows
-  fast enough (owner). Do the settings open after Stop, too? Distances typed on the phone arrive (owner, 2026-12-28).
+- With 0.9.2 (a beta, since deleted) the arrows could be tapped on the owner's watch, and Rest showed
+  fast enough (owner, 2026-12-28). Do the settings open after Stop, too? Distances typed on the phone arrive (owner, 2026-12-28).
 - Before the next class, 1.0.0 has to go on the watch from the store, into the HIIT copy, with its settings entered again:
   the owner deleted the beta and hadn't installed 1.0.0 yet (2026-12-29).
 - The owner keeps the speed setting at 10 km/h, their usual average; the first class (about 8.5, or 9.2 without the
@@ -75,7 +75,8 @@ restart it (shared rules).
   used up, 0 and 5-8 too). 30 of the 32 bytes per message are used in the session, 2 in the records. Id 13, the
   steps, is for checking the distances.
 - `tools/fit/`: Python scripts for activity files: `fitdump.py` (read), `replay.py` (work a class out again from its steps),
-  `set_distance.py` (fill in Garmin's Distance and name the rounds; its result has to replace the original by hand),
+  `set_distance.py` (fill in Garmin's Distance and name the rounds; Garmin Connect refuses the names, so clear them before
+  importing; its result has to replace the original by hand),
   `to_store_app.py` (that file with the store entry's app id and the pace)
 - `store/`: the store listing, its images and the privacy notice (published at zipel.github.io/hybridrounds/privacy: change
   both together). `icon.svg` is also copied to `resources/drawables/launcher_icon.svg`
@@ -120,5 +121,5 @@ restart it (shared rules).
 The hidden steps value (id 13) stays, to check and improve the distances (owner, 2026-12-28). What's left is in the checklist at the
 end of `store/listing.md`. The other watches' layouts were seen in the simulator only; some may report steps late or in bursts
 (`docs/cadence-and-steps.md`). The release is a new entry with
-the id in `manifest.xml`, apart from the beta. If the owner deletes that, the distances recorded with it will probably
-vanish from Garmin Connect (`docs/data-field-limits.md`).
+the id in `manifest.xml`, apart from the beta. The owner deleted the beta (2026-12-28), so the distances
+recorded with it have probably vanished from Garmin Connect (`docs/data-field-limits.md`).
