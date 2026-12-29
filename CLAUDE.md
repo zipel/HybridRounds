@@ -40,6 +40,8 @@ listing, a new cover and a new icon were made the same day (the owner found the 
 
 - 0.9.2 (as a beta) is on the owner's watch (2026-12-28), the arrows can be tapped there, and Rest shows
   fast enough (owner). Do the settings open after Stop, too? Distances typed on the phone arrive (owner, 2026-12-28).
+- Before the next class, 1.0.0 has to go on the watch from the store, into the HIIT copy, with its settings entered again:
+  the owner deleted the beta and hadn't installed 1.0.0 yet (2026-12-29).
 - The owner keeps the speed setting at 10 km/h, their usual average; the first class (about 8.5, or 9.2 without the
   seconds with no new steps) was a weak day. On such a day Run 1 comes out too long until its distance is entered.
 - Garmin Connect's website shows the pace text and hides it for runs that didn't take place (2026-12-29, seen with the first
@@ -93,6 +95,7 @@ restart it (shared rules).
 - Treadmills are shared and reset every round, so calibration is per run, for Runs 1-4 (8 rounds with strength).
 - Calibration learns step lengths, not factors, so changing the speed setting doesn't undo what was learned.
 - Height comes from the Garmin profile (`UserProfile` permission, approved).
+- The icon is the "H" that looks like a dumbbell, not a runner (owner, 2026-12-28).
 - The name stays "Hybrid Rounds". Don't put "Hyrox" in it (trademark).
 - Strength and Rest show their own time, 0:00, as the large number (owner, 2026-12-25); Rest names what's next above it.
   Run shows only its distance: the treadmill shows time and speed (pace removed, owner,
