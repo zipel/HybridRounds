@@ -35,12 +35,15 @@ ran on the treadmill and saves it with your workout. Free.
 ## Description for the store form
 
 To paste as is: one line per paragraph and "•" bullets, as web forms break Markdown wrapping and "-" bullets. No
-emoji: they have been reported to break submitting.
+emoji: they have been reported to break submitting. The workout names were added on 2026-12-29 (owner), so people searching for
+them find the field. They are trademarks: only in the description, never in the title, and with the "not affiliated" line.
 
 ```text
 I go to classes that alternate treadmill runs and strength, and my watch never recorded how far I ran. So I made Hybrid Rounds.
 
 It's a data field for the HIIT activity built into your watch. You keep the rounds, heart rate and data screens you're used to, and get the number that was missing: the distance of each run.
+
+Use it for Run and Strength fitness classes such as Barry's and Orangetheory, for Hyrox and CrossFit training with runs, and for any other hybrid workout that alternates running and strength.
 
 Free, with no ads and no account.
 
@@ -73,6 +76,7 @@ Good to know
 • Runs after the fourth count in the total only. Pace is always per km.
 • Runs and strength have to alternate. If you also do HIIT without runs, keep a separate copy of the activity for your classes.
 • The app is in English.
+• Hybrid Rounds is an independent app, not affiliated with or endorsed by Barry's, Orangetheory, Hyrox or CrossFit.
 
 Feel free to contact me with requests on updates and new features!
 ```
