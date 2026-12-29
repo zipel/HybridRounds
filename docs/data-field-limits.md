@@ -88,11 +88,16 @@ in (session, splits and records). Imported on the website, Garmin Connect showed
 2026-12-28), which it doesn't let anyone edit for HIIT. The imported copy counts for
 challenges and badges as usual (owner, tested many times). The watch keeps its own version.
 
-A copy of the first class was made the same day, not imported yet: the treadmill's distances, also as Garmin's own, and the
+A copy of the first class was made the same day: the treadmill's distances, also as Garmin's own, and the
 rounds named in the `set` messages, whose category (field 7) and exercise (field 8) are there but empty: 52 and 1 for
 Treadmill, 29 with no exercise for Total Body (Garmin's FIT profile 21.223). The app id a store app writes into a file isn't the
 one in its manifest but the one in its store address, `apps.garmin.com/apps/<id>` (checked 2026-12-28 with another developer's app).
 `tools/fit/to_store_app.py` puts it into an edited file, with the values as 1.0.0 saves them.
+
+Garmin Connect's website refused that copy on 2026-12-29 ("An error occurred with your upload"), with the original already
+deleted and the file's structure and checksums correct. The same file with fields 7 and 8 of the `set` messages left empty
+was imported (owner). So the round names are the likely cause, though it isn't known whether the browser was the same
+both times. Leave them out of an edited file, and name the rounds on the website.
 
 No Connect IQ program can do that on the watch, researched 2026-12-28:
 

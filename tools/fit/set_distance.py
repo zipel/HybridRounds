@@ -1,6 +1,6 @@
 """Copy of a HIIT file with other run distances, also as Garmin's own distance.
 usage: set_distance.py <in> <out> <strength first 0/1> <run 1 m> [<run 2 m> ...]. One distance per run, in metres. Also names the
-rounds Treadmill and Total Body. Changes values in place. For a file recorded with a store install before version 0.9.4: doesn't
+rounds Treadmill and Total Body: Garmin Connect refused a file with these names and took it without them (2026-12-29). Changes values in place. For a file recorded with a store install before version 0.9.4: doesn't
 know the pace values yet."""
 import sys,struct
 src,dst,first=sys.argv[1:4]; runs=list(map(int,sys.argv[4:])); total=sum(runs)
