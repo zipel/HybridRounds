@@ -9,10 +9,10 @@ email) and business plans out of every file and commit message. Run distances ar
 Hybrid Rounds is a Connect IQ data field (Monkey C) for Garmin's own HIIT activity, for classes that alternate runs and
 strength. It works out run distance, which HIIT doesn't measure, and names the rounds.
 
-## Status (2026-12-28)
+## Status (2026-12-29)
 
 Version 1.0.0, for the 33 watches with API 5.2.2 and enough memory (owner chose all newer watches), was uploaded to the store by the owner on
-2026-12-28 and waits for Garmin's review: texts, form answers and images are in `store/listing.md`. Only the owner's fēnix 8 47mm has been tried in a class. The first class was on 2026-12-27, with a build copied over USB.
+2026-12-28 and approved by 2026-12-29: texts, form answers and images are in `store/listing.md`. Only the owner's fēnix 8 47mm has been tried in a class. The first class was on 2026-12-27, with a build copied over USB.
 What it showed, and what was changed the same day:
 
 - **Rounds work**: Strength, Rest and Run follow the Lap presses. HIIT sends a round event of type 14
