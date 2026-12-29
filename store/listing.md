@@ -39,7 +39,7 @@ emoji: they have been reported to break submitting. The workout names were added
 them find the field. They are trademarks: only in the description, never in the title, and with the "not affiliated" line.
 
 ```text
-For Barry's, Orangetheory, Hyrox, CrossFit with runs, and any other Run and Strength fitness class or hybrid workout. I go to classes that alternate treadmill runs and strength, and my watch never recorded how far I ran. So I made Hybrid Rounds.
+I go to classes that alternate treadmill runs and strength, and my watch never recorded how far I ran. So I made Hybrid Rounds to use it for Barry's, Orangetheory, Hyrox, CrossFit with runs, and any other Run and Strength fitness class or hybrid workout.
 
 It's a data field for the HIIT activity built into your watch. You keep the rounds, heart rate and data screens you're used to, and get the number that was missing: the distance of each run.
 
