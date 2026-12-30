@@ -68,7 +68,7 @@ Saved with your workout
 Setting it up
 Step 1: In the settings of the HIIT activity on your watch, open the data screens and add Hybrid Rounds. It looks best in a field in the middle of the screen, such as the large one of the 5-field layout.
 Step 2: In the field's settings, choose whether your class starts with a run or with strength, and enter your average treadmill speed. You'll find them on the watch in the activity's settings, under Connect IQ Fields, or in the app's settings on your phone.
-Step 3: In class, start HIIT and press Lap when a round ends and when the next one begins.
+Step 3: In class, start HIIT, choose Free rather than a timer if your watch asks, and press Lap when a round ends and when the next one begins.
 
 Good to know
 • Without GPS, the distance is an estimate, and the first runs can be clearly off. Entering the treadmill's distances corrects it.
