@@ -55,7 +55,9 @@ class HybridRoundsView extends WatchUi.DataField {
     // Learned step length per cadence band (see Calibration).
     private var _lengths as Array<Float> = [] as Array<Float>;
 
-    // Round events and Lap presses
+    // Round events and Lap presses. Watches before API 5.2.2 have no round events: there every Lap
+    // press moves on, as in HIIT itself. Unit tests set this too.
+    var roundEvents as Boolean = Activity has :SplitInfo;
     private var _lastSplitAt as Number? = null; // null: none yet
     private var _pendingLapAt as Number? = null;
 
@@ -316,27 +318,42 @@ class HybridRoundsView extends WatchUi.DataField {
         _pendingLapAt = null;
     }
 
+    // Not type checked: watches before API 5.2.2 don't have SplitInfo, and never call this.
+    (:typecheck(false))
     function onTimerSplitStart(info as Activity.SplitInfo) as Void {
-        _pendingLapAt = null;
-        _lastSplitAt = System.getTimer();
         var type = info.splitType;
-
         if (type == SplitInfo.SPLIT_TYPE_INTERVAL_REST
             || type == SplitInfo.SPLIT_TYPE_INTERVAL_RECOVERY
             || type == SplitInfo.SPLIT_TYPE_RUN_REST
             || type == SplitInfo.SPLIT_TYPE_ROUND_REST) {
-            startRest(timerNow());
+            onRoundEvent(true);
         } else if (type == SplitInfo.SPLIT_TYPE_INTERVAL_ACTIVE
             || type == SplitInfo.SPLIT_TYPE_INTERVAL_OTHER
             || type == SplitInfo.SPLIT_TYPE_RUN_ACTIVE
             || type == SplitInfo.SPLIT_TYPE_WORKOUT_ROUND
             || type == SplitInfo.SPLIT_TYPE_ROUND_ACTIVE) {
-            // The first active round event may come right after the timer started round 1.
-            if (_round == 0 || _inRest || _activeSplitThisRound) {
-                nextActiveRound(timerNow());
-            }
-            _activeSplitThisRound = true;
+            onRoundEvent(false);
+        } else {
+            onRoundEvent(null);
         }
+    }
+
+    // A round event: a rest begins (true), a round (false), or something else (null).
+    function onRoundEvent(rest as Boolean?) as Void {
+        _pendingLapAt = null;
+        _lastSplitAt = System.getTimer();
+        if (rest == null) {
+            return;
+        }
+        if (rest) {
+            startRest(timerNow());
+            return;
+        }
+        // The first active round event may come right after the timer started round 1.
+        if (_round == 0 || _inRest || _activeSplitThisRound) {
+            nextActiveRound(timerNow());
+        }
+        _activeSplitThisRound = true;
     }
 
     function onTimerLap() as Void {
@@ -351,6 +368,11 @@ class HybridRoundsView extends WatchUi.DataField {
             // was too slow for the owner, 2026-12-28). If an active round's event does follow, it
             // starts the next round from here.
             startRest(timerNow());
+            WatchUi.requestUpdate();
+            return;
+        }
+        if (!roundEvents) {
+            nextActiveRound(timerNow());
             WatchUi.requestUpdate();
             return;
         }
@@ -460,9 +482,9 @@ class HybridRoundsView extends WatchUi.DataField {
             } else if (step == 1) {
                 onTimerStart();
             } else if (step % 2 == 0) {
-                fakeSplit(SplitInfo.SPLIT_TYPE_ROUND_REST);
+                startRest(timerNow());
             } else {
-                fakeSplit(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE);
+                nextActiveRound(timerNow());
             }
         }
         if (_measuring && _runs.size() > 0) {
@@ -473,13 +495,6 @@ class HybridRoundsView extends WatchUi.DataField {
             _shownSecs = (_inRest ? 40 : 185) + inStep;
         }
         return true;
-    }
-
-    (:demo)
-    private function fakeSplit(type as Number) as Void {
-        var s = new Activity.SplitInfo();
-        s.splitType = type as SplitInfo.SplitType;
-        onTimerSplitStart(s);
     }
 
     private function saveToFit() as Void {

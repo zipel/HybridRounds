@@ -6,10 +6,13 @@ Headings in sentence case.
 
 ## Store form
 
-- Type: data field. Version 1.0.0, set in `manifest.xml`. A new entry, not a beta.
-- What's new, as uploaded:
+- Type: data field. In the store: 1.0.0. Next: 1.1.0, not uploaded yet, set in `manifest.xml`. A new entry, not a beta.
+- What's new:
 
   ```text
+  1.1.0:
+  - More watches: Venu 2 series and Forerunner 165, 255 and 265 series
+
   1.0.0: First release
   ```
 
@@ -20,7 +23,7 @@ Headings in sentence case.
 - ANT+ profiles: No.
 - Activity types to associate with the data field: HIIT only (owner, 2026-12-28).
 - App Migration ("Allow the app store to add support for newly compatible devices?"): Yes (owner, 2026-12-28).
-- Devices: 33 watches, from the `.iq`. Language: English.
+- Devices: 33 watches in 1.0.0, 44 in 1.1.0, from the `.iq`. Language: English.
 - Upload `bin/HybridRounds.iq` from `./build.sh export`.
 
 ## Title
@@ -101,7 +104,13 @@ Taken in the fēnix 8 47mm simulator on 2026-12-28 with `tools/store-screenshots
 the top. The four around it are stand-ins for the watch's own fields, as the simulator can't show those, and all values are made
 up. `tools/store-screenshots/hero.sh` renders the hero, square and cover.
 
-## Before submitting
+## Before submitting 1.1.0
+
+- [x] All 44 watches build without warnings, tests pass on fēnix 8 47mm, Venu 2 and Forerunner 255 (2026-12-30)
+- [ ] `./build.sh export` and upload, when the owner says so
+- [ ] Not checked: any of the 11 new watches in a real HIIT ([older-watches.md](../docs/older-watches.md))
+
+## Before submitting 1.0.0
 
 - [x] Icon, screenshots, hero and cover (2026-12-28)
 - [x] All 33 watches build without warnings (2026-12-28)

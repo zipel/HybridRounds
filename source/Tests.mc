@@ -6,15 +6,12 @@ import Toybox.Test;
 // Rounds, distance, calibration and settings, run with ./build.sh test. Drawing isn't tested.
 (:test)
 module Tests {
-    function split(type as Number) as Activity.SplitInfo {
-        var s = new Activity.SplitInfo();
-        s.splitType = type as SplitInfo.SplitType;
-        return s;
-    }
-
+    // Follows round events, whether or not the watch the tests run on has them.
     function view(strengthFirst as Boolean) as HybridRoundsView {
         Application.Properties.setValue("StartWith", strengthFirst ? 1 : 0);
-        return new HybridRoundsView(false);
+        var v = new HybridRoundsView(false);
+        v.roundEvents = true;
+        return v;
     }
 
     function expect(logger as Test.Logger, v as HybridRoundsView, label as String, value as String) as Boolean {
@@ -28,15 +25,15 @@ module Tests {
         var v = view(false);
         var ok = expect(logger, v, "START WITH", "Run");
         v.onTimerStart();
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE)); // first round's own event
+        v.onRoundEvent(false); // first round's own event
         ok = ok && expect(logger, v, "RUN 1", "0.00");
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
+        v.onRoundEvent(true);
         ok = ok && expect(logger, v, "REST · NEXT: STRENGTH 1", "0:00");
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
+        v.onRoundEvent(false);
         ok = ok && expect(logger, v, "STRENGTH 1", "0:00");
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
+        v.onRoundEvent(true);
         ok = ok && expect(logger, v, "REST · NEXT: RUN 2", "0:00");
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
+        v.onRoundEvent(false);
         ok = ok && expect(logger, v, "RUN 2", "0.00");
         return ok;
     }
@@ -48,9 +45,9 @@ module Tests {
         v.onTimerStart();
         ok = ok && expect(logger, v, "STRENGTH 1", "0:00");
         // Back-to-back active rounds with no rest between them.
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_INTERVAL_ACTIVE));
+        v.onRoundEvent(false);
         ok = ok && expect(logger, v, "STRENGTH 1", "0:00");
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_INTERVAL_ACTIVE));
+        v.onRoundEvent(false);
         ok = ok && expect(logger, v, "RUN 1", "0.00");
         v.onTimerReset();
         ok = ok && expect(logger, v, "START WITH", "Strength");
@@ -65,9 +62,9 @@ module Tests {
         v.onTimerStart();
         v.onTimerLap();
         var ok = expect(logger, v, "REST · NEXT: RUN 1", "0:00");
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST)); // a rest event after all
+        v.onRoundEvent(true); // a rest event after all
         ok = expect(logger, v, "REST · NEXT: RUN 1", "0:00") && ok;
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_WORKOUT_ROUND));
+        v.onRoundEvent(false);
         ok = expect(logger, v, "RUN 1", "0.00") && ok;
         v.onTimerLap(); // the press the event belongs to
         ok = expect(logger, v, "RUN 1", "0.00") && ok;
@@ -76,8 +73,42 @@ module Tests {
         v = view(false);
         v.onTimerStart();
         v.onTimerLap();
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_WORKOUT_ROUND));
+        v.onRoundEvent(false);
         return expect(logger, v, "STRENGTH 1", "0:00") && ok;
+    }
+
+    // Watches before API 5.2.2 have no round events: every Lap press moves on at once.
+    (:test)
+    function lapPressesOnly(logger as Test.Logger) as Boolean {
+        var v = view(false);
+        v.roundEvents = false;
+        v.onTimerStart();
+        var ok = expect(logger, v, "RUN 1", "0.00");
+        v.onTimerLap();
+        ok = expect(logger, v, "REST · NEXT: STRENGTH 1", "0:00") && ok;
+        v.onTimerLap();
+        ok = expect(logger, v, "STRENGTH 1", "0:00") && ok;
+        v.onTimerLap();
+        ok = expect(logger, v, "REST · NEXT: RUN 2", "0:00") && ok;
+        v.onTimerLap();
+        return expect(logger, v, "RUN 2", "0.00") && ok;
+    }
+
+    // The watch's own split types, on watches that have them.
+    (:test, :typecheck(false))
+    function splitTypes(logger as Test.Logger) as Boolean {
+        if (!(Activity has :SplitInfo)) {
+            return true;
+        }
+        var v = view(true);
+        v.onTimerStart();
+        var s = new Activity.SplitInfo();
+        s.splitType = SplitInfo.SPLIT_TYPE_ROUND_REST;
+        v.onTimerSplitStart(s);
+        var ok = expect(logger, v, "REST · NEXT: RUN 1", "0:00");
+        s.splitType = SplitInfo.SPLIT_TYPE_WORKOUT_ROUND; // HIIT's own
+        v.onTimerSplitStart(s);
+        return expect(logger, v, "RUN 1", "0.00") && ok;
     }
 
     // The phase's time, rounded to the nearest second of the activity timer.
@@ -107,11 +138,11 @@ module Tests {
         var v = view(true);
         Application.Properties.setValue("Run1", 0.88);
         Application.Properties.setValue("StartWith", 0); // changed without telling the view
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_WORKOUT_ROUND));
+        v.onRoundEvent(false);
         v.onTimerStart();
         var ok = expect(logger, v, "RUN 1", "0.00");
         ok = ok && near(Settings.number("Run1"), 0.0) && near(v.stepLength(165), 1.1);
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_WORKOUT_ROUND));
+        v.onRoundEvent(false);
         ok = ok && expect(logger, v, "STRENGTH 1", "0:00");
         resetCalibration();
         return ok;
@@ -246,12 +277,12 @@ module Tests {
         v.onTimerStop();
         var run1 = Calibration.measured(0);
         c = go(v, c, 30, 165, false); // running on while the watch is paused: not counted
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
+        v.onRoundEvent(true);
         c = go(v, c, 20, 110, true); // nor walking off in Rest
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
+        v.onRoundEvent(false);
         c = go(v, c, 20, 60, true); // nor in Strength
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
+        v.onRoundEvent(true);
+        v.onRoundEvent(false);
         c = go(v, c, 40, 165, true);
         c = go(v, c, 40, 178, true);
         c = go(v, c, 20, 185, true);
@@ -326,7 +357,7 @@ module Tests {
         var measured = v.runMetres(0);
         var before = v.stepLength(165);
         set(1, 0.0);
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
+        v.onRoundEvent(true);
         v.readEntries();
         logger.debug("run measured " + measured + ", in the settings " + Settings.numberText("Run1"));
         var ok = measured > 250.0 && measured < 400.0 && near(v.runMetres(0), measured)
@@ -349,10 +380,10 @@ module Tests {
 
         // Run 2: an entry from before it is dropped, one from during it waits, and stopping the timer
         // ends the run too.
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_REST));
+        v.onRoundEvent(false);
+        v.onRoundEvent(true);
         set(2, 0.9);
-        v.onTimerSplitStart(split(SplitInfo.SPLIT_TYPE_ROUND_ACTIVE));
+        v.onRoundEvent(false);
         ok = ok && near(Settings.number("Run2"), 0.0) && near(Settings.number("Run1"), 0.4);
         c = go(v, c, 120, 165, true);
         logger.debug("run 2 measured " + v.runMetres(1) + " after 0.4 km for Run 1");

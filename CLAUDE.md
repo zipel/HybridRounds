@@ -9,7 +9,11 @@ email) and business plans out of every file and commit message. Run distances ar
 Hybrid Rounds is a Connect IQ data field (Monkey C) for Garmin's own HIIT activity, for classes that alternate runs and
 strength. It works out run distance, which HIIT doesn't measure, and names the rounds.
 
-## Status (2026-12-29)
+## Status (2026-12-30)
+
+**1.1.0, not uploaded yet**, adds 11 watches before API 5.2.2 (owner's request, 2026-12-30): Venu 2, 2 Plus, 2S, Forerunner 165,
+255 and 265 with their variants. They have no round events, so every Lap press moves on at once (`roundEvents` in the view).
+Not tried on a real one. Which others could follow, and which can't: `docs/older-watches.md`.
 
 Version 1.0.0, for the 33 watches with API 5.2.2 and enough memory (owner chose all newer watches), was uploaded to the store by the owner on
 2026-12-28 and approved by 2026-12-29: texts, form answers and images are in `store/listing.md`. Only the owner's fēnix 8 47mm has been tried in a class. The first class was on 2026-12-27, with a build copied over USB.
@@ -81,7 +85,7 @@ restart it (shared rules).
 - `store/`: the store listing, its images and the privacy notice (published at zipel.github.io/hybridrounds/privacy: change
   both together). `icon.svg` is also copied to `resources/drawables/launcher_icon.svg`
 - `tools/store-screenshots/`: `run.sh` and `ShotView.mc` show the screens to capture, `hero.sh` renders hero and cover
-- `docs/`: `research.md` (why a data field), `competitors-data-fields.md`, `hiit-fit-file.md` (what HIIT records),
+- `docs/`: `older-watches.md` (watches without round events), `research.md` (why a data field), `competitors-data-fields.md`, `hiit-fit-file.md` (what HIIT records),
   `cadence-and-steps.md`, `distance-model.md` (how distance and calibration work, and why), `multisport.md` (Garmin's
   own way to record such a class, declined),
   `data-field-limits.md` (settings screens, Garmin Connect, round and activity names)

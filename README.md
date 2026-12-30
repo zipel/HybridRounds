@@ -15,7 +15,8 @@ Rounds alternate strictly from the "Start with" setting (Run or Strength). It sa
 run distance, and the distance and pace of Runs 1 to 4, to the activity (later runs only count in the total). Garmin Connect shows them in the activity's Connect IQ
 section when the field was installed from the Connect IQ store.
 
-Status, 2026-12-29: version 1.0.0 for 33 watches, approved and in the store ([store/listing.md](store/listing.md)). Only the
+Status, 2026-12-30: version 1.0.0 for 33 watches is in the store ([store/listing.md](store/listing.md)). 1.1.0, not uploaded yet,
+adds 11 older ones that only have Lap presses to go by ([docs/older-watches.md](docs/older-watches.md)). Only the
 fēnix 8 47mm has been used in a class. There, on 2026-12-27, the phases
 followed the Lap presses and the runs were saved. The times stay within about half a second of
 Garmin's Elapsed Time: the watch decides when a data field is redrawn, so an exact match isn't possible.
@@ -73,7 +74,8 @@ In the class: each run's distance against the treadmill's.
 
 - Round changes come from `onTimerSplitStart` (API 5.2.2) and its split type, active or rest.
   HIIT sends none when a rest starts, so a Lap press in a round shows Rest at once. A Lap press in a rest waits
-  up to 2 s for the event, then starts the next round itself.
+  up to 2 s for the event, then starts the next round itself. Watches before API 5.2.2 have no round events:
+  there every Lap press moves on at once ([docs/older-watches.md](docs/older-watches.md)).
 - Run distance: GPS distance when HIIT records it, otherwise steps × a step length, whichever is
   more. The cadence comes from the steps of the last 10 seconds, as HIIT gives none; under 130 a minute
   is walking (0.41 × the height in the Garmin profile). Until the user's real step length is learned
