@@ -107,7 +107,8 @@ up. `tools/store-screenshots/hero.sh` renders the hero, square and cover.
 ## Before submitting 1.1.0
 
 - [x] All 73 watches build without warnings, tests pass on fēnix 8 47mm, fēnix 7, Venu 2, vívoactive 5 and Forerunner 255 (2026-12-30)
-- [ ] `./build.sh export` and upload, when the owner says so
+- [x] `./build.sh export`: `bin/HybridRounds.iq`, 1.1.0, all 73 watches (2026-12-30)
+- [ ] Uploaded by the owner, with the new description and What's new
 - [ ] Not checked: any of the 40 new watches in a real HIIT ([older-watches.md](../docs/older-watches.md))
 
 ## Before submitting 1.0.0
