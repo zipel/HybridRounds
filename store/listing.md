@@ -6,7 +6,7 @@ Headings in sentence case.
 
 ## Store form
 
-- Type: data field. In the store: 1.0.0. Next: 1.1.0, not uploaded yet, set in `manifest.xml`. A new entry, not a beta.
+- Type: data field. 1.0.0 is in the store, 1.1.0 was uploaded on 2026-12-30. Set in `manifest.xml`. A new entry, not a beta.
 - What's new:
 
   ```text
@@ -107,7 +107,7 @@ up. `tools/store-screenshots/hero.sh` renders the hero, square and cover.
 
 - [x] All 73 watches build without warnings, tests pass on fēnix 8 47mm, fēnix 7, Venu 2, vívoactive 5 and Forerunner 255 (2026-12-30)
 - [x] `./build.sh export`: `bin/HybridRounds.iq`, 1.1.0, all 73 watches (2026-12-30)
-- [ ] Uploaded by the owner, with the new description and What's new
+- [x] Uploaded by the owner (2026-12-30)
 - [ ] Not checked: any of the 40 new watches in a real HIIT ([older-watches.md](../docs/older-watches.md))
 
 ## Before submitting 1.0.0

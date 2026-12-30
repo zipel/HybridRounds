@@ -11,7 +11,7 @@ strength. It works out run distance, which HIIT doesn't measure, and names the r
 
 ## Status (2026-12-30)
 
-**1.1.0, not uploaded yet**, adds 40 watches before API 5.2.2 (owner's request, 2026-12-30), all with API 5.0 or later: Venu 2 and 3,
+**1.1.0, uploaded by the owner on 2026-12-30**, adds 40 watches before API 5.2.2 (owner's request, 2026-12-30), all with API 5.0 or later: Venu 2 and 3,
 Forerunner 165 to 965, fēnix 7, epix and others. They have no round events, so every Lap press moves on at once (`roundEvents` in the view).
 Not tried on a real one. The list, and which can't: `docs/older-watches.md`.
 
@@ -56,6 +56,10 @@ listing, a new cover and a new icon were made the same day (the owner found the 
 Times: Strength's time is rounded to the nearest second, at most half a second off either way. An exact
 match with Garmin's Elapsed Time isn't possible: the watch redraws the field about once a second, at any
 point within the timer's second, and data fields can't use `Toybox.Timer` (SDK 9.3.1 docs).
+
+**Known mistake, in 1.0.0 and 1.1.0** (2026-12-30): the speed preset 10 counts as 10 mph (16 km/h) on a watch set to miles, so runs
+come out about 60% too long until the speed is changed or distances are entered. The owner doesn't want a fix that reads
+every 10 as "not set": 10 has to stay usable. Miles have no tests.
 
 ## Build and test
 
