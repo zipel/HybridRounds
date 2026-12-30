@@ -11,7 +11,7 @@ Headings in sentence case.
 
   ```text
   1.1.0:
-  - More watches: Venu 2 series and Forerunner 165, 255 and 265 series
+  - 40 more watches, including Venu 2 and 3, Venu Sq 2, vívoactive 5, Forerunner 165, 255, 265, 955 and 965, fēnix 7 and epix (Gen 2)
 
   1.0.0: First release
   ```
@@ -23,7 +23,7 @@ Headings in sentence case.
 - ANT+ profiles: No.
 - Activity types to associate with the data field: HIIT only (owner, 2026-12-28).
 - App Migration ("Allow the app store to add support for newly compatible devices?"): Yes (owner, 2026-12-28).
-- Devices: 33 watches in 1.0.0, 44 in 1.1.0, from the `.iq`. Language: English.
+- Devices: 33 watches in 1.0.0, 73 in 1.1.0, from the `.iq`. Language: English.
 - Upload `bin/HybridRounds.iq` from `./build.sh export`.
 
 ## Title
@@ -106,9 +106,9 @@ up. `tools/store-screenshots/hero.sh` renders the hero, square and cover.
 
 ## Before submitting 1.1.0
 
-- [x] All 44 watches build without warnings, tests pass on fēnix 8 47mm, Venu 2 and Forerunner 255 (2026-12-30)
+- [x] All 73 watches build without warnings, tests pass on fēnix 8 47mm, fēnix 7, Venu 2, vívoactive 5 and Forerunner 255 (2026-12-30)
 - [ ] `./build.sh export` and upload, when the owner says so
-- [ ] Not checked: any of the 11 new watches in a real HIIT ([older-watches.md](../docs/older-watches.md))
+- [ ] Not checked: any of the 40 new watches in a real HIIT ([older-watches.md](../docs/older-watches.md))
 
 ## Before submitting 1.0.0
 

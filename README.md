@@ -16,7 +16,7 @@ run distance, and the distance and pace of Runs 1 to 4, to the activity (later r
 section when the field was installed from the Connect IQ store.
 
 Status, 2026-12-30: version 1.0.0 for 33 watches is in the store ([store/listing.md](store/listing.md)). 1.1.0, not uploaded yet,
-adds 11 older ones that only have Lap presses to go by ([docs/older-watches.md](docs/older-watches.md)). Only the
+adds 40 older ones that only have Lap presses to go by ([docs/older-watches.md](docs/older-watches.md)). Only the
 fēnix 8 47mm has been used in a class. There, on 2026-12-27, the phases
 followed the Lap presses and the runs were saved. The times stay within about half a second of
 Garmin's Elapsed Time: the watch decides when a data field is redrawn, so an exact match isn't possible.

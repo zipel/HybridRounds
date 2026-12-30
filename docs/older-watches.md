@@ -8,12 +8,10 @@ the same with LAP in the [epix manual](https://www8.garmin.com/manuals-apac/webh
 
 ## Added in 1.1.0
 
-Venu 2, 2 Plus and 2S; Forerunner 165, 255, 255S, their Music versions, 265 and 265S. 256 KB for a data field each.
+Every watch with API 5.0 to 5.2.0 (40 products), 256 KB for a data field each:
 
-## Possible with the same code
-
-Each builds with it (the vívoactive 5 warns that its icon gets scaled):
-
+- Venu 2, 2 Plus, 2S
+- Forerunner 165, 255, 255S and their Music versions, 265, 265S
 - Venu 3, 3S, Venu Sq 2, Sq 2 Music, vívoactive 5
 - Forerunner 955, 965
 - fēnix 7 and 7 Pro (all sizes), epix (Gen 2) and epix Pro
@@ -27,8 +25,8 @@ Each builds with it (the vívoactive 5 warns that its icon gets scaled):
 
 ## Checked, and not
 
-- In the simulator: the unit tests on a Venu 2 and a Forerunner 255, and the text widths in each layout's full-width
-  slots on Venu 2, 2S, Forerunner 165, 255, 255S, 265, 265S. The slot in the middle fits everywhere. The top and bottom ones
+- In the simulator: the unit tests on a Venu 2, vívoactive 5, fēnix 7 and Forerunner 255, and the text widths in each layout's full-width
+  slots on every screen size among them. The slot in the middle fits everywhere. The top and bottom ones
   can be cut by the round edge. Venu 2 and Forerunner 165 have no layout with more than 4 fields.
 - **Not checked on a real watch**: that HIIT there takes a Connect IQ field, that its Lap press reaches the field at every round
   and rest, what happens in HIIT's timers (AMRAP, EMOM, Tabata) when the watch moves on by itself, and how often the step

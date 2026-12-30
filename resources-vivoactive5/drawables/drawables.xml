@@ -1,0 +1,4 @@
+<drawables>
+    <!-- The vívoactive 5's Garmin profile gives an icon size (70) that isn't its own (56), so it's set here. -->
+    <bitmap id="LauncherIcon" filename="../../resources/drawables/launcher_icon.svg" scaleX="56" scaleY="56" dithering="none" />
+</drawables>

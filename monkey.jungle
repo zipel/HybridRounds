@@ -6,3 +6,6 @@ base.resourcePath = resources
 
 # The demo code (:demo) stays out of real builds; demo.jungle swaps it in.
 base.excludeAnnotations = demo
+
+# Its own icon size.
+vivoactive5.resourcePath = $(base.resourcePath);resources-vivoactive5

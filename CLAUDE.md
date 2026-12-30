@@ -11,9 +11,9 @@ strength. It works out run distance, which HIIT doesn't measure, and names the r
 
 ## Status (2026-12-30)
 
-**1.1.0, not uploaded yet**, adds 11 watches before API 5.2.2 (owner's request, 2026-12-30): Venu 2, 2 Plus, 2S, Forerunner 165,
-255 and 265 with their variants. They have no round events, so every Lap press moves on at once (`roundEvents` in the view).
-Not tried on a real one. Which others could follow, and which can't: `docs/older-watches.md`.
+**1.1.0, not uploaded yet**, adds 40 watches before API 5.2.2 (owner's request, 2026-12-30), all with API 5.0 or later: Venu 2 and 3,
+Forerunner 165 to 965, fēnix 7, epix and others. They have no round events, so every Lap press moves on at once (`roundEvents` in the view).
+Not tried on a real one. The list, and which can't: `docs/older-watches.md`.
 
 Version 1.0.0, for the 33 watches with API 5.2.2 and enough memory (owner chose all newer watches), was uploaded to the store by the owner on
 2026-12-28 and approved by 2026-12-29: texts, form answers and images are in `store/listing.md`. Only the owner's fēnix 8 47mm has been tried in a class. The first class was on 2026-12-27, with a build copied over USB.

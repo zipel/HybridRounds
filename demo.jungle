@@ -3,3 +3,6 @@ project.manifest = manifest.xml
 base.sourcePath = source
 base.resourcePath = resources
 base.excludeAnnotations = nodemo
+
+# Its own icon size.
+vivoactive5.resourcePath = $(base.resourcePath);resources-vivoactive5
