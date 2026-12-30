@@ -58,8 +58,8 @@ match with Garmin's Elapsed Time isn't possible: the watch redraws the field abo
 point within the timer's second, and data fields can't use `Toybox.Timer` (SDK 9.3.1 docs).
 
 **Known mistake, in 1.0.0 and 1.1.0** (2026-12-30): the speed preset 10 counts as 10 mph (16 km/h) on a watch set to miles, so runs
-come out about 60% too long until the speed is changed or distances are entered. The owner doesn't want a fix that reads
-every 10 as "not set": 10 has to stay usable. Miles have no tests.
+come out about 60% too long until the speed is changed or distances are entered. The owner chose to
+leave it as is (2026-12-30): don't offer a fix again unless users report it. Miles have no tests.
 
 ## Build and test
 
