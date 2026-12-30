@@ -10,8 +10,7 @@ Headings in sentence case.
 - What's new:
 
   ```text
-  1.1.0:
-  - 40 more watches, including Venu 2 and 3, Venu Sq 2, vívoactive 5, Forerunner 165, 255, 265, 955 and 965, fēnix 7 and epix (Gen 2)
+  1.1.0: 40 more watches, including Venu 2 and 3, Venu Sq 2, vívoactive 5, Forerunner 165, 255, 265, 955 and 965, fēnix 7 and epix (Gen 2)
 
   1.0.0: First release
   ```
