@@ -183,10 +183,16 @@ Asked by the owner on 2026-12-31, from a fēnix 8 47mm screenshot: a zone gauge 
 label, Elapsed and Active Calories side by side, the time of day under a line.
 
 - No way found to choose it for a custom screen. None of the 12 layouts in the SDK's `simulator.json` for this watch has its exact
-  look; 5 Fields has the same arrangement (one, one, two, one) with other proportions, lines and labels. The watch's own
-  menu wasn't checked: Data Screens > Add New also offers some predefined screens.
+  look; 5 Fields has the same arrangement (one, one, two, one) with other proportions, lines and labels. Data
+  Screens > Add New offers some predefined screens, but not this one (owner's watch, 2026-12-31).
 - On the forum, users say Garmin's workout screens can't be customized, only screens of your own added beside them
   ([2024](https://forums.garmin.com/outdoor-recreation/outdoor-recreation/f/fenix-8-series/398828/unable-to-customize-data-screens-for-strength-training-in-fenix-8)).
 - Closest copy: 5 Fields with Heart Rate Gauge (under Graphical in the
   [manual](https://www8.garmin.com/manuals-apac/webhelp/fenix8series/EN-SG/GUID-3BA26FB1-AFFA-45C6-AE62-9E49D0757349-8047.html)),
   Timer, Elapsed Time, Active Calories and Time of Day. Not tried on the watch.
+- Why it isn't offered: no explanation from Garmin found. A guess: it is drawn as a fixed screen of the activity, not
+  built from the layouts.
+- If the default screen is removed, Activity Options > Restore Defaults should bring it back, but resets all the activity's
+  settings, so custom screens go too
+  ([forum](https://forums.garmin.com/outdoor-recreation/outdoor-recreation/f/fenix-8-series/416566/help-with-walking-interface-or-walking-screen),
+  a user's advice for Walk).
