@@ -176,3 +176,17 @@ the owner's classes have four at most.
 - It runs from Lap to Lap, without pauses, and follows a typed distance.
 - In a class played in the simulator, the file held both paces; the runs that didn't take place had an empty text. How Garmin
   Connect shows the text, and whether it hides the empty ones, needs an install from the store: not seen yet.
+
+## Garmin's default HIIT and strength screen can't be picked as a layout
+
+Asked by the owner on 2026-12-31, from a fēnix 8 47mm screenshot: a zone gauge around heart rate at the top, a large time without a
+label, Elapsed and Active Calories side by side, the time of day under a line.
+
+- No way found to choose it for a custom screen. None of the 12 layouts in the SDK's `simulator.json` for this watch has its exact
+  look; 5 Fields has the same arrangement (one, one, two, one) with other proportions, lines and labels. The watch's own
+  menu wasn't checked: Data Screens > Add New also offers some predefined screens.
+- On the forum, users say Garmin's workout screens can't be customized, only screens of your own added beside them
+  ([2024](https://forums.garmin.com/outdoor-recreation/outdoor-recreation/f/fenix-8-series/398828/unable-to-customize-data-screens-for-strength-training-in-fenix-8)).
+- Closest copy: 5 Fields with Heart Rate Gauge (under Graphical in the
+  [manual](https://www8.garmin.com/manuals-apac/webhelp/fenix8series/EN-SG/GUID-3BA26FB1-AFFA-45C6-AE62-9E49D0757349-8047.html)),
+  Timer, Elapsed Time, Active Calories and Time of Day. Not tried on the watch.
